@@ -23,5 +23,5 @@ export class Mic {
 /** Erkennungseinstellungen aus Profil und Mikrofon-Testlauf; fmin richtet sich nach dem tiefsten verlangten Ton */
 export function detectConfig(profile, lowest) {
   const c = profile.cal || {}; const low = lowest !== undefined ? lowest - 5 : profile.range[0] - 1;
-  return { pitched: profile.pitched !== false, fmin: Math.max(24, Math.min(profile.fmin * 1.6, 440 * 2 ** ((low - 69) / 12))), fmax: profile.fmax, gate: c.gate ?? -48, dip: c.dip ?? profile.dip ?? 5, minC: c.minC ?? 0.8 };
+  return { pitched: profile.pitched !== false, fmin: Math.max(24, Math.min(profile.fmin * 1.6, 440 * 2 ** ((low - 69) / 12))), fmax: profile.fmax, gate: c.gate ?? -56, dip: c.dip ?? profile.dip ?? 5, minC: c.minC ?? 0.8 };
 }

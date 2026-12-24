@@ -115,6 +115,18 @@ export class NoteTracker {
   }
   close(t) { const c = this.cur; if (!c) return; c.off = Math.max(t, c.on + 0.005); this.cur = null; this.above = 0; if (this.pitched && c.off - c.on < this.minLen && !c.ms.length) this.events.pop(); }
 }
+/**
+ * Passt die Pegelschwelle laufend an den Ruhepegel an. Tablet-Mikrofone ohne automatische Verstärkung liefern sehr leise Signale,
+ * eine feste Schwelle würde dort richtig gespielte Töne übergehen.
+ */
+export class AutoGate {
+  constructor(start = -56, { min = -72, max = -34, over = 10 } = {}) { Object.assign(this, { gate: start, min, max, over, floor: null, b: [], t: null }); }
+  push(f) {
+    this.t ??= f.t; this.b.push(f.db); if (f.t - this.t < 0.25) return this.gate; const m = median(this.b); this.b = []; this.t = f.t;
+    // Ruhe sofort übernehmen, bei Dauerspiel nur langsam steigen (0,4 dB je Sekunde)
+    this.floor = this.floor === null ? m : m < this.floor ? m : this.floor + Math.min(0.1, m - this.floor); this.gate = Math.max(this.min, Math.min(this.max, this.floor + this.over)); return this.gate;
+  }
+}
 /** Verdichtet ein laufendes oder beendetes Ereignis zu Messwerten */
 export function measure(ev) {
   // Einschwingen auslassen, wenn genug Messwerte vorliegen

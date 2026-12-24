@@ -1,12 +1,12 @@
 // Misst die Erkennung mit echten Instrumentenaufnahmen (CC0-Einzeltöne), zu Tonfolgen zusammengesetzt.
 // node tools/bench-detect.mjs [instrument …]
-import { execFileSync } from 'node:child_process'; import { readFileSync } from 'node:fs'; import { FrameStream, NoteTracker, measure, median, tidy } from '../app/js/audio/pitch.js';
+import { execFileSync } from 'node:child_process'; import { readFileSync } from 'node:fs'; import { AutoGate, FrameStream, NoteTracker, measure, median, tidy } from '../app/js/audio/pitch.js';
 import { PROFILES } from '../app/js/practice/profiles.js'; import { grade, expected, defaultRules, PRESETS } from '../app/js/practice/grade.js'; import { buildTimeline } from '../app/js/core/timeline.js'; import { parse } from '../tests/fixtures/pieces.mjs'; import { PPQ, midiName } from '../app/js/core/model.js';
 const SR = 48000; const cache = new Map();
 export function sample(inst, f) { const k = inst + f; if (!cache.has(k)) { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', `app/samples/${inst}/${f}`, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 28 }); cache.set(k, new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))); } return cache.get(k); }
 let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * 2 - 1;
 /** notes: [{on, len, midi, vel?, legato?}] → Audiopuffer mit realen Tönen */
-export function perform(inst, notes, { noise = -62, dur = Math.max(...notes.map((n) => n.on + n.len)) + 0.8, soft = false, highpass = 0 } = {}) {
+export function perform(inst, notes, { noise = -62, dur = Math.max(...notes.map((n) => n.on + n.len)) + 0.8, soft = false, highpass = 0, quiet = 0 } = {}) {
   const idx = JSON.parse(readFileSync(`app/samples/${inst}/index.json`)); const out = new Float32Array(Math.ceil(dur * SR));
   for (const n of notes) {
     const s = idx.notes.reduce((a, b) => (Math.abs(b.m - n.midi) < Math.abs(a.m - n.midi) ? b : a)); const x = sample(inst, s.f); const rate = 2 ** ((n.midi - s.m - s.c / 100) / 12); const lead = n.legato ? s.on + 0.08 : 0; const t0 = n.on - (n.legato ? 0.012 : s.on / rate); const N = Math.round((n.len + (n.legato ? 0.012 : s.on / rate)) * SR); const rel = Math.round(0.035 * SR); const att = n.legato ? 0.025 * SR : soft ? 0.06 * SR : 1;
@@ -14,9 +14,10 @@ export function perform(inst, notes, { noise = -62, dur = Math.max(...notes.map(
   }
   const g = 10 ** (noise / 20); for (let i = 0; i < out.length; i++) out[i] += rnd() * g * 1.7;
   if (highpass) { const a = Math.exp((-2 * Math.PI * highpass) / SR); let px = 0; let py = 0; for (let i = 0; i < out.length; i++) { const y = a * (py + out[i] - px); px = out[i]; py = y; out[i] = y; } }
+  if (quiet) { const q = 10 ** (-quiet / 20); for (let i = 0; i < out.length; i++) out[i] *= q; }
   return out;
 }
-export function track(x, prof, opt = {}) { const fs = new FrameStream(SR, prof); const tr = new NoteTracker({ gate: -48, fmin: prof.fmin, pitched: prof.pitched, ...opt }); for (let i = 0; i < x.length; i += 1024) for (const f of fs.push(x.subarray(i, i + 1024), i / SR)) tr.push(f); return tidy(tr.events.map(measure)); }
+export function track(x, prof, opt = {}) { const fs = new FrameStream(SR, prof); const ag = new AutoGate(-56); const tr = new NoteTracker({ gate: -56, fmin: prof.fmin, pitched: prof.pitched, ...opt }); for (let i = 0; i < x.length; i += 1024) for (const f of fs.push(x.subarray(i, i + 1024), i / SR)) { tr.gate = ag.push(f); tr.push(f); } return tidy(tr.events.map(measure)); }
 const PHR = {
   tuba: ['F1:4 G1:4 A1:4 Bb1:4 | C2:4 D2:4 E2:4 F2:4 | F1:8 F1:8 C2:8 C2:8 F2:4 r:4 | F2:8 A2:8 C3:8 F3:8 C3:2 | F1:2 (Bb1:4 C2:4) | Eb2:16 D2:16 C2:16 Bb1:16 F1:4 r:2', { clef: { s: 'F', l: 4 } }],
   klarinette: ['E3:4 G3:4 C4:4 E4:4 | G4:8 G4:8 C5:8 C5:8 E5:4 r:4 | (C5:8 D5:8 E5:8 F5:8) G5:2 | C6:16 B5:16 A5:16 G5:16 F5:16 E5:16 D5:16 C5:16 C5:2 | (E4:4 B4:4) C5:2', { tr: -2 }],
@@ -33,7 +34,7 @@ if (process.argv[1].endsWith('bench-detect.mjs')) {
   const want = process.argv.slice(2); const all = { on: [], ct: [] };
   for (const [inst, [src, o]] of Object.entries(PHR)) { if (want.length && !want.includes(inst)) continue;
     const prof = PROFILES[inst]; const tl = buildTimeline(parse(src, o)); const P = { ...prof, pitched: true };
-    for (const bpm of [60, 100, 140]) for (const v of [{}, { soft: true, noise: -52 }, ...(inst === 'tuba' ? [{ highpass: 150 }] : [])]) {
+    for (const bpm of [60, 100, 140]) for (const v of [{}, { soft: true, noise: -52 }, ...(inst === 'tuba' ? [{ highpass: 150 }, { highpass: 150, quiet: 24, noise: -52 }] : [{ quiet: 24, noise: -52 }])]) {
       const E = expected(tl, (q) => 0.5 + ((q / PPQ) * 60) / bpm); const notes = E.map((e) => ({ on: e.on, len: e.legatoIn || e.art === 'legato' ? e.len : e.len * 0.88 - 0.01, midi: e.midi, legato: e.legatoIn }));
       const ev = track(perform(prof.sound, notes, v), { ...P, fmin: 440 * 2 ** ((Math.min(...E.map((e) => e.midi)) - 5 - 69) / 12) }); const r = { ...defaultRules(), ...PRESETS.normal }; const g = grade(E, ev, r); const on = g.notes.filter((n) => n.d.on !== undefined).map((n) => n.d.on * 1000); const ct = g.notes.filter((n) => n.d.cents !== undefined).map((n) => n.d.cents); const ln = g.notes.filter((n) => n.d.len).map((n) => n.d.len);
       all.on.push(...on); all.ct.push(...ct); const q = (a, p) => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * p)]; const c = { ok: 0, bad: 0, unsure: 0 }; g.notes.forEach((n) => c[n.state]++);

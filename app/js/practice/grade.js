@@ -4,11 +4,11 @@ import { PPQ, midiName } from '../core/model.js';
 
 /** Startwerte. Herleitung aus Messungen: docs/TOLERANZEN.md */
 export const PRESETS = {
-  grosszuegig: { name: 'Großzügig', cents: 50, onset: 140, dur: 40 },
-  normal: { name: 'Normal', cents: 35, onset: 90, dur: 28 },
-  streng: { name: 'Streng', cents: 20, onset: 55, dur: 18 },
+  grosszuegig: { name: 'Großzügig', cents: 50, onset: 140, dur: 40, passQuote: 70 },
+  normal: { name: 'Normal', cents: 35, onset: 90, dur: 28, passQuote: 80 },
+  streng: { name: 'Streng', cents: 20, onset: 55, dur: 18, passQuote: 90 },
 };
-export const defaultRules = () => ({ usePitch: true, useOnset: true, useDur: true, cents: 35, onsetUnit: 'ms', onset: 90, onsetPct: 15, dur: 28, passMode: 'quote', passQuote: 90, passCount: 8, minSure: 70, preset: 'normal' });
+export const defaultRules = () => ({ v: 3, usePitch: true, useOnset: true, useDur: true, cents: 35, onsetUnit: 'ms', onset: 90, onsetPct: 15, dur: 28, passMode: 'quote', passQuote: 80, passCount: 8, minSure: 60, preset: 'normal' });
 
 /** Sollnoten mit Zeiten in Sekunden. time: Ticks → Sekunden */
 export function expected(tl, time, beatTicks = PPQ) {
@@ -88,11 +88,34 @@ export function grade(exp, ev, r, now = Infinity, cfg = {}) {
     return { state: bad ? 'bad' : pend ? null : unsure ? 'unsure' : 'ok', why, hint, d };
   });
   notes.forEach((n, i) => { if (n.state === 'bad' && notes[i - 1]?.short && n.why.every((w) => /früh|spät|lang|kurz/.test(w)) && ev[n.d.ev]?.legato) { n.state = 'unsure'; n.why = []; n.hint = ['Tonwechsel davor nicht sicher getrennt']; } });
-  const ex = extra.map((k) => ev[k]).filter((v) => now > v.on + 0.35 && !v.masked).map((v) => ({ on: v.on, midi: v.midi, i: nearest(exp, v.on) }));
+  const ex = extra.map((k) => ev[k]).filter((v) => now > v.on + 0.35 && !v.masked && (cfg.pitched === false || solid(v))).map((v) => ({ on: v.on, midi: v.midi, i: nearest(exp, v.on) }));
   return { notes, extra: ex };
 }
+/** Nur deutlich hörbare Töne zählen als zusätzlicher Einsatz, nicht Atem-, Klappen- oder Ventilgeräusche */
+const solid = (v) => v.n === undefined || (v.n >= 4 && v.c >= 0.8 && Number.isFinite(v.midi));
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 const nearest = (exp, t) => { let b = 0; exp.forEach((e, i) => { if (Math.abs(e.on - t) < Math.abs(exp[b].on - t)) b = i; }); return b; };
+
+/**
+ * Bewertet lange Durchläufe schrittweise. Bereits entschiedene Noten werden festgehalten, danach werden ihre Messereignisse
+ * nicht mehr gebraucht. So bleibt eine richtig gespielte Note richtig, auch wenn der Durchlauf mehrere Minuten dauert.
+ */
+export class RunningGrade {
+  constructor(run = grade) { this.run = run; this.from = 0; this.done = []; this.extra = []; this.after = -Infinity; }
+  /** exp: alle Sollnoten; ev: Ereignisse mindestens der letzten HOLD Sekunden */
+  update(exp, ev, r, now, cfg) {
+    const E = exp.slice(this.from); const V = ev.filter((v) => v.on >= this.after); const res = E.length ? this.run(E, V, r, now, cfg) : { notes: [], extra: [] };
+    const all = { notes: [...this.done, ...res.notes], extra: [...this.extra, ...res.extra.map((x) => ({ ...x, i: x.i + this.from }))] };
+    // Trennstelle: letzte zugeordnete und entschiedene Note, die weit genug zurückliegt; sie selbst bleibt als Anschluss im Fenster
+    let k = -1; for (let i = 0; i < E.length && E[i].on < now - RunningGrade.SETTLE; i++) { if (!res.notes[i].state) break; if (res.notes[i].d.ev !== undefined) k = i; }
+    let cut = k > 0 ? V[res.notes[k].d.ev].on - 0.001 : null;
+    // Lange nichts gehört: Auslassungen ebenfalls festhalten
+    if (k <= 0) { let j = 0; while (j < E.length && E[j].on < now - RunningGrade.SETTLE * 2 && res.notes[j].state && (j > 0 || res.notes[j].d.ev === undefined)) j++; if (j > 1 && k < 0) { k = j - 1; cut = (E[k - 1].on + E[k].on) / 2; } }
+    if (k > 0) { this.done.push(...res.notes.slice(0, k)); this.extra.push(...res.extra.filter((x) => x.on < cut).map((x) => ({ ...x, i: x.i + this.from }))); this.from += k; this.after = cut; }
+    return all;
+  }
+}
+RunningGrade.SETTLE = 5; // Sekunden
 
 /** Ergebnis eines Durchlaufs. Zusätzliche Einsätze zählen im Nenner als falsch. */
 export function passResult(res, r) {

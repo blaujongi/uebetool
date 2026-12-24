@@ -1,6 +1,6 @@
 // Bewertetes Üben: verbindet Player (Zeitbasis, Klick), Eingabe (Mikrofon/MIDI), Bewertung und Tempoprogramm.
 import { A, audio } from '../audio/engine.js'; import { Player } from '../audio/player.js'; import { Mic, detectConfig } from '../audio/mic.js'; import { MidiIn } from '../audio/midi.js';
-import { expected, grade, passResult } from './grade.js'; import { gradePoly } from './poly.js'; import { Progress } from './modes.js'; import { pulse, clicks } from '../core/timeline.js';
+import { expected, grade, RunningGrade, passResult } from './grade.js'; import { gradePoly } from './poly.js'; import { Progress } from './modes.js'; import { pulse, clicks } from '../core/timeline.js';
 
 export class Session {
   /** o: {getTimeline, getHash, profile, rules, program, click, input:'mic'|'midi', latency, ui:{notes, pass, info, tempo, level, stop}} */
@@ -8,7 +8,7 @@ export class Session {
   async start() {
     const { o } = this; await audio(); this.tl = o.getTimeline(); if (!this.tl.notes.length) throw new Error('In diesem Bereich stehen keine Noten für die gewählte Stimme.'); this.hash = o.getHash(); this.prog = new Progress(o.program);
     const low = Math.min(...this.tl.notes.flatMap((n) => n.midis));
-    if (o.input === 'midi') { this.midi = new MidiIn(); await this.midi.open(); } else { this.mic = new Mic(); await this.mic.open(detectConfig(o.profile, low), o.deviceId); this.mic.onlost = () => { o.ui.info('Das Mikrofon wurde getrennt.'); this.stop(); }; }
+    if (o.input === 'midi') { this.midi = new MidiIn(); await this.midi.open(); } else { this.mic = new Mic(); await this.mic.open({ ...detectConfig(o.profile, low), auto: true }, o.deviceId); this.mic.onlost = () => { o.ui.info('Das Mikrofon wurde getrennt.'); this.stop(); }; }
     this.began = Date.now(); const sp = o.program.mode === 'speed';
     this.player = new Player({ tl: this.tl, profile: o.profile, mode: 'bewertet', silent: true, click: o.click, bpm: this.prog.bpm, ramp: sp ? { from: o.program.start, to: o.program.target, sec: o.program.sec } : null, loop: true, countIn: true, gap: !sp || o.gapInSpeed ? 1.15 : 0, onSegment: (s) => this.segment(s), onStop: () => {} });
     await this.player.start(); this.t0 = A.ctx.currentTime; this.timer = setInterval(() => this.tick(), 50); this.onvis = () => { if (document.hidden) this.hidden = true; }; document.addEventListener('visibilitychange', this.onvis);
@@ -20,7 +20,7 @@ export class Session {
     // Änderungen an Noten und Bewertung gelten ab hier, also ab dem nächsten vollständigen Durchlauf
     const h = this.o.getHash(); if (h !== this.hash || this.dirty) { const t = this.o.getTimeline(); if (!t.notes.length) return true; this.tl = t; this.player.o.tl = t; s.tl = t; s.len = t.len; if (h !== this.hash) this.prog.resetStreak(); this.hash = h; this.dirty = false; this.o.ui.info('Geänderte Vorgaben gelten ab diesem Durchlauf.'); s.clicks = clicks(t.bars, this.o.click.pulse, this.o.click.accent); }
     if (this.nextRules) { this.rules = this.nextRules; this.nextRules = null; } this.rules ||= structuredClone(this.o.rules);
-    this.queue ||= []; this.queue.push({ s, tl: s.tl, rules: structuredClone(this.rules), i: s.pass, state: 'wait', bpm: null }); return true;
+    this.queue ||= []; this.queue.push({ s, tl: s.tl, rules: structuredClone(this.rules), i: s.pass, state: 'wait', bpm: null, G: new RunningGrade(this.midi ? gradePoly : grade) }); return true;
   }
   /** Regeln ab dem nächsten Durchlauf ändern; Serie beginnt neu */
   setRules(r) { this.nextRules = structuredClone(r); this.prog.resetStreak(); this.o.ui.tempo(this.prog); this.o.ui.info('Neue Bewertungsvorgaben gelten ab dem nächsten Durchlauf. Die Erfolgsserie beginnt neu.'); }
@@ -46,7 +46,7 @@ export class Session {
       const a = clock.time(p.s.start); const b = clock.time(p.s.start + p.tl.len); if (now < a - 0.25 || p.state === 'done') continue;
       if (p.state === 'wait' && now >= a - 0.05) { p.state = 'run'; p.bpm = clock.bpm(a + 0.001); this.o.ui.pass({ begin: true, i: p.i, bpm: p.bpm }); }
       if (p.state !== 'run') continue; const beat = pulse(p.tl.bars[0].time, this.o.click.pulse).ticks; const exp = expected(p.tl, (q) => clock.time(p.s.start + q), beat); const lo = a - 0.25; const hi = b + 0.25; const mine = ev.filter((e) => e.on > lo && e.on < hi && (!e.click || exp.some((x) => Math.abs(x.on - e.on) < 0.13 && x.midis.some((m) => Math.abs(m - e.midi) < 0.7)))); const final = now > b + 0.45;
-      const res = this.midi ? gradePoly(exp, mine, p.rules, final ? Infinity : now) : grade(exp, mine, p.rules, final ? Infinity : now, { pitched: this.o.profile.pitched !== false, dur: this.o.profile.pitched !== false && !this.o.profile.decay, masked: this.o.profile.pitched === false, noise: this.noisy });
+      const res = p.G.update(exp, mine, p.rules, final ? Infinity : now, this.midi ? undefined : { pitched: this.o.profile.pitched !== false, dur: this.o.profile.pitched !== false && !this.o.profile.decay, masked: this.o.profile.pitched === false, noise: this.noisy });
       p.last = res; this.o.ui.notes(p, res, exp); if (final) this.finish(p, res, exp, a, b);
     }
     this.queue = (this.queue || []).filter((p) => p.state !== 'done');

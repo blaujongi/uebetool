@@ -1,4 +1,4 @@
-# Prüfstand Version 0.2.1 (24.12.2026)
+# Prüfstand Version 0.3.3 (24.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,11 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.3.3 (Updates ohne Tippen, Tempowechsel)
+
+- Updates: 0.2.1, 0.3.0, 0.3.1 und 0.3.2 wechselten im Testbrowser ohne Tippen nach etwa 5 Sekunden auf 0.3.3, auch wenn 0.3.2 schon mit leerem Knopf wartete. Stücke, Aufnahmen, Einstellungen und Übesitzungen danach unverändert. Laufendes Metronom und offene Bearbeitung wurden nicht unterbrochen. Auf echten Geräten ungeprüft; bei langsamem Internet dauert es länger.
+- Metronom, Taktfolge: eigenes Tempo je Abschnitt, auf jeder Kachel sichtbar. Klickabstände bei 120 → 240 → 120 und beim allmählichen Übergang auf unter 1 ms genau gemessen. Verschieben und Löschen von Abschnitten ändert kein Tempo.
 
 ## Neu in 0.3.2 (Rückmeldungen vom Handy)
 

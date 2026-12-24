@@ -14,8 +14,10 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 
 ## Menü und Updates
 
-1. **☰** oben links (auf den fünf Hauptseiten) öffnet das Menü mit **Nach Updates suchen**, Versionsnummer und **Sicherung speichern**.
-2. Findet es eine neue Version, erscheint **Jetzt neu laden**. Deine Stücke bleiben erhalten.
+1. Neue Versionen kommen **von selbst**. Öffne das Übetool mit Internet und warte einige Sekunden. Eine kurze Meldung nennt danach die neue Version.
+2. Während du übst, das Metronom läuft oder du etwas bearbeitest, wird nicht gewechselt. Dann startet die neue Version beim nächsten Öffnen.
+3. Deine Stücke, Übeabschnitte und Einstellungen bleiben erhalten.
+4. **☰** oben links (auf den fünf Hauptseiten) öffnet das Menü mit Versionsnummer, **Nach Updates suchen** und **Sicherung speichern**. Ein gelber Punkt heißt: Eine neue Version liegt bereit.
 
 ## Namen der Übestücke
 
@@ -37,6 +39,7 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 3. Unter **So zeigt es den Takt** Klick, Blitz, Vibration und Laufbalken frei kombinieren. Der Laufbalken füllt den ganzen Bildschirm.
 4. Im Expertenmodus: Kameralicht, alle Taktarten mit Zählweise (zum Beispiel 7/8 als 2+2+3), alle Rhythmusbausteine und **Eigener Rhythmus** zum Antippen.
 5. **Taktfolge** (Experte): Mit **+ Takt** Abschnitte anhängen, Wiederholungen mit − und + einstellen, mit den Pfeilen verschieben. Oder in der **Schnelleingabe** tippen: `2x4/4 3/4 6/8`, **Übernehmen**.
+   **Tempowechsel:** Abschnitt antippen und bei **Tempo** mit − und + oder als Zahl einstellen. **Wie Abschnitt 1** hebt das eigene Tempo auf. **Allmählich ins nächste Tempo übergehen** macht innerhalb des Abschnitts gleichmäßig schneller oder langsamer. Schnelleingabe mit Tempo: `2x4/4@90 3/4@120`, mit `>` dahinter allmählich: `2x4/4@90> 3/4@120`. Der Regler ganz oben macht die ganze Folge langsamer oder schneller, die Verhältnisse bleiben.
 6. **Üben mit System** (Experte): schneller werden, stumme Takte, zufällig fehlende Schläge, Gegenrhythmus, Übezeit. **Meine Metronome** speichert alles unter einem Namen.
 
 ## Stimmgerät

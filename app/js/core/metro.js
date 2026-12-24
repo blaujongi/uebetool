@@ -37,7 +37,23 @@ const unit = (p) => (PPQ * 4) / p.bt;
 /** Schlaglänge für die Tempoangabe in Vierteln; bei ungleichen Gruppen die kürzere */
 export const beatQ = (p) => (Math.min(...p.grp) * unit(p)) / PPQ;
 export const beatName = (p) => ({ 0.25: 'Sechzehntel', 0.5: 'Achtel', 0.75: 'punktierte Achtel', 1: 'Viertel', 1.5: 'punktierte Viertel', 2: 'Halbe', 3: 'punktierte Halbe', 4: 'Ganze' }[beatQ(p)] || 'Schläge');
-export function quarterTempo(parts, i, bpm) { const p = parts[i]; if (typeof p.tempo === 'number') return p.tempo * beatQ(p); if (p.tempo === 'schlag') return bpm * beatQ(p); return bpm * beatQ(parts[0]); }
+/** Kurzzeichen des Schlags für „♩ = 90“ */
+export const beatSign = (p) => ({ 0.5: '♪', 0.75: '♪.', 1: '♩', 1.5: '♩.' }[beatQ(p)] || beatName(p));
+/** Grenzen: Haupttempo (Abschnitt 1) und eigenes Tempo eines späteren Abschnitts */
+export const MAIN = [20, 300]; export const OWN = [10, 400]; const lim = (v, [a, b]) => Math.max(a, Math.min(b, v));
+/** Vierteltempo eines Abschnitts. Ein eigenes Tempo (tempo in Schlägen, gesetzt bei Haupttempo base) folgt dem Haupttempo im gleichen Verhältnis */
+export function quarterTempo(parts, i, bpm) { const p = parts[i]; if (typeof p.tempo === 'number') return lim(p.tempo * (bpm / (p.base || bpm)), OWN) * beatQ(p); if (p.tempo === 'schlag') return bpm * beatQ(p); return bpm * beatQ(parts[0]); }
+/** Tempo in Schlägen dieses Abschnitts */
+export const beatTempo = (parts, i, bpm) => quarterTempo(parts, i, bpm) / beatQ(parts[i]);
+/** Vierteltempo an der Stelle x (0 bis 1) des Abschnitts; mit glide gleitet es zum Tempo des nächsten, nach dem letzten kommt wieder der erste */
+export function tempoAt(parts, i, bpm, x) { const q = quarterTempo(parts, i, bpm); return parts[i].glide && x > 0 ? q + (quarterTempo(parts, (i + 1) % parts.length, bpm) - q) * Math.min(1, x) : q; }
+/** Setzt das Tempo genau eines Abschnitts und gibt das Haupttempo zurück. Beim ersten Abschnitt behalten die eigenen Tempi der anderen ihren Wert */
+export function setPartTempo(parts, i, v, bpm) { if (i) { parts[i].tempo = lim(v, OWN); parts[i].base = bpm; return bpm; } const main = lim(v, MAIN); parts.forEach((p, k) => { if (typeof p.tempo === 'number') { p.tempo = beatTempo(parts, k, bpm); p.base = main; } }); return main; }
+/** Ändert die Reihenfolge oder löscht Abschnitte (f), ohne dass sich ihr Tempo ändert. Gibt das Haupttempo zurück */
+export function rearrange(parts, bpm, f) {
+  if (parts.every((p) => p.tempo === 'gleich')) { f(); return bpm; } const q = new Map(parts.map((p, i) => [p, quarterTempo(parts, i, bpm)])); f(); const first = parts[0]; if (first.tempo === 'gleich' && Math.abs(q.get(first) - bpm * beatQ(first)) < 0.01) return bpm;
+  const main = lim(Math.round(q.get(first) / beatQ(first)), MAIN); const near = q.get(first); for (const p of parts) { if (p === first || Math.abs(q.get(p) - near) < 0.01) { p.tempo = 'gleich'; delete p.base; } else { p.tempo = q.get(p) / beatQ(p); p.base = main; } } return main;
+}
 /** Alle Klicks eines Takts: {on, lv, beat, k} in Ticks */
 export function barHits(p, { poly = 0 } = {}) {
   const u = unit(p); const hits = []; const beats = []; let t = 0; p.grp.forEach((g, i) => { const len = g * u; const lv = p.lv[i]; beats.push({ on: t, len, lv }); const s = p.pat[i]; s.forEach((v, k) => { if (!v || !lv) return; hits.push({ on: t + (len * k) / s.length, lv: p.free ? 2 : k ? (v > 1 ? 2 : 1) : lv, beat: i, k }); }); t += len; });
@@ -45,9 +61,18 @@ export function barHits(p, { poly = 0 } = {}) {
 }
 export const TEMPO_WORDS = [[0, 'Grave'], [40, 'Largo'], [60, 'Larghetto'], [66, 'Adagio'], [76, 'Andante'], [108, 'Moderato'], [120, 'Allegro'], [168, 'Presto'], [200, 'Prestissimo']];
 export const tempoWord = (b) => TEMPO_WORDS.filter(([v]) => b >= v).pop()[1];
-/** Schnelleingabe wie „2x4/4 3/4 6/8“ */
-export function parseSequence(text) {
-  const tok = text.trim().toLowerCase().replace(/[×*]/g, 'x').replace(/\s*x\s*/g, 'x').split(/[\s,;+|]+/).filter(Boolean); if (!tok.length) throw new Error('Bitte mindestens einen Takt eingeben, zum Beispiel 2x4/4 3/4.');
-  return tok.map((x) => { const m = /^(?:(\d+)x)?(\d+)\/(\d+)$/.exec(x); if (!m || ![1, 2, 4, 8, 16].includes(+m[3]) || +m[2] < 1 || +m[2] > 32) throw new Error(`„${x}“ verstehe ich nicht. Beispiel: 2x4/4 3/4 6/8`); return newPart(+m[2], +m[3], { rep: +(m[1] || 1) }); });
+/** Schnelleingabe wie „2x4/4 3/4 6/8“, mit Tempo „2x4/4@90 3/4@120“. Ohne Angabe gilt das Tempo davor weiter, „>“ dahinter gleitet zum nächsten. Gibt {parts, bpm} zurück */
+export function readSequence(text, bpm = 80) {
+  const tok = text.trim().toLowerCase().replace(/[×*]/g, 'x').replace(/\s*x\s*/g, 'x').replace(/\s*[@=]\s*/g, '@').replace(/(@\d+),(\d)(?!\d*[x/])/g, '$1.$2').replace(/\s+>/g, '>').split(/[\s,;+|]+/).filter(Boolean); if (!tok.length) throw new Error('Bitte mindestens einen Takt eingeben, zum Beispiel 2x4/4 3/4.');
+  let main = bpm; let q = null; const parts = [];
+  tok.forEach((x, i) => {
+    const m = /^(?:(\d+)x)?(\d+)\/(\d+)(?:@(\d+(?:\.\d+)?))?(>)?$/.exec(x); if (!m || ![1, 2, 4, 8, 16].includes(+m[3]) || +m[2] < 1 || +m[2] > 32) throw new Error(`„${x}“ verstehe ich nicht. Beispiel: 2x4/4 3/4 6/8 oder mit Tempo 4/4@90 3/4@120`); const p = newPart(+m[2], +m[3], { rep: +(m[1] || 1) }); if (m[5]) p.glide = true; const [lo, hi] = i ? OWN : MAIN;
+    if (m[4] && (+m[4] < lo || +m[4] > hi)) throw new Error(`Tempo ${m[4]} geht nicht. Möglich sind ${lo} bis ${hi}.`); if (!i) { if (m[4]) main = +m[4]; q = main * beatQ(p); } else if (m[4]) q = +m[4] * beatQ(p); if (i && Math.abs(q - main * beatQ(parts[0])) > 0.01) { p.tempo = lim(q / beatQ(p), OWN); p.base = main; } parts.push(p);
+  }); return { parts, bpm: main };
 }
-export const sequenceText = (parts) => parts.map((p) => `${p.rep > 1 ? p.rep + 'x' : ''}${p.b}/${p.bt}`).join(' ');
+export const parseSequence = (text) => readSequence(text).parts;
+const plain = (v) => String(Math.round(v * 10) / 10);
+/** Gegenstück zur Schnelleingabe. Mit bpm stehen Tempi dabei, sobald sich das Tempo irgendwo ändert */
+export function sequenceText(parts, bpm) {
+  const q = bpm ? parts.map((_, i) => quarterTempo(parts, i, bpm)) : []; const mixed = q.some((v) => Math.abs(v - q[0]) > 0.01); return parts.map((p, i) => `${p.rep > 1 ? p.rep + 'x' : ''}${p.b}/${p.bt}${mixed && (!i || Math.abs(q[i] - q[i - 1]) > 0.01) ? '@' + plain(q[i] / beatQ(p)) : ''}${p.glide && bpm ? '>' : ''}`).join(' ');
+}

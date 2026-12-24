@@ -16,7 +16,7 @@ const ffts = new Map(); export const getFFT = (n) => ffts.get(n) || ffts.set(n, 
 /** Fensterlänge für einen tiefsten Ton: etwa zwei Perioden Integrationslänge plus größte Verschiebung */
 export const frameSize = (sr, fmin) => Math.ceil((sr / fmin) * 3.1);
 /** @returns {{f:number, c:number}} Frequenz in Hz und Klarheit 0–1 (f = 0: kein Ton) */
-export function yin(x, sr, fmin, fmax, thr = 0.14) {
+export function yin(x, sr, fmin, fmax) {
   const tauMax = Math.min(Math.ceil(sr / fmin) + 2, Math.floor(x.length / 2)); const tauMin = Math.max(2, Math.floor(sr / fmax)); const W = x.length - tauMax;
   let n = 1; while (n < x.length + W) n <<= 1; const F = getFFT(n);
   const ar = new Float64Array(n); const ai = new Float64Array(n); let mean = 0; for (let i = 0; i < x.length; i++) mean += x[i]; mean /= x.length;
@@ -28,8 +28,11 @@ export function yin(x, sr, fmin, fmax, thr = 0.14) {
   let e0 = 0; for (let i = 0; i < W; i++) e0 += (x[i] - mean) ** 2; let e = e0; let run = 0; const d = new Float64Array(tauMax + 1); d[0] = 1;
   if (e0 < 1e-12) return { f: 0, c: 0 };
   for (let t = 1; t <= tauMax; t++) { e += (x[t + W - 1] - mean) ** 2 - (x[t - 1] - mean) ** 2; const diff = Math.max(0, e0 + e - (2 * br[t]) / n); run += diff; d[t] = run > 0 ? (diff * t) / run : 1; }
-  let best = -1; for (let t = tauMin; t < tauMax; t++) if (d[t] < thr) { while (t + 1 < tauMax && d[t + 1] < d[t]) t++; best = t; break; }
-  if (best < 0) { let m = 1; for (let t = tauMin; t < tauMax; t++) if (d[t] < m && d[t] <= d[t - 1] && d[t] <= d[t + 1]) { m = d[t]; best = t; } if (best < 0 || m > 0.5) return { f: 0, c: 0 }; }
+  // Bestes Minimum suchen, dann das früheste fast gleich gute: verhindert Sprünge auf starke Obertöne und auf Unteroktaven
+  let m = 1; for (let t = tauMin; t < tauMax; t++) if (d[t] < m) m = d[t];
+  if (m > 0.5) return { f: 0, c: 0 };
+  let best = -1; const lim = Math.min(0.5, m + 0.035); for (let t = tauMin; t < tauMax; t++) if (d[t] <= lim && d[t] <= d[t - 1] && d[t] <= d[t + 1]) { best = t; break; }
+  if (best < 0) return { f: 0, c: 0 };
   const a = d[best - 1]; const b = d[best]; const c = d[best + 1] ?? b; const den = a + c - 2 * b; const off = den > 1e-9 ? (a - c) / (2 * den) : 0;
   return { f: sr / (best + Math.max(-1, Math.min(1, off))), c: Math.max(0, 1 - b) };
 }
@@ -70,6 +73,8 @@ export class NoteTracker {
     const H = this.h; H.push(f); if (H.length > 80) H.shift(); const c = this.cur;
     if (!this.pitched) return this.perc(f);
     if (!c) {
+      // Ausklang des letzten Tons nicht als neuen Einsatz werten: erst wieder leise werden oder deutlich ansteigen
+      if (this.tail !== null && this.tail !== undefined) { this.tail = Math.min(this.tail, f.db); if (this.tail < this.gate - 4 || f.db > this.tail + 8) this.tail = null; else { this.above = 0; return; } }
       if (f.db > this.gate) { this.above = (this.above || 0) + 1; if (this.above === 1) this.t1 = f.t; if (this.above >= 3) this.open(this.t1, f); } else this.above = 0;
       return;
     }
@@ -78,7 +83,7 @@ export class NoteTracker {
     if (c.min === undefined || f.db < c.min) { c.min = f.db; c.minT = f.t; } else if (f.db > c.min + 0.5 && c.recent - c.min < this.dip) { c.min = Math.min(c.min + 0.4, f.db); }
     const fell = c.recent - c.min;
     if (fell >= this.dip && f.db - c.min >= this.dip * 0.8 && f.t - c.minT < 0.12 && f.t - c.on > this.refractory + 0.03) { const at = this.riseTime(c.minT, f.t); this.close(c.minT); this.open(at, f, true); return; }
-    if (f.db < this.gate - 4 || f.db < c.body() - 26) { this.lowN = (this.lowN || 0) + 1; if (this.lowN >= 3) { this.close(this.fallTime(c)); this.above = 0; } return; } this.lowN = 0;
+    if (f.db < this.gate - 4 || f.db < c.body() - 26) { this.lowN = (this.lowN || 0) + 1; if (this.lowN >= 3) { this.close(this.fallTime(c)); this.above = 0; this.tail = f.db; } return; } this.lowN = 0;
     if (f.p && f.c >= this.minC) {
       if (c.ms.length < 3) { c.ms.push(f.m); c.ts.push(f.t); c.cs.push(f.c); return; }
       const ref = median(c.ms.slice(-15));
@@ -113,4 +118,24 @@ export function measure(ev) {
   // Einschwingen auslassen, wenn genug Messwerte vorliegen
   const n = ev.ms.length; const skip = n > 8 ? Math.min(4, Math.floor(n / 4)) : 0; const m = ev.ms.slice(skip, n > 12 ? n - 2 : n); const mid = median(m);
   return { on: ev.on, off: ev.off, midi: mid, spread: m.length ? median(m.map((x) => Math.abs(x - mid))) * 100 : 0, c: ev.cs.length ? median(ev.cs) : 0, n, db: ev.peak, legato: ev.legato };
+}
+/**
+ * Fasst Anblasgeräusch und eigentlichen Ansatz zusammen und verwirft leise Vorgeräusche.
+ * Ein sehr schneller zweiter Ansatz (< 75 ms) gehört zum selben Ton.
+ */
+export function tidy(list, now = Infinity) {
+  const out = [];
+  for (const e of list) {
+    const p = out[out.length - 1];
+    if (p) {
+      const gap = e.on - p.on; const same = !Number.isFinite(p.midi) || !Number.isFinite(e.midi) || Math.abs(p.midi - e.midi) < 0.8 || p.n < 4 || (p.off !== null && p.off - p.on < 0.075);
+      if (gap < 0.075 && same) { out[out.length - 1] = { ...e, on: e.db - p.db > 5 ? e.on : p.on, legato: p.legato && e.legato }; continue; }
+      if (gap < 0.2 && e.db - p.db > 13 && (p.n < 8 || !Number.isFinite(p.midi))) { out[out.length - 1] = e; continue; }
+      if (e.off !== null && e.off - e.on < 0.06 && p.db - e.db > 13) continue; // Nachklang
+    } else if (e.off !== null && e.off - e.on < 0.04 && !Number.isFinite(e.midi)) continue;
+    out.push(e);
+  }
+  // Sehr junge letzte Ereignisse können noch Teil eines Ansatzes sein
+  if (out.length && now - out[out.length - 1].on < 0.09 && out[out.length - 1].off === null) out[out.length - 1].young = true;
+  return out;
 }

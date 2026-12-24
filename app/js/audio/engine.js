@@ -1,0 +1,73 @@
+// Klangerzeugung: ein gemeinsamer AudioContext, getrennte Busse, Begrenzer am Ausgang.
+import { getBlob } from '../store.js';
+export const A = { ctx: null, bus: {}, a4: 440 };
+
+export async function audio() {
+  if (!A.ctx) {
+    const ctx = new AudioContext({ latencyHint: 'interactive' }); A.ctx = ctx; const lim = ctx.createDynamicsCompressor(); Object.assign(lim.threshold, { value: -7 }); lim.knee.value = 5; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.12;
+    const out = ctx.createGain(); out.gain.value = 0.86; lim.connect(out).connect(ctx.destination); A.out = out;
+    for (const b of ['voice', 'rhythm', 'click']) { const g = ctx.createGain(); g.connect(lim); A.bus[b] = g; }
+  }
+  if (A.ctx.state !== 'running') await A.ctx.resume(); return A.ctx;
+}
+export const setVolume = (bus, v) => { if (A.bus[bus]) A.bus[bus].gain.setTargetAtTime(v * v, A.ctx.currentTime, 0.015); };
+
+/** Sucht im gehaltenen Teil eine nahtlose Schleife und blendet deren Enden ineinander. Arbeitet auf einer Kopie. */
+export function makeLoop(x, sr, f) {
+  const n = x.length; const a = Math.floor(n * 0.35); const per = sr / f; let e = Math.floor(n * 0.86); const fade = Math.min(Math.round(sr * 0.09), Math.floor((e - a) / 4)); if (n < sr * 0.7 || e - a < fade * 3) return null;
+  const c = Math.round(sr * 0.02); let best = null; const minLen = Math.floor((e - a) * 0.5);
+  for (let s = a + fade; s < e - minLen; s += Math.max(1, Math.round(per * 5))) {
+    for (let d = -Math.ceil(per / 2); d <= per / 2; d += Math.max(1, Math.floor(per / 24))) { const p = Math.round(s + d); let num = 0; let x2 = 0; let y2 = 0; for (let i = -c; i < c; i += 3) { const u = x[p + i]; const v = x[e + i]; num += u * v; x2 += u * u; y2 += v * v; } const r = num / Math.sqrt(x2 * y2 + 1e-12) - Math.abs(Math.log((x2 + 1e-9) / (y2 + 1e-9))) * 0.1; if (!best || r > best.r) best = { r, p }; }
+  }
+  if (!best || best.r < 0.4) return null;
+  const y = Float32Array.from(x); for (let i = 0; i < fade; i++) { const w = i / fade; const k = e - fade + i; y[k] = x[k] * Math.cos((w * Math.PI) / 2) ** (best.r > 0.9 ? 2 : 1) + x[best.p - fade + i] * Math.sin((w * Math.PI) / 2) ** (best.r > 0.9 ? 2 : 1); }
+  return { data: y, start: best.p / sr, end: e / sr, r: best.r };
+}
+const sets = new Map();
+export const forgetSound = (key) => sets.delete(key);
+/** Lädt Einzeltöne: mitgeliefert ('samples') oder eigene Aufnahmen ('eigen') */
+export async function loadSound(profile) {
+  const src = activeSource(profile); const key = profile.id + ':' + src + ':' + (profile.ownRev || 0) + ':' + (profile.sound || ''); if (sets.has(key)) return sets.get(key);
+  let notes = [];
+  if (src === 'samples') {
+    const dir = `samples/${profile.sound}/`; const idx = await (await fetch(dir + 'index.json')).json();
+    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, buf: await A.ctx.decodeAudioData(await (await fetch(dir + n.f)).arrayBuffer()) })));
+  } else if (src === 'eigen') {
+    for (const s of profile.own || []) { const b = await getBlob(s.blob); if (!b) continue; const pcm = new Float32Array(await b.arrayBuffer()); const buf = A.ctx.createBuffer(1, pcm.length, s.sr); buf.copyToChannel(pcm, 0); notes.push({ m: s.m, c: s.c, on: s.on, buf }); }
+  }
+  if (!profile.decay) for (const n of notes) { const f = 440 * 2 ** ((n.m + n.c / 100 - 69) / 12); const l = makeLoop(n.buf.getChannelData(0), n.buf.sampleRate, f); if (l) { n.buf.copyToChannel(l.data, 0); n.ls = l.start; n.le = l.end; } }
+  const set = { src, notes: notes.sort((a, b) => a.m - b.m), decay: !!profile.decay, gain: profile.gain || 1, perc: profile.pitched === false }; sets.set(key, set); return set;
+}
+export function activeSource(p) { if (p.pitched === false) return 'schlag'; if (p.source === 'eigen' && p.own?.length) return 'eigen'; if (p.source === 'synth' || !p.sound) return p.own?.length && p.source !== 'synth' ? 'eigen' : 'synth'; return 'samples'; }
+export const SOURCE_NAME = { samples: 'Professionelle Einzeltöne (CC0, mitgeliefert)', eigen: 'Eigene Aufnahmen', synth: 'Einfacher synthetischer Klang', schlag: 'Schlagzeug-Einzelschläge (CC0, mitgeliefert)' };
+
+/** Spielt einen Ton. Rückgabe erlaubt, das Ende bei Tempoänderungen zu verschieben. */
+export function playNote(set, midi, t, end, { vel = 1, bus = 'voice', legato = false } = {}) {
+  const { ctx } = A; const g = ctx.createGain(); g.connect(A.bus[bus]); const tune = 1200 * Math.log2(A.a4 / 440); let node; let lead = 0; const amp = vel * set.gain;
+  if (set.notes.length) {
+    const s = set.notes.reduce((a, b) => (Math.abs(b.m - midi) < Math.abs(a.m - midi) ? b : a)); node = ctx.createBufferSource(); node.buffer = s.buf; const rate = 2 ** ((midi - s.m - s.c / 100 + tune / 100) / 12); node.playbackRate.value = rate;
+    if (s.ls) { node.loop = true; node.loopStart = s.ls; node.loopEnd = s.le; }
+    // Einschwingzeit vorziehen, damit der hörbare Einsatz auf dem Schlag liegt
+    const off = legato ? Math.min(s.on + 0.04, s.buf.duration / 3) : Math.max(0, s.on - 0.045 * rate); lead = legato ? 0.012 : (s.on - off) / rate; const st = Math.max(ctx.currentTime, t - lead); node.connect(g); node.start(st, off);
+    g.gain.setValueAtTime(legato ? 0 : amp, st); if (legato) g.gain.linearRampToValueAtTime(amp, st + 0.03);
+  } else {
+    node = ctx.createOscillator(); const real = new Float32Array([0, 1, 0.55, 0.32, 0.2, 0.1, 0.05, 0.03]); node.setPeriodicWave(ctx.createPeriodicWave(real, new Float32Array(8))); node.frequency.value = A.a4 * 2 ** ((midi - 69) / 12); node.connect(g); const st = Math.max(ctx.currentTime, t); node.start(st); g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(amp * 0.2, st + 0.02);
+  }
+  const rel = set.decay ? 0.12 : 0.05; const lv = set.notes.length ? amp : amp * 0.2;
+  const v = { end: 0, setEnd(e) { v.end = e; const c = ctx.currentTime; g.gain.cancelScheduledValues(Math.max(c, e - rel, t + 0.031)); g.gain.setValueAtTime(lv, Math.max(c, e - rel * 0.6, t + 0.031)); g.gain.linearRampToValueAtTime(0, Math.max(c + 0.01, e + rel * 0.4, t + 0.05)); node.stop(Math.max(c + 0.02, e + rel, t + 0.1)); }, stop() { const c = ctx.currentTime; try { g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.012); node.stop(c + 0.08); } catch { /* schon beendet */ } } };
+  v.setEnd(end); return v;
+}
+const hits = new Map();
+/** kind: holz | signal | weich | schlag; strong: betonter Schlag */
+export async function loadHits() {
+  if (hits.size) return; const { ctx } = A; const get = async (f) => ctx.decodeAudioData(await (await fetch('samples/schlag/' + f + '.mp3')).arrayBuffer());
+  const [h, r, s] = await Promise.all([get('holz'), get('holz2'), get('snare')]); hits.set('holz', h); hits.set('rhythm', r); hits.set('snare', s);
+  const mk = (len, fn) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fn(i / ctx.sampleRate) * Math.min(1, (d.length - i) / 60); return b; };
+  for (const [k, f] of [['signal1', 1568], ['signal0', 1046]]) hits.set(k, mk(0.07, (t) => 0.55 * Math.sin(2 * Math.PI * f * t) * Math.min(1, t / 0.002) * Math.exp(-t * 45)));
+  for (const [k, f] of [['weich1', 880], ['weich0', 620]]) hits.set(k, mk(0.09, (t) => 0.75 * Math.sin(2 * Math.PI * f * t) * Math.min(1, t / 0.006) * Math.exp(-t * 55)));
+}
+export function hit(kind, t, { strong = false, bus = 'click', vel = 1 } = {}) {
+  const { ctx } = A; const n = ctx.createBufferSource(); const g = ctx.createGain(); n.buffer = kind === 'signal' || kind === 'weich' ? hits.get(kind + (strong ? 1 : 0)) : hits.get(kind); if (kind === 'holz') n.playbackRate.value = strong ? 1.22 : 1;
+  g.gain.value = vel * (strong ? 1 : 0.6); n.connect(g).connect(A.bus[bus]); n.start(Math.max(ctx.currentTime, t)); return { end: t + 0.3, setEnd() {}, stop() { try { n.stop(); } catch { /* beendet */ } } };
+}
+export const outLatency = () => (A.ctx ? A.ctx.outputLatency || A.ctx.baseLatency || 0 : 0);

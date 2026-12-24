@@ -113,6 +113,42 @@ def install():
     sys.modules.setdefault("requests", types.ModuleType("requests"))
 
 
+_FIELDS = ("rhythm", "pitch", "lift", "articulation", "slur", "position")
+
+
+def _remember_staffs():
+    """Jede fertig gelesene Notenzeile merken, Schlüssel ist ihr Bildausschnitt."""
+    import json
+
+    import homr.staff_parsing as sp
+    from homr.transformer.vocabulary import EncodedSymbol
+
+    original = sp.parse_staff_tromr
+
+    def dump(s):
+        c = getattr(s, "browser_confidence", None)
+        xy = None if s.coordinates is None else [float(v) for v in s.coordinates]
+        return [[getattr(s, f) for f in _FIELDS], xy, None if c is None else [float(v) for v in c]]
+
+    def load(d):
+        s = EncodedSymbol(*d[0], coordinates=None if d[1] is None else tuple(d[1]))
+        if d[2] is not None:
+            s.browser_confidence = tuple(d[2])
+        return s
+
+    def parse(staff_image, staff, config):
+        a = np.ascontiguousarray(staff_image)
+        key = f"{a.shape}{a.dtype}" + run_sync(_bridge.hash(to_js(a.reshape(-1).view(np.uint8))))
+        old = run_sync(_bridge.saved(key))
+        result = [load(d) for d in json.loads(old)] if old else original(staff_image=staff_image, staff=staff, config=config)
+        if not old:
+            run_sync(_bridge.save(key, json.dumps([dump(s) for s in result])))
+        _bridge.progress("staff", not old)
+        return result
+
+    sp.parse_staff_tromr = parse
+
+
 def recognise(path, voices=0):
     """Liest eine Seite, siehe systems.read. voices: vorgegebene Notenzeilen je System, 0 = selbst erkennen."""
     import json
@@ -129,10 +165,10 @@ def recognise(path, voices=0):
             symbols = di.ScoreDecoder._orig_generate(self, *a, **k)
             for s, c in zip(symbols, decoder_confidence):
                 s.browser_confidence = c
-            js.ortBridge.progress("staff")
             return symbols
 
         di.ScoreDecoder.generate = generate
+        _remember_staffs()
 
     sizes = {
         "enable_debug": False, "enable_cache": False, "write_staff_positions": False,

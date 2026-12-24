@@ -1,4 +1,4 @@
-# Prüfstand Version 0.5.2 (24.12.2026)
+# Prüfstand Version 0.5.3 (24.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.5.3 (App-Wechsel und zweite Seite)
+
+- Jede gelesene Notenzeile und jede Teilrechnung der Zeilensuche wird sofort gespeichert. Mit einem echten vierstimmigen Chorsatz (zwei Fotos) im Testbrowser zweimal mitten im Lesen geschlossen: Die Erkennung lief nach dem Öffnen von selbst weiter und war nach 11 bis 17 Sekunden wieder an derselben Stelle. Ergebnis vollständig: 6 und 22 Takte.
+- Behoben: Lagen zwei Seiten auf einem Foto, ging eine davon verloren. Solche Fotos werden jetzt geteilt. Geprüft mit fünf zusammengesetzten Doppelseiten (gerade, geneigt, hochkant, schmaler Bund) und vier Einzelseiten: vier geteilt, die um 3 Grad gekippte führt zur Nachfrage, keine Einzelseite falsch geteilt. Echte Fotos eines aufgeschlagenen Hefts sind ungeprüft.
+- Takte je Seite und fast gleiche Seiten werden vor dem Speichern gemeldet. Schließt Android die App, während die Kamera offen ist, weist sie auf das fehlende Foto hin.
+- Ungeprüft: ob ein echtes Android-Gerät dank Tonspur und Benachrichtigung im Hintergrund weiterrechnet. Weiterlesen nach dem Schließen hängt davon nicht ab.
 
 ## Neu in 0.5.2 (Seiten gegen Versehen geschützt)
 

@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { findGutter } from '../../app/js/spread.js';
+const W = 1400; const H = 900; const page = (blocks) => { const g = new Uint8Array(W * H).fill(235); for (const [a, b, tilt = 0] of blocks) for (let s = 0; s < 8; s++) for (let l = 0; l < 5; l++) for (let x = a; x < b; x++) g[(50 + s * 100 + l * 9 + Math.round((x - a) * tilt)) * W + x] = 60; return g; };
+test('Doppelseite: Bundsteg gefunden', () => { const x = findGutter(page([[60, 660], [740, 1340]]), W, H); assert.ok(Math.abs(x.at - 0.5) < 0.02 && !x.lean, JSON.stringify(x)); });
+test('Bundsteg außerhalb der Mitte und schräge Seite', () => { const x = findGutter(page([[60, 580, 0.02], [640, 1340, -0.01]]), W, H); assert.ok(x.at > 0.4 && x.at < 0.47, JSON.stringify(x)); });
+test('Schief gehaltene Kamera', () => { const g = new Uint8Array(W * H).fill(235); for (let s = 0; s < 7; s++) for (let l = 0; l < 5; l++) for (let x = 100; x < 1300; x++) { const y = 100 + s * 100 + l * 9 + Math.round(0.06 * (x - W / 2)); if (Math.abs(x - W / 2 + 0.06 * (y - H / 2)) > 20) g[y * W + x] = 60; } const x = findGutter(g, W, H); assert.ok(x.lean === -0.06 && Math.abs(x.at - 0.5) < 0.02, JSON.stringify(x)); });
+test('Querformat mit einer Seite bleibt ganz', () => assert.equal(findGutter(page([[60, 1340]]), W, H), null));
+test('Nur eine Hälfte mit Noten und leeres Bild bleiben ganz', () => { assert.equal(findGutter(page([[60, 640]]), W, H), null); assert.equal(findGutter(page([]), W, H), null); });

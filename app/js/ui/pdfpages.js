@@ -7,7 +7,7 @@ const MANY = 8;
 export async function pdfPages(file, onstep = () => {}) {
   onstep('PDF wird geöffnet …'); const doc = await openPdf(file, password); if (!doc) return [];
   try {
-    const want = doc.pages === 1 ? [1] : await choose(doc, file.name); const out = []; for (const [i, n] of (want || []).entries()) { onstep(`Seite ${i + 1} von ${want.length} wird übernommen …`); out.push(await doc.image(n)); } return out;
+    const want = doc.pages === 1 ? [1] : await choose(doc, file.name); const out = []; for (const [i, n] of (want || []).entries()) { onstep(`Seite ${i + 1} von ${want.length} wird übernommen …`); out.push(...await doc.image(n)); } return out;
   } finally { doc.close(); }
 }
 function choose(doc, name) {

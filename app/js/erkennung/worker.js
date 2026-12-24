@@ -1,5 +1,6 @@
 // Notenerkennung im Browser: homr (Python) in Pyodide, Modelle über onnxruntime-web.
 import * as ort from '../../omr/ort/ort.wasm.min.mjs';
+import { zGet, zPut, hash } from './zwischen.js'; import { VERSION } from '../version.js';
 import { loadPyodide } from '../../omr/pyodide/pyodide.mjs';
 
 const base = new URL('../../omr/', import.meta.url).href; // große, selten geänderte Dateien
@@ -34,11 +35,17 @@ self.ortBridge = {
   async run(id, names, tensors, outputs) {
     const feeds = {};
     names.forEach((n, i) => { feeds[n] = tensors[i]; });
-    if (id.startsWith('segnet')) status('segment');
-    const r = await sessions.get(id).run(feeds, [...outputs]);
-    return outputs.map((o) => r[o]);
+    const seg = id.startsWith('segnet'); let key = null;
+    if (seg) {
+      // Die Suche nach den Notenzeilen dauert etwa ein Drittel der Zeit: jede Teilrechnung merken
+      status('segment'); key = `${VERSION}:s:${await hash(tensors[0].data)}`; const old = await zGet(key);
+      if (old) return old.map((t) => new ort.Tensor(t.type, t.data, t.dims));
+    }
+    const r = await sessions.get(id).run(feeds, [...outputs]); const out = outputs.map((o) => r[o]);
+    if (seg) await zPut(key, out.map((t) => ({ type: t.type, data: t.data, dims: [...t.dims] }))); return out;
   },
-  progress: (what) => status(what),
+  progress: (what, neu) => status(what, neu ? 'neu' : 'gemerkt'),
+  hash: (a) => hash(a), saved: async (k) => (await zGet(`${VERSION}:z:${k}`)) ?? '', save: (k, v) => zPut(`${VERSION}:z:${k}`, v),
 };
 
 let ready = null;

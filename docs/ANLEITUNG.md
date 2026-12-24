@@ -34,6 +34,19 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 3. Schon gelesene Seiten werden nach einer Unterbrechung nicht noch einmal gelesen.
 4. Neu anfangen: **Weitere Angaben → Alle Seiten entfernen**.
 
+## Während der Erkennung andere Apps benutzen
+
+1. Nach **Fertig** darfst du die App wechseln. In der Benachrichtigungsleiste kann „Noten werden gelesen“ stehen: Damit zeigt das Übetool Android, dass es noch arbeitet.
+2. Android kann das Übetool trotzdem anhalten oder schließen. Dann ruht das Lesen, bis du es wieder öffnest. Es geht von selbst weiter, bereits gelesene Notenzeilen bleiben erhalten.
+3. Am schnellsten geht es, wenn das Übetool sichtbar bleibt. **Anhalten** beendet das Lesen, deine Seiten bleiben gespeichert.
+
+## Zwei Seiten auf einem Foto
+
+- Ein aufgeschlagenes Heft wird erkannt und in linke und rechte Seite geteilt. **Doch nur eine Seite** nimmt das zurück.
+- Ist es nicht eindeutig, fragt das Übetool nach. Von Hand: Seite antippen, **In zwei Seiten teilen**.
+- Vor dem Speichern steht ganz oben, wie viele Takte jede Seite ergeben hat. Sind zwei Seiten fast gleich, kommt ein Hinweis.
+- Besser lesbar wird es mit einem eigenen Foto je Seite.
+
 ## PDF als Quelle
 
 1. **Stücke → Foto oder PDF → PDF**, oder **Datei öffnen** und das PDF wählen.

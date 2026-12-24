@@ -1,15 +1,17 @@
 // Klangerzeugung: ein gemeinsamer AudioContext, getrennte Busse, Begrenzer am Ausgang.
 import { getBlob } from '../store.js';
-export const A = { ctx: null, bus: {}, a4: 443 };
+export const A = { ctx: null, bus: {}, a4: 443, level: 100 };
 
 export async function audio() {
   if (!A.ctx) {
     const ctx = new AudioContext({ latencyHint: 'interactive' }); A.ctx = ctx; const lim = ctx.createDynamicsCompressor(); Object.assign(lim.threshold, { value: -7 }); lim.knee.value = 5; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.12;
-    const out = ctx.createGain(); out.gain.value = 0.86; lim.connect(out).connect(ctx.destination); A.out = out;
+    const out = ctx.createGain(); out.gain.value = 0.86 * (A.level / 100) ** 2; lim.connect(out).connect(ctx.destination); A.out = out;
     for (const b of ['voice', 'rhythm', 'click']) { const g = ctx.createGain(); g.connect(lim); A.bus[b] = g; }
   }
   if (A.ctx.state !== 'running') await A.ctx.resume(); return A.ctx;
 }
+/** Gesamtlautstärke 0 bis 100 */
+export const setMaster = (v) => { A.level = v; if (A.out) A.out.gain.setTargetAtTime(0.86 * (v / 100) ** 2, A.ctx.currentTime, 0.015); };
 export const setVolume = (bus, v) => { if (A.bus[bus]) A.bus[bus].gain.setTargetAtTime(v * v, A.ctx.currentTime, 0.015); };
 
 /** Sucht im gehaltenen Teil eine nahtlose Schleife und blendet deren Enden ineinander. Arbeitet auf einer Kopie. */

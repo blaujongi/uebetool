@@ -12,4 +12,4 @@ async function route() {
 }
 addEventListener('hashchange', route); addEventListener('unhandledrejection', (e) => { console.error(e.reason); toast('Fehler: ' + (e.reason?.message || e.reason), true); });
 await Promise.race([Promise.all(['400 20px Bravura', '400 12px Academico'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
-A.a4 = await setting('a4', 443).catch(() => 443); setExpert(await setting('experte', false).catch(() => false)); route(); initOffline(); persist();
+A.a4 = await setting('a4', 443).catch(() => 443); A.level = await setting('laut', 100).catch(() => 100); setExpert(await setting('experte', false).catch(() => false)); route(); initOffline(); persist();

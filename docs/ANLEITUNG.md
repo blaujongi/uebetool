@@ -12,9 +12,14 @@
 
 Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das Nötigste mit großen Kacheln. **Experte** zeigt alle Einstellungen. Jeder Bereich hat eine eigene Farbe: Stücke blau, Metronom orange, Stimmen grün, Instrumente lila, Mehr grau.
 
+## Lautstärke
+
+Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze Übetool: Metronom, Referenztöne, Üben und Aufnahmen. Im Metronom, im Stimmgerät, beim Üben und bei Aufnahmen steht derselbe Regler auch direkt auf der Seite. Tippen auf den Lautsprecher am Regler schaltet stumm. Die Einstellung bleibt gespeichert. Zusätzlich gilt die Lautstärke des Geräts.
+
 ## Metronom
 
 1. **Metronom** öffnen, Tempo mit − und + oder dem Regler wählen oder mehrmals auf **Tempo tippen**. **Start**.
+   **Ohne Takt** (bei Taktart): lauter gleiche Schläge ohne Betonung.
 2. Taktart und Rhythmus antippen. Die Kreise oben sind die Schläge: Antippen wechselt zwischen betont, normal, leise und stumm.
 3. Unter **So zeigt es den Takt** Klick, Blitz, Vibration und Laufbalken frei kombinieren. Der Laufbalken füllt den ganzen Bildschirm.
 4. Im Expertenmodus: Kameralicht, alle Taktarten mit Zählweise (zum Beispiel 7/8 als 2+2+3), alle Rhythmusbausteine und **Eigener Rhythmus** zum Antippen.
@@ -23,11 +28,11 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 
 ## Stimmgerät
 
-1. **Stimmen** öffnen, **Alles**, **Mein Instrument**, **Gitarre** oder **Ukulele** wählen, dann **Stimmen** und spielen.
+1. **Stimmen** öffnen, **Alles**, **Instrument**, **Gitarre** oder **Ukulele** wählen, dann **Stimmen** und spielen.
 2. Der Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**.
 3. Kammerton a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, jeweils mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
 4. **Ton zum Mitstimmen** spielt jeden Ton im Klang der mitgelieferten Instrumente oder als neutralen Ton.
-5. **Fehler finden** (bei „Mein Instrument“): Langsam eine Tonleiter spielen, jeden Ton etwa eine Sekunde, zweimal. Darunter erscheinen Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern. Danach neu messen.
+5. **Fehler finden** (bei „Instrument“): Langsam eine Tonleiter spielen, jeden Ton etwa eine Sekunde, zweimal. Darunter erscheinen Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern. Danach neu messen.
 
 ## Übeabschnitte speichern
 

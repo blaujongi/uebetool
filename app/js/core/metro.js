@@ -30,7 +30,9 @@ export function normalize(p) {
   const n = p.grp.length; if (!p.lv || p.lv.length !== n) p.lv = p.grp.map((_, i) => (i ? 2 : 3)); const old = p.pat?.length ? p.pat : [[1]]; p.pat = p.grp.map((_, i) => old[i] || [...old[old.length - 1]]); p.rep = Math.max(1, Math.min(99, Math.round(p.rep) || 1)); p.tempo ??= 'gleich'; return p;
 }
 /** Setzt die Taktart neu und behält einen einheitlichen Rhythmus bei */
-export function setTime(p, b, bt, grp) { const pat = p.pat?.[0]; p.b = b; p.bt = bt; const was3 = p.grp?.[0] === 3; p.grp = grp ? [...grp] : null; p.lv = null; normalize(p); const is3 = p.grp[0] === 3; p.pat = p.grp.map(() => (was3 === is3 && pat ? [...pat] : [1])); return p; }
+export function setTime(p, b, bt, grp) { delete p.free; const pat = p.pat?.[0]; p.b = b; p.bt = bt; const was3 = p.grp?.[0] === 3; p.grp = grp ? [...grp] : null; p.lv = null; normalize(p); const is3 = p.grp[0] === 3; p.pat = p.grp.map(() => (was3 === is3 && pat ? [...pat] : [1])); return p; }
+/** Ohne Takt: jeder Schlag ist ein eigener Takt, alle Klicks klingen gleich */
+export function setFree(p) { setTime(p, 1, 4); p.free = true; p.lv = [2]; return p; }
 const unit = (p) => (PPQ * 4) / p.bt;
 /** Schlaglänge für die Tempoangabe in Vierteln; bei ungleichen Gruppen die kürzere */
 export const beatQ = (p) => (Math.min(...p.grp) * unit(p)) / PPQ;
@@ -38,7 +40,7 @@ export const beatName = (p) => ({ 0.25: 'Sechzehntel', 0.5: 'Achtel', 0.75: 'pun
 export function quarterTempo(parts, i, bpm) { const p = parts[i]; if (typeof p.tempo === 'number') return p.tempo * beatQ(p); if (p.tempo === 'schlag') return bpm * beatQ(p); return bpm * beatQ(parts[0]); }
 /** Alle Klicks eines Takts: {on, lv, beat, k} in Ticks */
 export function barHits(p, { poly = 0 } = {}) {
-  const u = unit(p); const hits = []; const beats = []; let t = 0; p.grp.forEach((g, i) => { const len = g * u; const lv = p.lv[i]; beats.push({ on: t, len, lv }); const s = p.pat[i]; s.forEach((v, k) => { if (!v || !lv) return; hits.push({ on: t + (len * k) / s.length, lv: k ? (v > 1 ? 2 : 1) : lv, beat: i, k }); }); t += len; });
+  const u = unit(p); const hits = []; const beats = []; let t = 0; p.grp.forEach((g, i) => { const len = g * u; const lv = p.lv[i]; beats.push({ on: t, len, lv }); const s = p.pat[i]; s.forEach((v, k) => { if (!v || !lv) return; hits.push({ on: t + (len * k) / s.length, lv: p.free ? 2 : k ? (v > 1 ? 2 : 1) : lv, beat: i, k }); }); t += len; });
   if (poly > 1) for (let k = 0; k < poly; k++) hits.push({ on: (t * k) / poly, lv: 2, poly: true, k }); hits.sort((a, b) => a.on - b.on); return { len: t, beats, hits };
 }
 export const TEMPO_WORDS = [[0, 'Grave'], [40, 'Largo'], [60, 'Larghetto'], [66, 'Adagio'], [76, 'Andante'], [108, 'Moderato'], [120, 'Allegro'], [168, 'Presto'], [200, 'Prestissimo']];

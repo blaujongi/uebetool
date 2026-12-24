@@ -224,6 +224,7 @@ function drawSpans(VF, g, box, score, part, res, from, to) {
 function drawHead(box, score, W, y, reg, edit) {
   let h = 0; const fit = (t, size) => Math.min(size, (W - 24) / (t.length * 0.52)); const title = score.title || (edit ? 'Überschrift ergänzen' : '');
   if (title) { const size = fit(title, 25); reg('title', 0, svgText(box, title, W / 2, y + 27, 'bold', size, 'middle', score.title ? 'head' : 'ph'), { ph: !score.title }); h += 34; }
+  if (score.subtitle) { reg('subtitle', 0, svgText(box, score.subtitle, W / 2, y + h + 13, 'normal', fit(score.subtitle, 16), 'middle', 'head')); h += 20; }
   const who = score.composer || (edit ? 'Komponist ergänzen' : ''); if (who) { reg('composer', 0, svgText(box, who, W - 10, y + h + 15, 'normal', fit(who, 15), 'end', score.composer ? 'head' : 'ph'), { ph: !score.composer }); h += 20; }
   return h;
 }

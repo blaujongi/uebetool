@@ -47,6 +47,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
 
+## Neu in 0.3.2 (Rückmeldungen vom Handy)
+
+- Einheitliche Bezeichnung der Stücke, gezielte Fragen nach fehlenden Angaben, Eingabe per Tastatur oder Mikrofon. Mit nachgebildetem Diktat geprüft, auch der Fall ohne Internet. Echtes Diktat auf Android ist ungeprüft.
+- Vorhandene Stücke bekommen den neuen Anzeigenamen; Noten, gespeicherte Angaben, Datum und Namen der Übeabschnitte bleiben unverändert (geprüft).
+- Stimmgerät: Anzeige über die ganze Kartenbreite, Tonname darin, Meldung und Startknopf nebeneinander, Ton zum Mitstimmen in einer Zeile mit ♭ und ♯.
+- Menü ☰ mit gezielter Update-Suche: aktuell, neue Version und Neuladen geprüft.
+
 ## Neu in 0.3.1 (Klang)
 
 - 1015 statt 317 Aufnahmen. Tuba, Horn, Klarinette, Oboe, Querflöte, Trompete, Posaune und Fagott haben jetzt fast für jeden Halbton eine eigene Aufnahme, meist in leise, mittel und laut (Quelle: University of Iowa, Musical Instrument Samples).

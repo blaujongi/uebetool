@@ -1,4 +1,4 @@
-import { h, fill, icon, toast, setExpert } from './ui/dom.js'; import { persist, setting } from './store.js'; import { A } from './audio/engine.js'; import { initOffline } from './offline.js';
+import { h, fill, icon, toast, setExpert } from './ui/dom.js'; import { persist, setting } from './store.js'; import { A } from './audio/engine.js'; import { renamePieces } from './data.js'; import { initOffline } from './offline.js';
 const NAV = [['', 'Stücke', 'book', 'stuecke'], ['metronom', 'Metronom', 'metro', 'metronom'], ['stimmen', 'Stimmen', 'fork', 'stimmen'], ['instrumente', 'Instrumente', 'horn', 'instrumente'], ['mehr', 'Mehr', 'more', 'mehr']];
 const view = document.getElementById('view'); let leave = null; let token = 0;
 const routes = [
@@ -12,4 +12,4 @@ async function route() {
 }
 addEventListener('hashchange', route); addEventListener('unhandledrejection', (e) => { console.error(e.reason); toast('Fehler: ' + (e.reason?.message || e.reason), true); });
 await Promise.race([Promise.all(['400 20px Bravura', '400 12px Academico'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
-A.a4 = await setting('a4', 443).catch(() => 443); A.level = await setting('laut', 100).catch(() => 100); setExpert(await setting('experte', false).catch(() => false)); route(); initOffline(); persist();
+A.a4 = await setting('a4', 443).catch(() => 443); A.level = await setting('laut', 100).catch(() => 100); setExpert(await setting('experte', false).catch(() => false)); await renamePieces().catch((e) => console.error(e)); route(); initOffline(); persist();

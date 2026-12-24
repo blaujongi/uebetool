@@ -7,6 +7,14 @@ export async function initOffline() {
   try { const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); if (!reg) throw new Error('kein Offline-Speicher'); const ask = () => (reg.active || navigator.serviceWorker.controller)?.postMessage({ type: 'state' }); ask(); navigator.serviceWorker.ready.then(ask); const offer = (w) => { if (!navigator.serviceWorker.controller) return; const t = h('div.toast', { style: 'pointer-events:auto' }, 'Eine neue Version ist da. ', h('button', { onclick: () => { w.postMessage({ type: 'skip' }); } }, 'Jetzt neu laden')); document.getElementById('toasts').append(t); }; if (reg.waiting) offer(reg.waiting); reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); }); let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); had = true; }); } catch (e) { console.warn(e); set({ app: 'nicht möglich' }); }
   set({ omr: await modelsReady() });
 }
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/** Sucht gezielt nach einer neuen Version. Ergebnis: 'neu' (bereit zum Neuladen), 'aktuell', 'offline' oder 'nein' (kein Offline-Speicher) */
+export async function checkUpdate(on = () => {}) {
+  const reg = await navigator.serviceWorker?.getRegistration().catch(() => null); if (!reg) return 'nein'; if (reg.waiting) return 'neu'; on(null); if (!navigator.onLine) return 'offline';
+  if (!reg.installing) { try { await reg.update(); } catch { return 'offline'; } } const w = reg.installing; if (!w) return reg.waiting ? 'neu' : 'aktuell';
+  const un = onOffline((s) => { if (s.update) on(s.update); }); while (w.state === 'installing') await wait(200); un(); return w.state === 'redundant' ? 'offline' : navigator.serviceWorker.controller ? 'neu' : 'aktuell';
+}
+export async function applyUpdate() { const reg = await navigator.serviceWorker.getRegistration(); if (reg?.waiting) reg.waiting.postMessage({ type: 'skip' }); else location.reload(); }
 const EXTRA = /omr\/tess\//; // Texterkennung für die Überschrift: nützlich, aber keine Voraussetzung
 const OMR_CACHE = 'uebetool-omr-1';
 async function omrFiles() { return (await fetch('omr/files.json')).json(); }

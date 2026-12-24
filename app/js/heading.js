@@ -17,7 +17,8 @@ export function interpret(segs, W) {
     if (/\p{L}{2}/u.test(t)) rest.push({ ...s, t });
   }
   const mid = rest.filter((s) => Math.abs(s.x + s.w / 2 - W / 2) < W * 0.2 && s.conf >= 60).sort((a, b) => b.h - a.h)[0]; if (mid) out.title = mid.t;
-  const who = rest.filter((s) => s !== mid && s.x + s.w / 2 > W * 0.66 && s.t.length > 3).sort((a, b) => a.y - b.y)[0]; if (who) out.composer = who.t.replace(/^(musik|komponist|composed by|music by|komp\.?|von|by)\s*:?\s+/i, ''); return out;
+  const sub = mid && rest.filter((s) => s !== mid && s.y > mid.y + mid.h * 0.5 && s.h < mid.h && s.conf >= 70 && s.t.length > 3 && Math.abs(s.x + s.w / 2 - W / 2) < W * 0.12).sort((a, b) => a.y - b.y)[0]; if (sub) out.subtitle = sub.t;
+  const who = rest.filter((s) => s !== mid && s !== sub && s.x + s.w / 2 > W * 0.66 && s.t.length > 3).sort((a, b) => a.y - b.y)[0]; if (who) out.composer = who.t.replace(/^(musik|komponist|composed by|music by|komp\.?|von|by)\s*:?\s+/i, ''); return out;
 }
 /** blob: Seitenbild; yMax: Oberkante der ersten Notenzeile in Bildpunkten */
 export async function readHeading(blob, yMax) {

@@ -28,8 +28,9 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
   if (!root || root.tag !== 'score-partwise') throw new Error('Diese Datei enthält kein lesbares MusicXML (score-partwise).');
   const title = root.path('work', 'work-title')?.text.trim() || root.val('movement-title') || '';
   const creators = root.get('identification')?.all('creator') || [];
+  const movement = root.val('movement-title')?.trim() || ''; const subtitle = movement && movement !== title ? movement : '';
   const composer = (creators.find((c) => c.attrs.type === 'composer') || creators[0])?.text.trim() || '';
-  const score = { schema: SCHEMA, id: uid('s'), title, composer, parts: [], measures: [] };
+  const score = { schema: SCHEMA, id: uid('s'), title, subtitle, composer, parts: [], measures: [] };
   const names = new Map((root.get('part-list')?.all('score-part') || []).map((p) => [p.attrs.id, p]));
   const conf = new Map();
   for (const [, x, y, rhythm, pitch, c] of symbols || []) conf.set(`${x},${y}`, { rhythm, pitch, c });
@@ -209,7 +210,7 @@ function detectPickup(score) {
 /** Notenmodell → MusicXML 4.0 */
 export function exportMusicXml(score, { sounding = false } = {}) {
   void sounding; const D = PPQ; const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">', '<score-partwise version="4.0">',
-    `<work><work-title>${esc(score.title || '')}</work-title></work>`, `<identification>${score.composer ? `<creator type="composer">${esc(score.composer)}</creator>` : ''}<encoding><software>Uebetool</software></encoding></identification>`, '<part-list>'];
+    `<work><work-title>${esc(score.title || '')}</work-title></work>`, score.subtitle ? `<movement-title>${esc(score.subtitle)}</movement-title>` : '', `<identification>${score.composer ? `<creator type="composer">${esc(score.composer)}</creator>` : ''}<encoding><software>Uebetool</software></encoding></identification>`, '<part-list>'];
   score.parts.forEach((p, i) => out.push(`<score-part id="P${i + 1}"><part-name>${esc(p.name)}</part-name></score-part>`)); out.push('</part-list>');
   score.parts.forEach((p, pi) => {
     out.push(`<part id="P${pi + 1}">`); const ctx = contexts(score, p); const ott = {}; let slurNo = 0;

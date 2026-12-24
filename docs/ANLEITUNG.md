@@ -12,6 +12,19 @@
 
 Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das Nötigste mit großen Kacheln. **Experte** zeigt alle Einstellungen. Jeder Bereich hat eine eigene Farbe: Stücke blau, Metronom orange, Stimmen grün, Instrumente lila, Mehr grau.
 
+## Menü und Updates
+
+1. **☰** oben links (auf den fünf Hauptseiten) öffnet das Menü mit **Nach Updates suchen**, Versionsnummer und **Sicherung speichern**.
+2. Findet es eine neue Version, erscheint **Jetzt neu laden**. Deine Stücke bleiben erhalten.
+
+## Namen der Übestücke
+
+1. Jedes Stück heißt einheitlich: `Titel. Untertitel (Vorname NACHNAME), Takt x - y`. Fehlende Teile entfallen. Übeabschnitte bekommen denselben Namen mit ihrem Taktbereich.
+2. Titel, Untertitel und Komponist werden vom Foto gelesen oder vorab eingegeben: bei **Noten fotografieren** über **Titel und Komponist vorab eingeben**. Deine Eingabe hat Vorrang vor dem Foto.
+3. Was fehlt, fragt das Übetool vor dem Speichern einzeln ab. Tippe auf das **Mikrofon** im Feld und sprich, oder schreibe. Gibt es zum Beispiel keinen Untertitel, tippe auf **Kein Untertitel**, dann wird nicht mehr gefragt.
+4. Das Diktat macht der Browser. Je nach Gerät braucht es Internet, und die Sprache wird dann online ausgewertet. Die Tastatur geht immer.
+5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Angaben**.
+
 ## Lautstärke
 
 Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze Übetool: Metronom, Referenztöne, Üben und Aufnahmen. Im Metronom, im Stimmgerät, beim Üben und bei Aufnahmen steht derselbe Regler auch direkt auf der Seite. Tippen auf den Lautsprecher am Regler schaltet stumm. Die Einstellung bleibt gespeichert. Zusätzlich gilt die Lautstärke des Geräts.
@@ -29,9 +42,9 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 ## Stimmgerät
 
 1. **Stimmen** öffnen, **Alles**, **Instrument**, **Gitarre** oder **Ukulele** wählen, dann **Stimmen** und spielen.
-2. Der Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**.
+2. Der Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Der Tonname steht groß in der Anzeige. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**.
 3. Kammerton a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, jeweils mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
-4. **Ton zum Mitstimmen** spielt jeden Ton als gleichmäßigen Dauerton in der Klangfarbe des Instruments oder neutral.
+4. **Ton zum Mitstimmen** spielt jeden Ton als gleichmäßigen Dauerton in der Klangfarbe des Instruments oder neutral. In der Zeile stehen c bis h; **♭** und **♯** ändern die ganze Zeile um einen Halbton, **Tiefer** und **Höher** um eine Oktave. Nochmal auf den Ton tippen schaltet ihn aus.
 5. **Fehler finden** (bei „Instrument“): Langsam eine Tonleiter spielen, jeden Ton etwa eine Sekunde, zweimal. Darunter erscheinen Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern. Danach neu messen.
 
 ## Notenansicht, Blättern, ganze Seite

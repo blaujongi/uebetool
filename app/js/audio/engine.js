@@ -37,12 +37,12 @@ export async function loadSound(profile) {
   if (src === 'samples') {
     const dir = `samples/${profile.sound}/`; const idx = await (await fetch(dir + 'index.json')).json();
     const pack = idx.pack && (await (await fetch(dir + idx.pack)).arrayBuffer()); // Viele kurze Töne stecken zusammen in einer Datei
-    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, l: n.l, buf: await A.ctx.decodeAudioData(pack ? pack.slice(n.at, n.at + n.n) : await (await fetch(dir + n.f)).arrayBuffer()) })));
+    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, l: n.l, ls: n.ls, le: n.le, buf: await A.ctx.decodeAudioData(pack ? pack.slice(n.at, n.at + n.n) : await (await fetch(dir + n.f)).arrayBuffer()) })));
   } else if (src === 'eigen') {
     for (const s of profile.own || []) { const b = await getBlob(s.blob); if (!b) continue; const pcm = new Float32Array(await b.arrayBuffer()); const buf = A.ctx.createBuffer(1, pcm.length, s.sr); buf.copyToChannel(pcm, 0); notes.push({ m: s.m, c: s.c, on: s.on, buf }); }
   }
-  if (!profile.decay) for (const n of notes) { const f = 440 * 2 ** ((n.m + n.c / 100 - 69) / 12); const l = makeLoop(n.buf.getChannelData(0), n.buf.sampleRate, f); if (l) { n.buf.copyToChannel(l.data, 0); n.ls = l.start; n.le = l.end; } }
-  const set = { src, notes: notes.sort((a, b) => a.m - b.m), decay: !!profile.decay, gain: profile.gain || 1, perc: profile.pitched === false }; sets.set(key, set); return set;
+  if (!profile.decay) for (const n of notes) { if (n.ls) continue; const f = 440 * 2 ** ((n.m + n.c / 100 - 69) / 12); const l = makeLoop(n.buf.getChannelData(0), n.buf.sampleRate, f); if (l) { n.buf.copyToChannel(l.data, 0); n.ls = l.start; n.le = l.end; } }
+  const set = { src, rel: src === 'samples' ? profile.rel : 0, notes: notes.sort((a, b) => a.m - b.m), decay: !!profile.decay, gain: profile.gain || 1, perc: profile.pitched === false }; sets.set(key, set); return set;
 }
 export function activeSource(p) { if (p.pitched === false) return 'schlag'; if (p.source === 'eigen' && p.own?.length) return 'eigen'; if (p.source === 'synth' || !p.sound) return p.own?.length && p.source !== 'synth' ? 'eigen' : 'synth'; return 'samples'; }
 export const SOURCE_NAME = { samples: 'Professionelle Einzeltöne (mitgeliefert)', eigen: 'Eigene Aufnahmen', synth: 'Einfacher synthetischer Klang', schlag: 'Schlagzeug-Einzelschläge (CC0, mitgeliefert)' };
@@ -62,7 +62,7 @@ export function playNote(set, midi, t, end, { vel = 1, bus = 'voice', legato = f
   } else {
     node = ctx.createOscillator(); const real = new Float32Array([0, 1, 0.55, 0.32, 0.2, 0.1, 0.05, 0.03]); node.setPeriodicWave(ctx.createPeriodicWave(real, new Float32Array(8))); node.frequency.value = A.a4 * 2 ** ((midi - 69) / 12); node.connect(g); const st = Math.max(ctx.currentTime, t); node.start(st); g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(amp * 0.2, st + 0.02);
   }
-  const rel = set.decay ? 0.12 : 0.05; const lv = set.notes.length ? amp : amp * 0.2;
+  const rel = set.rel || (set.decay ? 0.12 : 0.05); const lv = set.notes.length ? amp : amp * 0.2;
   const v = { end: 0, setEnd(e) { v.end = e; const c = ctx.currentTime; g.gain.cancelScheduledValues(Math.max(c, e - rel, t + 0.031)); g.gain.setValueAtTime(lv, Math.max(c, e - rel * 0.6, t + 0.031)); g.gain.linearRampToValueAtTime(0, Math.max(c + 0.01, e + rel * 0.4, t + 0.05)); node.stop(Math.max(c + 0.02, e + rel, t + 0.1)); }, stop() { const c = ctx.currentTime; try { g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.012); node.stop(c + 0.08); } catch { /* schon beendet */ } } };
   v.setEnd(end); return v;
 }

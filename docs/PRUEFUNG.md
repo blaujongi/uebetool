@@ -1,4 +1,4 @@
-# Prüfstand Version 0.4.0 (24.12.2026)
+# Prüfstand Version 0.4.1 (24.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.4.1 (Gesangsklänge)
+
+- Quelle: VocalSet 1.2 (Zenodo, CC BY 4.0), 20 professionelle Stimmen. Je Stimmlage und Halbton bis zu vier Stimmen gemischt, auf „a“ und auf „u“, zusammen 212 Klänge, 7,5 MB.
+- Umfang: Sopran 58 bis 82, Alt 51 bis 77, Tenor 45 bis 70, Bass 38 bis 65 (MIDI-Tonnummern). Die Aufnahmen sind im Mittel 1 bis 2 Halbtöne umgestimmt; bei einzelnen Stimmen an den Rändern bis 10, die tiefsten Basstöne sind daher am wenigsten echt.
+- Gemessen: Stimmung im Mittel unter 3 Cent, höchstens 15 Cent daneben. Klangspektrum wie bei den Originalaufnahmen. Ob es natürlich genug klingt, kann nur das Ohr entscheiden.
 
 ## Neu in 0.4.0 (Chorsätze)
 

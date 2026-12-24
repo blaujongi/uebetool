@@ -36,6 +36,14 @@ Notensatz
 Sonstiges
   fflate 0.8.4               MIT            https://github.com/101arrowz/fflate
 
+Gesangsklänge (app/samples/chor-*)
+  VocalSet: A Singing Voice Dataset, Version 1.2, von Julia Wilkins, Prem Seetharaman,
+  Alison Wahl und Bryan Pardo (Northwestern University)
+  https://doi.org/10.5281/zenodo.1442513, CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/)
+  Geändert: Einzeltöne geschnitten, umgestimmt, gestreckt und je Stimmlage zu Gruppen
+  aus bis zu vier Stimmen gemischt, mit etwas Raumklang (tools/build-samples-chor.py)
+
 Instrumentenklänge (app/samples)
   Musical Instrument Samples (MIS), University of Iowa Electronic Music Studios, Lawrence Fritts
     Tuba, Horn, Klarinette, Oboe, Querflöte, Trompete, Posaune, Fagott

@@ -5,7 +5,7 @@ export const PROFILES = {
   klarinette: { name: 'Klarinette in B', tr: -2, clef: G, fmin: 130, fmax: 2100, range: [50, 91], test: { tief: [53, 58], mittel: [62, 67], hoch: [74, 79] }, sound: 'klarinette', gain: 1.5, info: 'klingt eine große Sekunde tiefer als notiert', checked: ['Töne', 'Einsatz', 'Dauer'] },
   horn: { name: 'Waldhorn in F', tr: -7, clef: G, fmin: 60, fmax: 900, range: [34, 77], test: { tief: [41, 48], mittel: [53, 60], hoch: [65, 69] }, sound: 'horn', gain: 1.25, info: 'klingt eine Quinte tiefer als notiert', checked: ['Töne', 'Einsatz', 'Dauer'] },
   oboe: { name: 'Oboe', tr: 0, clef: G, fmin: 200, fmax: 2000, range: [58, 91], test: { tief: [60, 64], mittel: [69, 74], hoch: [77, 81] }, sound: 'oboe', gain: 1.2, info: 'klingt wie notiert', checked: ['Töne', 'Einsatz', 'Dauer'] },
-  gesang: { name: 'Gesang', tr: 0, clef: G, fmin: 65, fmax: 1200, range: [40, 84], test: { tief: [48, 52], mittel: [57, 62], hoch: [65, 69] }, sound: null, gain: 1.2, info: 'klingt wie notiert; für Männerstimme im Violinschlüssel −1 Oktave einstellen', dip: 7, vib: true },
+  gesang: { name: 'Gesang', tr: 0, clef: G, fmin: 65, fmax: 1200, range: [40, 84], test: { tief: [48, 52], mittel: [57, 62], hoch: [65, 69] }, sound: 'chor-alt-a', rel: 0.16, gain: 1.2, info: 'klingt wie notiert; für Männerstimme im Violinschlüssel −1 Oktave einstellen', dip: 7, vib: true },
   klavier: { name: 'Klavier', tr: 0, clef: G, staves: 2, clefs: [G, F], fmin: 27, fmax: 4200, range: [21, 108], test: { tief: [36, 43], mittel: [55, 60], hoch: [72, 79] }, sound: 'klavier', gain: 1.1, poly: true, midi: true, decay: true, info: 'Akkorde sicher über MIDI; Mikrofon mehrstimmig nur eingeschränkt' },
   schlagzeug: { name: 'Schlagzeug (ohne Tonhöhe)', tr: 0, clef: { s: 'P', l: 3 }, pitched: false, fmin: 100, fmax: 4000, range: [0, 127], sound: 'snare', gain: 1, midi: true, info: 'Bewertung nur Rhythmus' },
   floete: { name: 'Querflöte', tr: 0, clef: G, fmin: 230, fmax: 2600, range: [60, 98], test: { tief: [62, 67], mittel: [72, 76], hoch: [81, 86] }, sound: 'floete', gain: 1.2, info: 'klingt wie notiert' },
@@ -17,3 +17,7 @@ export const PROFILES = {
   altsax: { name: 'Altsaxophon in Es', tr: -9, clef: G, fmin: 120, fmax: 1500, range: [49, 85], test: { tief: [51, 56], mittel: [61, 66], hoch: [73, 78] }, sound: 'saxophon', gain: 1.1, info: 'klingt eine große Sexte tiefer als notiert' },
 };
 for (const p of Object.values(PROFILES)) p.pitched ??= true;
+/** Gesang in der passenden Stimmlage: kind sopran | alt | tenor | bass, vowel a | u. Eigene Aufnahmen und der einfache Klang haben Vorrang. */
+export const sung = (p, kind, vowel = 'a') => (p.sound?.startsWith('chor-') && p.source !== 'synth' && !(p.source === 'eigen' && p.own?.length) ? { ...p, id: `${p.id}-${kind}`, sound: `chor-${kind}-${vowel}` } : p);
+/** Stimmlage nach mittlerer Tonhöhe */
+export const voiceKind = (midi) => (midi >= 69 ? 'sopran' : midi >= 62 ? 'alt' : midi >= 55 ? 'tenor' : 'bass');

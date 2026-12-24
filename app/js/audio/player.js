@@ -47,7 +47,7 @@ export class Player {
         if (o.mode === 'rhythmus' || set?.perc) { this.voices.push(hit(o.mode === 'rhythmus' ? 'rhythm' : 'snare', t, { bus: o.mode === 'rhythmus' ? 'rhythm' : 'voice', vel: n.accent ? 1.5 : 1.1 })); continue; }
         n.grace.forEach((g, k) => { const gt = t - 0.09 * (n.grace.length - k); this.voices.push(playNote(set, g.midi + up, gt, gt + 0.085, { vel: 0.8 * loud(n.level), level: n.level, bus })); });
         const play = { staccato: 0.5, staccatissimo: 0.3, marcato: 0.8, portato: 0.75, tenuto: 0.98, legato: 1, plain: 0.93 }[n.art];
-        n.midis.forEach((m, k) => { const et = s.start + n.on + n.durs[k] * play; const v = playNote(set, m + up, t, clock.time(et) + (n.art === 'legato' ? 0.02 : 0), { vel: (loud(n.level) * 0.9) / Math.sqrt(n.midis.length), level: n.level, legato: n.fromPrev, bus }); v.tick = et; this.voices.push(v); });
+        n.midis.forEach((m, k) => { const et = s.start + n.on + (set?.rel && n.art === 'plain' ? Math.max(n.durs[k] * play, n.durs[k] - PPQ * 0.12) : n.durs[k] * play); /* Gesang: nur kurz absetzen, auch nach langen Tönen */ const v = playNote(set, m + up, t, clock.time(et) + (n.art === 'legato' ? 0.02 : 0), { vel: (loud(n.level) * 0.9) / Math.sqrt(n.midis.length), level: n.level, legato: n.fromPrev, bus }); v.tick = et; this.voices.push(v); });
       }
       if (s.c >= s.clicks.length && (s.type !== 'pass' || s.n >= s.tl.notes.length)) { if (clock.time(s.start + s.len) < hor) this.qi++; else break; } else break;
     }

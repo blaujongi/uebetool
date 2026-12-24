@@ -102,7 +102,9 @@ export class NoteTracker {
   }
   perc(f) {
     const H = this.h; const past = H.slice(-9, -2).map((x) => x.db); const base = past.length ? Math.min(...past) : -90; const c = this.cur;
-    if (f.db > this.gate && f.db - base > 7 && (!this.lastOn || f.t - this.lastOn > this.refractory)) { if (c) this.close(f.t); const at = this.riseTime(f.t - 0.03, f.t); this.lastOn = at; this.open(at, f); } else if (this.cur) { this.cur.peak = Math.max(this.cur.peak, f.db); if (f.t - this.cur.on > 0.12) this.close(f.t); }
+    // Nachklang fällt rasch; nur was deutlich darüber liegt, ist ein neuer Schlag
+    this.ring = Math.max(f.db, (this.ring ?? -90) - 0.22); const over = f.db >= this.ring - 2.5 || !this.lastOn;
+    if (f.db > this.gate && over && f.db - base > 7 && (!this.lastOn || f.t - this.lastOn > this.refractory)) { if (c) this.close(f.t); const at = this.riseTime(f.t - 0.03, f.t); this.lastOn = at; this.open(at, f); } else if (this.cur) { this.cur.peak = Math.max(this.cur.peak, f.db); if (f.t - this.cur.on > 0.12) this.close(f.t); }
   }
   riseTime(a, b) { const w = this.h.filter((x) => x.t >= a - 0.012 && x.t <= b); if (!w.length) return b; const hi = Math.max(...w.map((x) => x.db)); const lo = Math.min(...w.map((x) => x.db)); return (w.find((x) => x.db >= lo + (hi - lo) * 0.5) || w[w.length - 1]).t; }
   fallTime(c) { const b = c.body() - 14; for (let i = this.h.length - 1; i > 0; i--) if (this.h[i - 1].db >= b && this.h[i].db < b) return Math.max(c.on + 0.01, this.h[i].t); return this.h[this.h.length - 1].t; }

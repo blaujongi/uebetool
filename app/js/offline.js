@@ -31,7 +31,7 @@ export async function applyUpdate() { const reg = await navigator.serviceWorker.
 const EXTRA = /omr\/tess\//; // Texterkennung für die Überschrift: nützlich, aber keine Voraussetzung
 const OMR_CACHE = 'uebetool-omr-1';
 async function omrFiles() { return (await fetch('omr/files.json')).json(); }
-export async function modelsReady() { try { const c = await caches.open(OMR_CACHE); const k = (await c.keys()).filter((q) => !EXTRA.test(q.url)).length; return k > 0 && k >= (await omrFiles()).filter((f) => !EXTRA.test('omr/' + f.p)).length; } catch { return false; } }
+export async function modelsReady() { try { const c = await caches.open(OMR_CACHE); const have = new Set((await c.keys()).map((q) => q.url)); const need = (await omrFiles()).filter((f) => !EXTRA.test('omr/' + f.p)); return need.length > 0 && need.every((f) => have.has(new URL('omr/' + f.p, document.baseURI).href)); } catch { return false; } }
 /** Lädt die Erkennung einmalig in den lokalen Speicher (danach auch ohne Internet nutzbar) */
 export async function waitForModels(onStatus = () => {}) {
   if (!('caches' in self)) return; const c = await caches.open(OMR_CACHE); const files = await omrFiles(); const total = files.reduce((a, f) => a + f.s, 0); let done = 0;

@@ -1,6 +1,9 @@
 // Mehrstimmige Sätze: zerlegt die Notenzeilen in einzelne Singstimmen (Sopran, Alt, Tenor, Bass) für Mischpult und Üben.
 import { eventTicks, measureTicks, newEvent, soundingMidi } from './model.js'; import { splitTicks } from './musicxml.js'; import { buildTimeline } from './timeline.js';
-const sounds = (v) => v.ev.some((e) => e.k === 'n' && e.p.length); const GENERIC = /^(voice|stimme|piano|klavier|gesang|chor|choir|p\d+)?\s*\d*$/i;
+/** Übliche Bezeichnungen (Soprano I, S., Tenore, Basso, Cantus …) einheitlich deutsch; eigene Namen wie „Männer“ bleiben */
+const VOICE = [['sopran', /^(s|sopr?|sopran[oi]?s?|soprane|discant|diskant|cantus|treble)$/i], ['alt', /^(a|alt[oi]?s?|contralto)$/i], ['tenor', /^(t|ten|tenor[ei]?s?)$/i], ['bass', /^(b|bass[oi]?|bassi?|basse|basses)$/i]];
+export function voiceName(raw) { const t = String(raw || '').trim(); const x = /^(.*?)[.\s]*(\d|I{1,3})?\.?$/.exec(t); const hit = x && VOICE.find(([, re]) => re.test(x[1])); return hit ? KINDS[hit[0]] + (x[2] ? ` ${/I/i.test(x[2]) ? x[2].length : x[2]}` : '') : t; }
+const sounds = (v) => v.ev.some((e) => e.k === 'n' && e.p.length); const GENERIC = /^(voice|vocals?|singstimme|stimme|staff|system|part|piano|klavier|gesang|chor|choir|p\d+)?\s*\d*$/i;
 /** Voreingestellte Tonlage je Stimmlage: [tiefster, höchster] Mittelwert der klingenden Töne */
 export const KINDS = { sopran: 'Sopran', alt: 'Alt', tenor: 'Tenor', bass: 'Bass' };
 /** Begleitung neben Singstimmen, etwa Klavier: eine eigene Spur mit allen Tönen */
@@ -22,7 +25,7 @@ export function lines(score) {
   for (const l of out) { const same = out.filter((x) => x.pi === l.pi); l.i = same.indexOf(l); l.n = same.length; } const cut = (n) => n.split(/\s*[/+,&]\s*|\s+und\s+/);
   const mean = out.map((l) => mid(score, l)); const named = (l) => { const n = (score.parts[l.pi].name || '').trim(); return GENERIC.test(n) ? '' : n; };
   const type = (l, i) => { const own = cut(named(l)); const n = own.length === l.n ? own[l.i] : named(l); const hit = [['sopran', /^s(opran|oprano)?\b|sopran|discant|cantus/i], ['alt', /^a(lt|lto)?\b|\balt/i], ['tenor', /^t(enor|enore)?\b|tenor/i], ['bass', /^b(ass|asso)?\b|bass|bariton/i]].find(([, re]) => re.test(n)); if (hit) return hit[0]; if (out.length === 4) return Object.keys(KINDS)[i]; if (score.parts[l.pi].clefs?.[l.st]?.s === 'F') return l.of > 1 && !l.k ? 'tenor' : 'bass'; if (score.parts[l.pi].clefs?.[l.st]?.o === -1) return 'tenor'; return l.of > 1 ? (l.k ? 'alt' : 'sopran') : (mean[i] ?? 60) >= 67 ? 'sopran' : (mean[i] ?? 60) >= 59 ? 'alt' : 'tenor'; };
-  out.forEach((l, i) => { l.kind = type(l, i); const n = named(l); const own = cut(n); l.name = n && l.n === 1 ? n : own.length === l.n && own[l.i] ? own[l.i] : n && l.of > 1 && l.n === 2 ? `${n} ${l.k ? 'unten' : 'oben'}` : KINDS[l.kind]; if (mean[i] !== null && (l.kind === 'tenor' || l.kind === 'bass') && mean[i] > (l.kind === 'tenor' ? 66 : 61)) l.oct = -1; });
+  out.forEach((l, i) => { l.kind = type(l, i); const n = named(l); const own = cut(n); l.name = n && l.n === 1 ? n : own.length === l.n && own[l.i] ? own[l.i] : n && l.of > 1 && l.n === 2 ? `${n} ${l.k ? 'unten' : 'oben'}` : KINDS[l.kind]; l.name = voiceName(l.name); if (mean[i] !== null && (l.kind === 'tenor' || l.kind === 'bass') && mean[i] > (l.kind === 'tenor' ? 66 : 61)) l.oct = -1; });
   // Gleiche Namen durchzählen (Sopran 1, Sopran 2)
   for (const n of new Set(out.map((l) => l.name))) { const same = out.filter((l) => l.name === n); if (same.length > 1) same.forEach((l, i) => { l.name = `${n} ${i + 1}`; }); }
   score.parts.forEach((p, pi) => { if (backing(score, p)) out.push({ id: `${pi}.alle`, pi, whole: true, kind: 'begleitung', inst: p.inst, name: (p.name || '').trim() && !/^(voice|stimme)$/i.test(p.name) ? p.name : 'Klavier' }); }); return out;
@@ -50,10 +53,17 @@ export function mixTimeline(score, list, o = {}) {
   const levels = new Map(); let base = null; const notes = []; for (const l of list) { const t = lineTimeline(score, l, o); base ||= t; const k = l.pi; if (!levels.has(k)) levels.set(k, new Map(buildTimeline(score, { ...o, pi: k }).notes.map((n) => [n.on, n.level]))); for (const n of t.notes) { n.ch = l.id; n.level = levels.get(k).get(n.on) ?? n.level; notes.push(n); } }
   notes.sort((a, b) => a.on - b.on); return { bars: base.bars, len: base.len, notes };
 }
+/** Kurzform für den Zeilenanfang: Sopran → S, Alt 2 → A 2 */
+export const shortVoice = (n) => { const x = /^(Sopran|Alt|Tenor|Bass)( \d)?$/.exec(n); return x ? x[1][0] + (x[2] || '') : n.length > 5 ? n.slice(0, 4) + '.' : n; };
+/** Beschriftung am Zeilenanfang: je Notenzeile einer Stimme die Namen der darin notierten Singstimmen; null ohne Chorsatz */
+export function staffNames(score, pi) {
+  if (!isChoir(score)) return score.parts.length > 1 ? [...Array(score.parts[pi].staves || 1).keys()].map((st) => (st ? [] : [score.parts[pi].name || ''])) : null;
+  const L = lines(score).filter((l) => l.pi === pi); return [...Array(score.parts[pi].staves || 1).keys()].map((st) => L.filter((l) => (l.whole ? !st : l.st === st)).map((l) => l.name));
+}
 /** Alle Zeilen untereinander als eine Partitur für die Anzeige. Die Ereignisse sind dieselben Objekte wie im Stück. */
 export function fullScore(score) {
   if (score.parts.length < 2) return score; const at = []; let n = 0; for (const p of score.parts) { at.push(n); n += p.staves || 1; }
-  const part = { ...score.parts[0], id: 'partitur', staves: n, clefs: score.parts.flatMap((p) => p.clefs.slice(0, p.staves || 1)), m: score.measures.map((_, mi) => { const clef = {}; score.parts.forEach((p, i) => { for (const [st, c] of Object.entries(p.m[mi].clef || {})) clef[+st + at[i]] = c; }); return { key: score.parts[0].m[mi].key, ...(Object.keys(clef).length ? { clef } : {}), v: score.parts.flatMap((p, i) => p.m[mi].v.map((v) => ({ ...v, st: v.st + at[i] }))) }; }) }; return { ...score, parts: [part] };
+  const part = { ...score.parts[0], id: 'partitur', staves: n, names: score.parts.flatMap((_, i) => staffNames(score, i) || []), clefs: score.parts.flatMap((p) => p.clefs.slice(0, p.staves || 1)), m: score.measures.map((_, mi) => { const clef = {}; score.parts.forEach((p, i) => { for (const [st, c] of Object.entries(p.m[mi].clef || {})) clef[+st + at[i]] = c; }); return { key: score.parts[0].m[mi].key, ...(Object.keys(clef).length ? { clef } : {}), v: score.parts.flatMap((p, i) => p.m[mi].v.map((v) => ({ ...v, st: v.st + at[i] }))) }; }) }; return { ...score, parts: [part] };
 }
 /** Hervorheben, Alleinklang und Weglassen: Pegel einer Stimme von 0 bis 1 */
 export const FOCUS = { gleich: 'Alle gleich', vor: 'Hervorheben', nur: 'Nur diese', ohne: 'Weglassen' };

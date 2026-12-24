@@ -1,8 +1,8 @@
 // Notenerkennung im Browser: homr (Python) in Pyodide, Modelle über onnxruntime-web.
-import * as ort from './ort/ort.wasm.min.mjs';
-import { loadPyodide } from './pyodide/pyodide.mjs';
+import * as ort from '../../omr/ort/ort.wasm.min.mjs';
+import { loadPyodide } from '../../omr/pyodide/pyodide.mjs';
 
-const base = new URL('./', import.meta.url).href;
+const base = new URL('../../omr/', import.meta.url).href; // große, selten geänderte Dateien
 ort.env.wasm.wasmPaths = base + 'ort/';
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1;
 const status = (stage, detail) => postMessage({ type: 'status', stage, detail });
@@ -46,12 +46,14 @@ async function init() {
   status('runtime');
   const py = await loadPyodide({ indexURL: base + 'pyodide/' });
   await py.loadPackage(['numpy', 'opencv-python', 'pillow', 'typing-extensions'], { messageCallback: () => {} });
-  const [zip, shim] = await Promise.all([
+  const own = (f) => fetch(new URL(f, import.meta.url)).then((r) => r.text());
+  const [zip, shim, systems] = await Promise.all([
     fetch(base + 'homr-src.zip').then((r) => r.arrayBuffer()),
-    fetch(base + 'ort_shim.py').then((r) => r.text()),
+    own('ort_shim.py'), own('systems.py'),
   ]);
   py.unpackArchive(zip, 'zip', { extractDir: '/lib/homrsrc' });
   py.FS.writeFile('/lib/homrsrc/ort_shim.py', shim);
+  py.FS.writeFile('/lib/homrsrc/systems.py', systems);
   await py.runPythonAsync("import sys; sys.path.insert(0,'/lib/homrsrc'); import ort_shim; ort_shim.install()");
   return py;
 }
@@ -68,7 +70,7 @@ onmessage = async ({ data }) => {
     py.setStderr({ batched: () => {} });
     py.setStdout({ batched: () => {} });
     py.FS.writeFile('/tmp/page.png', new Uint8Array(data.image));
-    const out = await py.runPythonAsync("ort_shim.recognise('/tmp/page.png')");
+    const out = await py.runPythonAsync("ort_shim.recognise('/tmp/page.png', " + (Number(data.voices) || 0) + ')');
     postMessage({ type: 'result', id: data.id, ...JSON.parse(out) });
   } catch (e) {
     const msg = String(e && e.message || e);

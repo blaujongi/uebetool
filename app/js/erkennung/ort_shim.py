@@ -113,12 +113,12 @@ def install():
     sys.modules.setdefault("requests", types.ModuleType("requests"))
 
 
-def recognise(path):
-    """Liest eine Seite. Ergebnis: (MusicXML, Liste mit Bildposition und Sicherheit je Zeichen)."""
+def recognise(path, voices=0):
+    """Liest eine Seite, siehe systems.read. voices: vorgegebene Notenzeilen je System, 0 = selbst erkennen."""
     import json
 
     import homr.main as hm
-    from homr.music_xml_generator import XmlGeneratorArguments
+    import systems
     from homr.transformer import decoder_inference as di
 
     if not hasattr(di.ScoreDecoder, "_orig_generate"):
@@ -148,15 +148,4 @@ def recognise(path):
             args[name] = sizes[name]
         else:
             args[name] = -1 if f.type in (int, "int") else False
-    staffs, title = hm.read_page(path, hm.ProcessingConfig(**args))
-    xml_path = hm.write_page(path, staffs, title, XmlGeneratorArguments(False, None, None), None)
-    with open(xml_path, encoding="utf-8") as f:
-        xml = f.read()
-    info = []
-    for si, staff in enumerate(staffs):
-        for s in staff:
-            c = getattr(s, "browser_confidence", None)
-            if s.image_coordinates is not None and c is not None:
-                x, y = s.image_coordinates
-                info.append([si, round(float(x)), round(float(y)), s.rhythm, s.pitch, [round(v, 3) for v in c]])
-    return json.dumps({"xml": xml, "symbols": info})
+    return json.dumps(systems.read(path, hm.ProcessingConfig(**args), voices))

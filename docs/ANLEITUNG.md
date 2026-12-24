@@ -29,7 +29,7 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 
 ## Chorsätze und Mischpult
 
-1. Chorsatz wie gewohnt fotografieren. Das Übetool erkennt Sopran, Alt, Tenor und Bass, auch wenn zwei Stimmen in einer Zeile stehen. Vor dem Speichern zeigt es, welche Stimmen es gefunden hat.
+1. Chorsatz wie gewohnt fotografieren. Das Übetool erkennt Sopran, Alt, Tenor und Bass, auch wenn zwei Stimmen in einer Zeile stehen. Die Namen stehen vor den Notenzeilen. Vor dem Speichern zeigt es, welche Stimmen es gefunden hat. Stimmt die Zahl nicht, unter **Andere Aufteilung der Notenzeilen** wählen, wie viele Zeilen gleichzeitig erklingen. Das geht ohne neues Foto.
 2. **Üben**, **Anhören**: Unter **Mischpult** tippst du auf deine Stimme und wählst **Hervorheben**, **Nur diese** oder **Weglassen** (die anderen begleiten dich). Deine Stimme ist in den Noten blau.
 3. **Klang**: Alle Stimmen spielen als **Klavier**. Mit einem Tipp auf **Gesang** wechselst du zu Sängerstimmen auf „a“.
 4. Jede Stimme hat einen eigenen Regler. Der Lautsprecher davor schaltet sie stumm. Das **Tempo** stellst du mit dem Regler darüber ein. Alles geht auch während des Abspielens, dazu oben rechts auf das Reglersymbol tippen.
@@ -75,7 +75,22 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 4. Mehrere Noten zusammen: höher, tiefer, Oktave, Vorzeichen, Notenwert, Artikulation, Bindebogen.
 5. Überschrift, Komponist, Tempo und Texte antippen, dann **Bearbeiten**. **Rückgängig** nimmt jeden Schritt zurück.
 
-## Übeabschnitte speichern
+## Übeabschnitte eingeben und speichern
+
+**Mehrere auf einmal:** gleich nach dem Fotografieren im Feld **Übeabschnitte** oder später unter **Üben → Mehrere eingeben**. Mit Komma oder neuer Zeile trennen. Darunter siehst du sofort, welche Takte gemeint sind. Anfang und Ende zählen mit.
+
+| Du schreibst | Gemeint ist |
+|---|---|
+| `3-13, 22-29, 18-32` | drei Abschnitte |
+| `Start bis Doppelstrich` | bis zum ersten Doppelstrich |
+| `7/8-Takt` | der Teil im 7/8-Takt |
+| `A bis 4. Takt in B` | von Abschnitt A bis zum vierten Takt von B |
+| `Zeile 3 und Takte 1-2 in Zeile 4` | ein zusammenhängender Abschnitt |
+| `ab Takt 20`, `8 Takte ab Takt 5`, `letzte 4 Takte`, `Seite 2` | wie geschrieben |
+
+Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils nach einem Doppelstrich. Stehen andere Buchstaben in deinen Noten: **Bearbeiten → Takt → Abschnitt A, B …** am ersten Takt eintragen, dann gelten nur diese.
+
+**Einzeln merken:**
 
 1. In **Üben** die Takte und das Tempo einstellen, **Abschnitt merken**, Namen eingeben.
 2. Der Abschnitt steht danach auf der Startseite. Ein Tipp stellt Takte, Tempo, Modus und Instrument wieder her. Änderungen am gewählten Abschnitt werden mitgespeichert.
@@ -88,7 +103,7 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 3. **Mehr → Ohne Internet**: warten, dann **Fotoerkennung laden**.
 4. **Instrumente → dein Instrument → Verzögerung messen**. Mikrofon erlauben („Bei Nutzung der App“).
 5. **Test starten** und die sieben Aufgaben spielen. Gute Töne kannst du danach anhören und als eigenen Klang speichern.
-6. **Stücke → Noten fotografieren → Kamera**. Eine ganze Seite gerade von oben, hell. Bei mehreren Seiten nacheinander aufnehmen, dann **Noten erkennen**. App offen lassen.
+6. **Stücke → Noten fotografieren → +**. Eine ganze Seite gerade von oben, hell. Für jede weitere Seite wieder auf **+** tippen, oder mit **Galerie (mehrere)** vorhandene Fotos zusammen wählen. Dann **Fertig: … Seiten erkennen**. App offen lassen.
 7. Überschrift, Komponist und Tempo werden vom Foto vorgeschlagen: vergleichen, Instrument wählen, speichern. Im Editor führt **Nächste prüfen** durch unsichere Stellen und zeigt den Ausschnitt des Fotos. **Schärferes Foto** ersetzt einen einzelnen Takt.
 8. **Noten**: mit dem Stift direkt hineinschreiben, der Finger scrollt. Tippen rechts oder Wischen nach links blättert vor.
 9. **Üben → Anhören**: Takte wählen, Stimme, Rhythmus oder Metronom, Start. Tempo lässt sich beim Spielen ändern.

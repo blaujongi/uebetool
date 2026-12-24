@@ -33,6 +33,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
   const score = { schema: SCHEMA, id: uid('s'), title, subtitle, composer, parts: [], measures: [] };
   const names = new Map((root.get('part-list')?.all('score-part') || []).map((p) => [p.attrs.id, p]));
   const conf = new Map();
+  const votes = new Map(); // Uneinige Taktarten in den Stimmen (Lesefehler): die häufigste gilt
   for (const [, x, y, rhythm, pitch, c] of symbols || []) conf.set(`${x},${y}`, { rhythm, pitch, c });
 
   for (const px of root.all('part')) {
@@ -52,7 +53,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
         if (x.tag === 'attributes') {
           div = x.num('divisions') || div;
           const k = x.get('key'); if (k) pm.key = k.num('fifths') || 0;
-          const t = x.get('time'); if (t && t.val('beats')) { time = { b: t.val('beats').split('+').reduce((a, b) => a + +b, 0), bt: t.num('beat-type') || 4 }; if (t.attrs.symbol) time.sym = t.attrs.symbol; M.time = time; }
+          const t = x.get('time'); if (t && t.val('beats')) { time = { b: t.val('beats').split('+').reduce((a, b) => a + +b, 0), bt: t.num('beat-type') || 4 }; if (t.attrs.symbol) time.sym = t.attrs.symbol; const w = (votes.get(M) || votes.set(M, []).get(M)); w.push(time); const n = (t) => w.filter((q) => q.b === t.b && q.bt === t.bt).length; M.time = w.reduce((x, q) => (n(q) > n(x) ? q : x)); }
           if (x.num('staves')) part.staves = Math.max(part.staves, x.num('staves'));
           for (const c of x.all('clef')) {
             const st = (+c.attrs.number || 1) - 1; const clef = { s: c.val('sign') === 'percussion' ? 'P' : c.val('sign'), l: c.num('line') || { G: 2, F: 4, C: 3 }[c.val('sign')] || 3 };
@@ -73,7 +74,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
           }
           for (const dt of x.all('direction-type')) for (const d of dt.children) {
             if (d.tag === 'dynamics' && d.children[0]) pend.dyn = d.children[0].tag === 'other-dynamics' ? d.children[0].text : d.children[0].tag;
-            else if (d.tag === 'segno') M.segno = true; else if (d.tag === 'coda') { if (/to/i.test(x.val('words') || '')) M.toCoda = true; else M.coda = true; } else if (d.tag === 'wedge') {
+            else if (d.tag === 'rehearsal') { const t = d.text.trim(); if (t) M.mark = t; } else if (d.tag === 'segno') M.segno = true; else if (d.tag === 'coda') { if (/to/i.test(x.val('words') || '')) M.toCoda = true; else M.coda = true; } else if (d.tag === 'wedge') {
               if (d.attrs.type === 'stop') { if (last) last.hpe = true; } else pend.hp = d.attrs.type === 'crescendo' ? '<' : '>';
             } else if (d.tag === 'octave-shift') {
               const st = (x.num('staff') || 1) - 1;
@@ -228,6 +229,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
       if (!mi && p.tr) { const oc = Math.trunc(p.tr / 12); const ch = p.tr - oc * 12; a.push(`<transpose><diatonic>${[0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6][Math.abs(ch)] * Math.sign(ch)}</diatonic><chromatic>${ch}</chromatic>${oc ? `<octave-change>${oc}</octave-change>` : ''}</transpose>`); }
       if (a.length) out.push(`<attributes>${a.join('')}</attributes>`);
       if (!pi && m.tempo) out.push(`<direction placement="above"><direction-type><metronome><beat-unit>${TYPE_OF[m.tempo.unit || 4]}</beat-unit>${m.tempo.dot ? '<beat-unit-dot/>' : ''}<per-minute>${m.tempo.per || m.tempo.bpm}</per-minute></metronome></direction-type><sound tempo="${m.tempo.bpm}"/></direction>`);
+      if (!pi && m.mark) out.push(`<direction placement="above"><direction-type><rehearsal>${esc(m.mark)}</rehearsal></direction-type></direction>`);
       if (m.segno) out.push('<direction placement="above"><direction-type><segno/></direction-type><sound segno="1"/></direction>');
       if (m.coda) out.push('<direction placement="above"><direction-type><coda/></direction-type><sound coda="1"/></direction>');
       pm.v.forEach((v, vi) => {

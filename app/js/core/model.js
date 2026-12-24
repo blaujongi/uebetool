@@ -140,6 +140,7 @@ export function findEvent(score, id) {
 }
 /** Kurze Prüfsumme eines Taktinhalts; verankert Anmerkungen und erkennt spätere Änderungen. */
 export function measureHash(score, pi, mi) {
+  if (pi === 'alle') return score.parts.map((_, i) => measureHash(score, i, mi)).join('.');
   const m = score.parts[pi]?.m[mi]; if (!m) return '';
   const s = JSON.stringify(m.v.map((v) => v.ev.map((e) => [e.k, e.p, e.dur, e.full, e.tie, e.gr])));
   let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;

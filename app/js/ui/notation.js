@@ -1,6 +1,6 @@
 // Zeichnet das Notenmodell mit VexFlow (globales Skript vendor/vexflow-bravura.js) als SVG.
 import { contexts, eventTicks, timeTicks, stepIndex, fromStepIndex, keyAlter, PPQ, measureTicks } from '../core/model.js';
-import { tiedFrom } from '../core/musicxml.js';
+import { tiedFrom } from '../core/musicxml.js'; import { staffNames, shortVoice } from '../core/choir.js';
 
 const MAJ = { '-7': 'Cb', '-6': 'Gb', '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#', 7: 'C#' };
 const ACC = { '-2': 'bb', '-1': 'b', 0: 'n', 1: '#', 2: '##' };
@@ -40,9 +40,11 @@ export function drawScore(host, score, o = {}) {
   const head = (mi, first) => 40 + 10 * Math.abs(ctx[mi].key) + (first || score.measures[mi].time ? 26 : 0);
   // Zeilen: vorhandene Umbrüche bleiben; passt eine Originalzeile nicht, wird sie gleichmäßig auf mehrere verteilt
   const groups = []; for (const it of items) { const m = score.measures[it.mi]; if (!groups.length || (keepBreaks && (m.sys || m.page) && it.mi !== from)) groups.push([]); groups[groups.length - 1].push(it); }
+  // Namen der Stimmen vor den Notenzeilen: in der ersten Zeile ausgeschrieben, danach kurz
+  const names = part.names || staffNames(score, pi); const wide = (f) => (names?.some((n) => n.some(Boolean)) ? 8 + Math.max(...names.flat().map((n) => f(n).length), 1) * 6.4 : 0); const lead = (first) => (first ? wide((n) => n) : wide(shortVoice));
   const systems = []; const room = W * 1.06;
   for (const G of groups) {
-    const fits = (limit) => { const out = []; let cur = null; let used = 0; for (const it of G) { if (!cur || used + it.w > limit) { cur = []; out.push(cur); used = head(it.mi, it.mi === from); } cur.push(it); used += it.w; } return out; };
+    const fits = (limit) => { const out = []; let cur = null; let used = 0; for (const it of G) { if (!cur || used + it.w > limit) { cur = []; out.push(cur); used = head(it.mi, it.mi === from) + lead(it.mi === from); } cur.push(it); used += it.w; } return out; };
     let best = fits(room); if (best.length > 1) { let lo = W * 0.35; let hi = room; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; const t = fits(mid); if (t.length <= best.length) { best = t; hi = mid; } else lo = mid; } } systems.push(...best);
   }
   const res = { host, box, notes: new Map(), bars: new Map(), systems: [], items: [], scale, part, score, pi };
@@ -50,14 +52,15 @@ export function drawScore(host, score, o = {}) {
   const reg = (kind, ref, e, at) => { if (e) { (Array.isArray(e) ? e : [e]).forEach((x) => { x.dataset.el = kind + ':' + ref; }); } res.items.push({ kind, ref, els: Array.isArray(e) ? e : e ? [e] : [], ...at }); return e; }; res.reg = reg;
   const ties = []; let y = o.top ?? 0; if (from === 0 && (o.head || o.headEdit)) y += drawHead(box, score, W + 16, y, reg, o.headEdit);
   systems.forEach((sys, si) => {
-    const h0 = head(sys[0].mi, si === 0); const sum = sys.reduce((a, b) => a + b.w, 0); const free = W - h0;
+    const h0 = head(sys[0].mi, si === 0); const sum = sys.reduce((a, b) => a + b.w, 0); const ld = lead(si === 0); const free = W - h0 - ld;
     // Letzte, nur wenig gefüllte Zeile nicht auf volle Breite ziehen
     const stretch = si === systems.length - 1 && sum < free * 0.6 ? Math.min(free / sum, 1.35) : free / sum;
     const ext = stavesShown.map((st) => extent(part, sys, st, ctx, voices));
-    const marks = sys.some(({ mi }) => { const m = score.measures[mi]; return m.tempo || m.segno || m.coda || m.volta || m.fine || m.toCoda || m.jump || m.text; }) ? 24 : 0;
+    const marks = sys.some(({ mi }) => { const m = score.measures[mi]; return m.tempo || m.segno || m.coda || m.volta || m.fine || m.toCoda || m.jump || m.text || m.mark; }) ? 24 : 0;
     const texts = sys.some(({ mi }) => part.m[mi].v.some((v) => v.ev.some((e) => e.text || e.ott))) ? 18 : 0;
     let sy = y + 6; const tops = stavesShown.map((st, k) => { const t = sy + Math.max(14, ext[k].up * 5) + (k ? 6 : marks + texts); sy = t + 40 + Math.max(14, ext[k].down * 5) + (ext[k].dyn ? 26 : 4) + (ext[k].lyr ? 18 : 0); return t; });
-    let x = L; const sysInfo = { y, h: sy - y, tops, staves: stavesShown, x: L, bars: [] };
+    let x = L + ld; const sysInfo = { y, h: sy - y, tops, staves: stavesShown, x, bars: [] };
+    if (ld) stavesShown.forEach((st, k) => { const n = (names[st] || []).filter(Boolean); n.forEach((t, i) => svgText(box, si ? shortVoice(t) : t, x - 11, tops[k] + 24 + (i - (n.length - 1) / 2) * 15, 'normal', 11.5, 'end', 'vname')); });
     sys.forEach((it, k) => {
       const { mi } = it; const m = score.measures[mi]; const w = it.w * stretch + (k ? 0 : h0); const b = build(mi);
       const staves = stavesShown.map((st, sk) => {
@@ -99,6 +102,7 @@ export function drawScore(host, score, o = {}) {
       const lab = top - Math.max(14, ext[0].up * 5) - texts;
       if (m.n > 0) label(String(m.n), x + (k ? 2 : 0), k ? top - 5 : top - 14, 'normal', 9, 'start', 'mnum');
       if (m.tempo) reg('tempo', mi, label(`${m.tempo.text ? m.tempo.text + ' ' : ''}${{ 2: '𝅗𝅥', 4: '♩', 8: '♪' }[m.tempo.unit || 4] || '♩'}${m.tempo.dot ? '.' : ''} = ${m.tempo.per || m.tempo.bpm}`, x + (k ? 4 : 30), lab, 'bold', 13)); else if (o.headEdit && mi === 0) reg('tempo', 0, label('♩ = ? Tempo ergänzen', x + 30, lab, 'normal', 13, 'start', 'ph'), { ph: true });
+      if (m.mark) reg('mark', mi, label(m.mark, x + (k ? 4 : 6), lab - (m.tempo ? 13 : 0), 'bold', 15, 'start', 'mark'));
       if (m.segno) reg('segno', mi, label('𝄋', x + 4, lab, 'normal', 22)); if (m.coda) reg('coda', mi, label('𝄌', x + 4, lab, 'normal', 24));
       if (m.toCoda) reg('toCoda', mi, label('To Coda 𝄌', x1 - 6, lab, 'italic', 12, 'end')); if (m.fine) reg('fine', mi, label('Fine', x1 - 6, lab, 'italic', 12, 'end')); if (m.jump) reg('jump', mi, label(m.jumpText || (m.jump === 'dc' ? 'D.C.' : 'D.S.'), x1 - 6, lab, 'italic', 12, 'end'));
       if (m.volta) {

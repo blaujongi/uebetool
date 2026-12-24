@@ -1,4 +1,4 @@
-# Prüfstand Version 0.4.2 (24.12.2026)
+# Prüfstand Version 0.5.0 (24.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,17 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.5.0 (Chorfotos, mehrere Seiten, Übeabschnitte aus Text)
+
+- Ursache, warum ein echter Chorsatz einstimmig ankam: Fasste die Erkennung die Notenzeilen einer Seite ungleich zusammen (zum Beispiel 4 und 12), las sie jede Zeile einzeln. Jetzt wird die Zeilenzahl je System aus der ganzen Seite, den Schlüsseln, den Taktstrichen und den übrigen Seiten bestimmt. Einzelne falsch gelesene Taktstriche werden am Rest des Systems ausgerichtet.
+- Zwei echte Fotos eines vierstimmigen Chorsatzes (nicht im Repository): vier Stimmen, 28 Takte, Tenor eine Oktave tiefer, keine Taktlängenfehler. Töne mit dem Foto nur stichprobenartig verglichen.
+- Dieselben Fotos durch die fertige App im Browser: Ergebnis Note für Note gleich wie im Prüflauf außerhalb des Browsers, 221 Sekunden für beide Seiten auf dem Prüfrechner. Dabei gefunden und behoben: Lesen einzelne Stimmen Taktart oder Tonart falsch, gilt jetzt die Mehrheit; eine fehlende Taktart wird aus mindestens vier gleich langen Takten ergänzt.
+- Nachgestellte Seiten mit drei und vier Stimmen, auch ohne Klammer links: alle Töne in der richtigen Stimme.
+- Mehrere Seiten: Kamera und Galerie gemischt, entfernen, umordnen; Seite 2 übernimmt die Zeilenzahl von Seite 1. Andere Aufteilung nachträglich ohne neues Foto wählbar.
+- Übeabschnitte aus Text: Taktbereiche, Doppelstrich, Taktart, Abschnitt, Zeile, Seite und Zahlwörter als Logiktest; Eingabe mit Vorschau in 412×800 und 800×1280 geprüft. Zeilen und Doppelstriche gelten nur so weit, wie sie auf dem Foto erkannt wurden.
+- Notenansicht zeigt bei Chorsätzen die ganze Partitur; beim Bearbeiten wird die Stimme oben gewählt.
+- Grenze: Liedtext, Dynamik und Vortragstexte werden vom Foto nicht übernommen.
 
 ## Neu in 0.4.2 (Chorsatz als Klavier)
 

@@ -1,6 +1,6 @@
 // Klangerzeugung: ein gemeinsamer AudioContext, getrennte Busse, Begrenzer am Ausgang.
 import { getBlob } from '../store.js';
-export const A = { ctx: null, bus: {}, a4: 440 };
+export const A = { ctx: null, bus: {}, a4: 443 };
 
 export async function audio() {
   if (!A.ctx) {

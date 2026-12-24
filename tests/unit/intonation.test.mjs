@@ -1,0 +1,19 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { analyse, brassNote, slideMm, tubeLength, VALVE_THEORY, NoteCollector, knowledge } from '../../app/js/practice/intonation.js'; import { PROFILES } from '../../app/js/practice/profiles.js';
+const mk = (id, ms, f, rep = 2, x = {}) => { let t = 0; const o = []; for (let r = 0; r < rep; r++) for (const m of ms) o.push({ m, w: m - PROFILES[id].tr, c: f(m, r), db: -20, dur: 1, drift: 0, sp: 2, t: t += 2, ...(typeof x === 'function' ? x(m, r) : x) }); return o; };
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i); const H = { 5: -14, 10: -14, 3: 2, 6: 2, 9: 4, 12: 2 };
+test('Griffe der Trompete entsprechen der üblichen Tabelle', () => {
+  const want = { 60: 0, 61: 6, 62: 5, 63: 4, 64: 3, 65: 2, 66: 1, 67: 0, 68: 4, 69: 3, 70: 2, 71: 1, 72: 0, 73: 3, 74: 2, 75: 1, 76: 0, 77: 2, 78: 1, 79: 0, 80: 4, 81: 3, 82: 2, 83: 1, 84: 0 };
+  for (const [w, d] of Object.entries(want)) assert.equal(brassNote('trompete', +w - 2).d, d, 'Ton ' + w);
+});
+test('Rohrlängen und Zugwege sind plausibel', () => { assert.ok(Math.abs(tubeLength(46) - 1480) < 30); assert.ok(Math.abs(tubeLength(29) - 3960) < 60); assert.ok(Math.abs(slideMm(46, 0, 10) - 4.3) < 0.3); assert.ok(Math.abs(VALVE_THEORY[5] - 30) < 2); });
+test('2. Ventil zu tief wird erkannt und der Zug hineingeschoben', () => {
+  const r = analyse('tuba', mk('tuba', range(36, 60), (m) => { const b = brassNote('tuba', m); return b.d === 1 ? -12 : 0; })); const f = r.findings.find((x) => x.key === 'v1'); assert.ok(f, JSON.stringify(r.findings.map((x) => x.title))); assert.match(f.title, /2\. Ventil 12 Cent zu tief/); assert.match(f.fix[0], /2\. Ventil 1[45] mm hineinschieben/); assert.equal(r.findings.length, 1, r.findings.map((x) => x.title).join('|'));
+});
+test('saubere Messreihen erzeugen keine Befunde', () => { for (const id of ['tuba', 'horn', 'trompete', 'posaune', 'tenorhorn']) { const [a, b] = PROFILES[id].range; const r = analyse(id, mk(id, range(a + 8, b - 6), () => 0)); assert.equal(r.findings.length, 0, id + r.findings.map((x) => x.title)); const q = analyse(id, mk(id, range(a + 8, b - 6), (m) => H[brassNote(id, m)?.h] || 0)); assert.deepEqual(q.findings.map((x) => x.key), ['h5'], id); } for (const id of ['klarinette', 'oboe', 'floete', 'fagott', 'altsax', 'gesang']) assert.equal(analyse(id, mk(id, range(62, 74), () => 1)).findings.length, 0); });
+test('Klarinette: kurze Griffe, Grundstimmung und Zugrichtung', () => { const r = analyse('klarinette', mk('klarinette', range(55, 80), (m) => 8 + (m + 2 >= 67 && m + 2 <= 70 ? 15 : 0))); assert.match(r.findings[0].title, /Grundstimmung 8 Cent zu hoch/); assert.match(r.findings[0].fix[0], /Birne .* mm herausziehen/); assert.ok(r.findings.some((x) => /Kurze Griffe.*15 Cent zu hoch/.test(x.title))); });
+test('Drift, Lautstärke und lange Töne', () => {
+  assert.ok(analyse('oboe', mk('oboe', range(65, 72), () => 0, 2, { dur: 3, drift: 9 })).findings.some((x) => x.key === 'drift')); const l = analyse('klarinette', mk('klarinette', range(60, 64), (m, r) => (r % 2 ? -8 : 8), 4, (m, r) => ({ db: r % 2 ? -10 : -25 }))); assert.ok(l.findings.some((x) => x.key === 'laut' && x.x < 0));
+  assert.ok(analyse('oboe', mk('oboe', range(65, 68), (m, r) => (r % 2 ? 9 : 0), 4, (m, r) => ({ dur: r % 2 ? 3 : 0.6 }))).findings.some((x) => x.key === 'lang' && x.x > 0));
+});
+test('zu wenige Messungen ergeben keine Aussage; Sammler verwirft kurze Töne', () => { assert.ok(analyse('horn', mk('horn', [60, 62], () => 20)).missing); const o = []; const c = new NoteCollector((x) => o.push(x)); for (let t = 0; t < 2; t += 0.05) c.push(t, 60.1, -20, 60); for (let t = 2.05; t < 2.3; t += 0.05) c.push(t, 62, -20, 62); c.end(); assert.equal(o.length, 1); assert.ok(Math.abs(o[0].c - 10) < 0.5 && o[0].dur > 1.8); for (const id of Object.keys(PROFILES)) assert.ok(Array.isArray(knowledge(id))); });

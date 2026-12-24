@@ -1,0 +1,36 @@
+// Metronom-Taktgeber auf der Audiouhr. Einstellungen in o.st wirken ab dem nächsten Klick, Taktwechsel ab dem nächsten Takt.
+import { A, audio, loadHits, hit, outLatency } from './engine.js'; import { PPQ } from '../core/model.js'; import { barHits, quarterTempo } from '../core/metro.js';
+export class Metro {
+  /** @param {{parts:()=>object[], st:object, onStop?:Function, onTempo?:Function}} o */
+  constructor(o) { this.o = o; this.voices = []; this.segs = []; this.vis = []; }
+  async start() {
+    await audio(); await loadHits(); if (this.stopped) return; A.player?.stop?.(); A.player = this; this.running = true; this.t = this.t0 = A.ctx.currentTime + 0.12; this.pi = 0; this.rep = 0; this.bars = 0; this.count = !!this.o.st.countIn; this.bar = null; this.bpm = this.o.st.bpm; this.timer = setInterval(() => this.fill(), 25); this.fill();
+    try { this.lock = await navigator.wakeLock?.request('screen'); if (!this.running) this.lock?.release(); } catch { /* Bildschirm darf ausgehen */ }
+  }
+  nextBar() {
+    const { st } = this.o; const parts = this.o.parts(); if (this.pi >= parts.length) { this.pi = 0; this.rep = 0; } const part = parts[this.pi]; const counting = this.count; const b = barHits(counting ? { ...part, pat: part.pat.map(() => [1]), lv: part.lv.map((v) => v || 2) } : part, { poly: counting ? 0 : st.poly }); const g = st.gap;
+    const mute = !counting && g?.on && this.bars % (g.play + g.mute) >= g.play; const r = st.ramp; if (!counting && r?.on && r.mode === 'takte' && this.bars && this.bars % r.every === 0) { this.setBpm(r.to >= st.bpm ? Math.min(r.to, this.bpm + r.step) : Math.max(r.to, this.bpm - r.step)); }
+    this.bar = { ...b, part, pi: this.pi, rep: this.rep, n: counting ? 0 : this.bars + 1, mute, counting, t0: this.t }; this.k = 0; this.tick = 0; if (!counting && st.rnd) for (const h of this.bar.hits) if (h.beat) { this.bar.rnd ||= {}; this.bar.rnd[h.beat] ??= Math.random() * 100 < st.rnd; }
+    if (counting) this.count = false; else { this.bars++; if (++this.rep >= part.rep) { this.rep = 0; this.pi = (this.pi + 1) % parts.length; } }
+  }
+  setBpm(v) { v = Math.round(v * 10) / 10; if (v !== this.bpm) { this.bpm = v; this.o.onTempo?.(v); } }
+  /** Von der Oberfläche: neues Grundtempo sofort übernehmen */
+  tempo(v) { this.bpm = v; this.rampFrom = null; }
+  fill() {
+    if (!this.running) return; const { st } = this.o; const now = A.ctx.currentTime; const hor = now + (document.hidden ? 1.6 : 0.2); if (now > this.t + 0.4) { this.t = now + 0.05; } // nach einer Zwangspause ohne Klickhagel weiter
+    if (st.timer && now - this.t0 > st.timer * 60) return this.stop(true);
+    while (this.t < hor) {
+      if (!this.bar) this.nextBar(); const b = this.bar; const r = st.ramp; if (r?.on && r.mode === 'zeit' && !b.counting) { this.rampFrom ??= [this.t, this.bpm]; const x = Math.min(1, (this.t - this.rampFrom[0]) / r.sec); this.setBpm(this.rampFrom[1] + (r.to - this.rampFrom[1]) * x); }
+      const parts = this.o.parts(); const q = quarterTempo(parts.includes(b.part) ? parts : [b.part], Math.max(0, parts.indexOf(b.part)), this.bpm);
+      while (this.k < b.hits.length && b.hits[this.k].on <= this.tick + 0.5) { const h = b.hits[this.k++]; const quiet = b.mute || (h.beat && b.rnd?.[h.beat]); if (st.ton && !quiet && h.lv) this.voices.push(h.poly ? hit('rhythm', this.t, { bus: 'click', vel: 1.1 }) : hit(st.kind, this.t, { strong: h.lv === 3, vel: h.lv === 3 ? 1 : h.lv === 2 ? 1 : 0.5 })); if (!h.poly && h.lv) this.vis.push({ t: this.t, lv: h.lv, sub: h.k > 0, beat: h.beat, quiet }); }
+      const nb = b.beats.find((x) => x.on > this.tick + 0.5)?.on ?? b.len; const next = Math.min(b.hits[this.k]?.on ?? b.len, nb); const dt = ((next - this.tick) * 60) / (q * PPQ); this.segs.push({ t0: this.t, t1: this.t + dt, k0: this.tick, k1: next, bar: b, bpm: this.bpm }); this.t += dt; this.tick = next; if (next >= b.len - 0.5) this.bar = null;
+    }
+    while (this.segs.length > 1 && this.segs[0].t1 < now - 1) this.segs.shift(); this.voices = this.voices.filter((v) => v.end > now);
+  }
+  /** Hörbarer Zustand: Takt, Schlag, Anteil im Takt und neue Schläge seit dem letzten Aufruf */
+  pos() {
+    if (!this.running) return null; const t = A.ctx.currentTime - outLatency(); let s = null; for (const x of this.segs) if (x.t0 <= t) s = x; const hits = []; while (this.vis.length && this.vis[0].t <= t) { const v = this.vis.shift(); if (t - v.t < 0.2) hits.push(v); } if (!s) return { before: true, hits };
+    const k = s.k0 + (s.k1 - s.k0) * Math.min(1, (t - s.t0) / (s.t1 - s.t0)); let beat = 0; s.bar.beats.forEach((b, i) => { if (b.on <= k + 1) beat = i; }); const B = s.bar.beats[beat]; return { bar: s.bar, x: k / s.bar.len, beat, inBeat: (k - B.on) / B.len, bpm: s.bpm, hits, sec: Math.max(0, t - this.t0) };
+  }
+  stop(done = false) { this.stopped = true; if (!this.running) return; this.running = false; clearInterval(this.timer); this.voices.forEach((v) => v.stop()); this.lock?.release?.(); this.o.onStop?.(done); }
+}

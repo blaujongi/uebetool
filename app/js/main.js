@@ -1,15 +1,15 @@
-import { h, fill, icon, toast } from './ui/dom.js'; import { persist, setting } from './store.js'; import { A } from './audio/engine.js'; import { initOffline } from './offline.js';
-const NAV = [['', 'Stücke', 'book'], ['werkzeuge', 'Werkzeuge', 'tool'], ['instrumente', 'Instrumente', 'horn'], ['mehr', 'Mehr', 'more']];
+import { h, fill, icon, toast, setExpert } from './ui/dom.js'; import { persist, setting } from './store.js'; import { A } from './audio/engine.js'; import { initOffline } from './offline.js';
+const NAV = [['', 'Stücke', 'book', 'stuecke'], ['metronom', 'Metronom', 'metro', 'metronom'], ['stimmen', 'Stimmen', 'fork', 'stimmen'], ['instrumente', 'Instrumente', 'horn', 'instrumente'], ['mehr', 'Mehr', 'more', 'mehr']];
 const view = document.getElementById('view'); let leave = null; let token = 0;
 const routes = [
-  [/^stueck\/([^/]+)(?:\/(\w+))?$/, () => import('./ui/piece.js')], [/^werkzeuge$/, () => import('./ui/tools.js')], [/^instrumente(?:\/([^/]+))?$/, () => import('./ui/instruments.js')], [/^mehr$/, () => import('./ui/more.js')], [/^programm\/([^/]+)$/, () => import('./ui/program.js')], [/^$/, () => import('./ui/library.js')],
+  [/^stueck\/([^/]+)(?:\/(\w+))?$/, () => import('./ui/piece.js')], [/^metronom$/, () => import('./ui/metronome.js')], [/^stimmen$/, () => import('./ui/tuner.js')], [/^instrumente(?:\/([^/]+))?$/, () => import('./ui/instruments.js')], [/^mehr$/, () => import('./ui/more.js')], [/^programm\/([^/]+)$/, () => import('./ui/program.js')], [/^$/, () => import('./ui/library.js')],
 ];
 async function route() {
   const path = location.hash.replace(/^#\/?/, '').split('?')[0]; const my = ++token; document.body.classList.remove('full'); try { await leave?.(); } catch (e) { console.error(e); } leave = null;
-  fill(document.getElementById('nav'), ...NAV.map(([p, l, i]) => h('a' + (p === path.split('/')[0] || (!p && /^(stueck|programm)/.test(path)) ? '.on' : ''), { href: '#/' + p }, icon(i), l)));
+  const here = NAV.find(([p]) => p && p === path.split('/')[0]) || NAV[0]; document.body.dataset.area = here[3]; fill(document.getElementById('nav'), ...NAV.map((n) => h('a.a-' + n[3] + (n === here ? '.on' : ''), { href: '#/' + n[0], 'aria-current': n === here ? 'page' : null }, h('span.ni', icon(n[2])), n[1])));
   for (const [re, load] of routes) { const m = re.exec(path); if (!m) continue; try { const mod = await load(); if (my !== token) return; fill(view, ); view.scrollTop = 0; const off = await mod.mount(view, ...m.slice(1)); if (my !== token) { off?.(); return; } leave = off || null; } catch (e) { console.error(e); fill(view, h('div.page', h('h1', 'Das hat nicht geklappt'), h('p', String(e.message || e)), h('a.btn', { href: '#/' }, 'Zu den Stücken'))); } return; }
   location.hash = '#/';
 }
 addEventListener('hashchange', route); addEventListener('unhandledrejection', (e) => { console.error(e.reason); toast('Fehler: ' + (e.reason?.message || e.reason), true); });
 await Promise.race([Promise.all(['400 20px Bravura', '400 12px Academico'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
-A.a4 = await setting('a4', 440).catch(() => 440); route(); initOffline(); persist();
+A.a4 = await setting('a4', 443).catch(() => 443); setExpert(await setting('experte', false).catch(() => false)); route(); initOffline(); persist();

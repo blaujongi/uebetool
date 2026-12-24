@@ -1,4 +1,4 @@
-# Prüfstand Version 0.1.0 (24.12.2026)
+# Prüfstand Version 0.2.0 (24.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -13,7 +13,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 | Live-Trainer in Chrome | Echte Einzeltonaufnahmen durch ein nachgebildetes Mikrofon: Klarinette, F-Tuba, Horn, Oboe, Schlagzeug. Saubere Durchläufe ganz grün; falscher, fehlender und verspäteter Ton jeweils rot mit richtigem Grund. Klarinette und Tuba auch mit hörbarem Klick im Mikrofon. Festigen und Speed laufen weiter |
 | Messreihe | 10 Blasinstrumente, siehe [TOLERANZEN.md](TOLERANZEN.md) |
 | Mikrofon-Testlauf | Alle 7 Aufgaben mit Klarinettentönen, Verzögerungsmessung, eigener Klang speichern |
-| Offline | Frisches Profil, Server abgeschaltet, neu geladen, Stück geöffnet und abgespielt |
+| Metronom | Klickabstände auf der Audiouhr bei 80, Triolen und Taktfolge 4/4 3/8 2/4 bei 240 genau (unter 1 ms). Blitz, Vibrationsbefehl und Laufbalken werden ausgelöst |
+| Stimmgerät | Oboentöne mit 0, +25, −18 und +8 Cent sowie Gitarre und Ukulele auf 1 bis 2 Cent richtig angezeigt |
+| Fehler finden | F-Tuba mit künstlich 20 Cent zu tiefem 2. Ventil: Ursache erkannt. Saubere Messreihen für Tuba, Horn, Trompete, Posaune und Tenorhorn ohne Fehlalarm |
+| Übeabschnitte | Abschnitt mit Tempo gespeichert, Stück heruntergeladen, gelöscht und wieder eingelesen: alles erhalten |
+| Offline | Frisches Profil, Server abgeschaltet, neu geladen: Stück abgespielt, Metronom gestartet, alle 11 Klänge des Stimmgeräts gespielt |
 | Daten | Sicherung in ein zweites frisches Profil eingelesen, Aktualisierung auf eine neue Version ohne Datenverlust |
 | Darstellung | Tablet hoch und quer (800×1280, 1280×800), Handy (412×915) |
 
@@ -25,6 +29,8 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 
 ## Bekannte Grenzen
 
+- Fehler finden: Die Zugwege sind aus der Rohrlänge berechnet, nicht an deinem Instrument gemessen. Griffe werden aus dem Ton geschlossen, Ersatzgriffe erkennt das Übetool nicht. Beim Horn gilt die Annahme F-Seite bis c′, B-Seite ab cis′ (klingend).
+- Kameralicht: hängt vom Gerät ab, auf Samsung-Geräten gibt es Berichte, dass Chrome es nicht freigibt. Vibration geht nur mit Vibrationsmotor. Beides ist noch auf keinem echten Gerät geprüft.
 - Klavier über das Mikrofon: Akkorde und überlappende Töne werden nur im Einsatz geprüft und bleiben grau. Volle Bewertung über MIDI.
 - Sehr kurze tiefe Töne (Tuba, Sechzehntel ab etwa Tempo 100) werden oft grau.
 - YouTube: Abspielen ließ sich hier nicht prüfen, weil die Prüfumgebung YouTube nicht erreicht. Automatischer Taktabgleich ist dort nicht möglich.

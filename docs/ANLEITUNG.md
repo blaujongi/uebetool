@@ -8,6 +8,33 @@
 4. **Noten fotografieren**, prüfen, speichern, im Reiter **Üben** starten.
 5. Ab und zu unter **Mehr** eine **Sicherung speichern**. Alles liegt nur auf dem Gerät.
 
+## Einfach oder Experte
+
+Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das Nötigste mit großen Kacheln. **Experte** zeigt alle Einstellungen. Jeder Bereich hat eine eigene Farbe: Stücke blau, Metronom orange, Stimmen grün, Instrumente lila, Mehr grau.
+
+## Metronom
+
+1. **Metronom** öffnen, Tempo mit − und + oder dem Regler wählen oder mehrmals auf **Tempo tippen**. **Start**.
+2. Taktart und Rhythmus antippen. Die Kreise oben sind die Schläge: Antippen wechselt zwischen betont, normal, leise und stumm.
+3. Unter **So zeigt es den Takt** Klick, Blitz, Vibration und Laufbalken frei kombinieren. Der Laufbalken füllt den ganzen Bildschirm.
+4. Im Expertenmodus: Kameralicht, alle Taktarten mit Zählweise (zum Beispiel 7/8 als 2+2+3), alle Rhythmusbausteine und **Eigener Rhythmus** zum Antippen.
+5. **Taktfolge** (Experte): Mit **+ Takt** Abschnitte anhängen, Wiederholungen mit − und + einstellen, mit den Pfeilen verschieben. Oder in der **Schnelleingabe** tippen: `2x4/4 3/4 6/8`, **Übernehmen**.
+6. **Üben mit System** (Experte): schneller werden, stumme Takte, zufällig fehlende Schläge, Gegenrhythmus, Übezeit. **Meine Metronome** speichert alles unter einem Namen.
+
+## Stimmgerät
+
+1. **Stimmen** öffnen, **Alles**, **Mein Instrument**, **Gitarre** oder **Ukulele** wählen, dann **Stimmen** und spielen.
+2. Der Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**.
+3. Kammerton a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, jeweils mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
+4. **Ton zum Mitstimmen** spielt jeden Ton im Klang der mitgelieferten Instrumente oder als neutralen Ton.
+5. **Fehler finden** (bei „Mein Instrument“): Langsam eine Tonleiter spielen, jeden Ton etwa eine Sekunde, zweimal. Darunter erscheinen Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern. Danach neu messen.
+
+## Übeabschnitte speichern
+
+1. In **Üben** die Takte und das Tempo einstellen, **Abschnitt merken**, Namen eingeben.
+2. Der Abschnitt steht danach auf der Startseite. Ein Tipp stellt Takte, Tempo, Modus und Instrument wieder her. Änderungen am gewählten Abschnitt werden mitgespeichert.
+3. Herunterladen: beim Stück **⋯ → Stück herunterladen (mit allem)**. Wieder einlesen: **Datei öffnen**. Alles auf einmal: **Mehr → Sicherung speichern**.
+
 ## Android-Tablet
 
 1. Chrome aktualisieren (Play Store), dann die Adresse öffnen.
@@ -23,13 +50,13 @@
 
 ## Android-Handy
 
-Wie am Tablet. Das Bedienfeld liegt unter den Noten und lässt sich scrollen. Zum Schreiben mit dem Finger im Reiter **Noten** auf den Stift und dann auf **Auch Finger** tippen. Stücke vom Tablet übernehmen: Am Tablet beim Stück **⋯ → Stück samt Bearbeitungen exportieren** oder unter **Mehr** eine Sicherung speichern, Datei zum Beispiel über OneDrive aufs Handy bringen, dort **Weitere Wege → Datei öffnen**.
+Wie am Tablet. Das Bedienfeld liegt unter den Noten und lässt sich scrollen. Zum Schreiben mit dem Finger im Reiter **Noten** auf den Stift und dann auf **Auch Finger** tippen. Stücke vom Tablet übernehmen: Am Tablet beim Stück **⋯ → Stück herunterladen (mit allem)** oder unter **Mehr** eine Sicherung speichern, Datei zum Beispiel über OneDrive aufs Handy bringen, dort **Datei öffnen**.
 
 ## PC
 
 1. Adresse in Chrome oder Edge öffnen. Rechts in der Adresszeile auf das Installationssymbol klicken.
 2. Tasten: Bild auf/ab und Pfeile blättern im Notenpult. Im Editor verschieben Pfeil hoch/runter die gewählte Note, **Strg+Z** macht rückgängig, **Entf** löscht.
-3. MusicXML-Dateien (MuseScore, Sibelius, Finale) über **Weitere Wege → Datei öffnen**.
+3. MusicXML-Dateien (MuseScore, Sibelius, Finale) über **Datei öffnen**.
 
 ## Gut zu wissen
 
@@ -50,4 +77,6 @@ Etwa 15 Minuten auf dem Tablet, danach dasselbe kürzer auf dem Handy.
 6. Mit dem Stift etwas eintragen, mit dem Finger scrollen, durch Tippen blättern.
 7. Vier Takte **Mit Bewertung** üben: einmal richtig, einmal absichtlich mit falschem Ton, Auslassung und verspätetem Einsatz.
 8. Dasselbe mit Klick über den Lautsprecher und nur mit sichtbarem Puls.
-9. Nach dem Beenden **Testbericht → Kopieren** und hier in den Chat einfügen.
+9. Metronom: Blitz, Vibration und Laufbalken ausprobieren. Manche Tablets haben keinen Vibrationsmotor, und nicht jedes Gerät gibt das Kameralicht frei.
+10. Stimmgerät: mit einem zweiten Stimmgerät vergleichen, dann **Fehler finden** mit deinem Instrument.
+11. Nach dem Beenden **Testbericht → Kopieren** und hier in den Chat einfügen.

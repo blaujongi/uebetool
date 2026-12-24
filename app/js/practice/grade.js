@@ -12,9 +12,12 @@ export const defaultRules = () => ({ usePitch: true, useOnset: true, useDur: tru
 
 /** Sollnoten mit Zeiten in Sekunden. time: Ticks → Sekunden */
 export function expected(tl, time, beatTicks = PPQ) {
+  let ring = 0;
   return tl.notes.map((n, i) => {
+    // Klingt noch ein früherer Ton oder ein Akkord, ist eine einzelne Tonhöhe über das Mikrofon nicht sicher messbar
+    const multi = n.midis.length > 1 || ring > n.on + 10 || (tl.notes[i + 1] && tl.notes[i + 1].on < n.on + n.dur - 10); ring = Math.max(ring, n.on + n.dur);
     const on = time(n.on); const end = time(n.on + n.dur); const nx = tl.notes[i + 1]; const beat = time(n.on + beatTicks) - on;
-    return { i, on, end, len: end - on, midis: n.midis, midi: n.midis[0], ids: n.ids, mi: n.mi, bar: n.bar, art: n.art, beat, nextOn: nx ? time(nx.on) : null, rest: !nx || nx.on > n.on + n.dur + 10, samePrev: i > 0 && tl.notes[i - 1].midis[0] === n.midis[0], legatoIn: n.fromPrev };
+    return { i, multi, on, end, len: end - on, midis: n.midis, midi: n.midis[0], ids: n.ids, mi: n.mi, bar: n.bar, art: n.art, beat, nextOn: nx ? time(nx.on) : null, rest: !nx || nx.on > n.on + n.dur + 10, samePrev: i > 0 && tl.notes[i - 1].midis[0] === n.midis[0], legatoIn: n.fromPrev };
   });
 }
 export const onsetTol = (r, beat) => (r.onsetUnit === 'beat' ? (beat * r.onsetPct) / 100 : r.onset / 1000);
@@ -48,7 +51,7 @@ export function align(exp, ev, { pitched = true } = {}) {
  * @returns {{notes: Array<{state:null|'ok'|'bad'|'unsure', why:string[], d:object}>, extra: Array}}
  */
 export function grade(exp, ev, r, now = Infinity, cfg = {}) {
-  const pitched = cfg.pitched !== false && r.usePitch; const { map, extra } = align(exp, ev, { pitched: cfg.pitched !== false });
+  const pitched = cfg.pitched !== false && r.usePitch; const { map, extra } = align(exp, ev, { pitched: cfg.pitched !== false && !exp.some((e) => e.multi) });
   const notes = exp.map((e, i) => {
     const tolOn = onsetTol(r, e.beat); const A = ART[e.art] || ART.plain; const v = map[i] >= 0 ? ev[map[i]] : null; const why = []; const hint = []; const d = {}; let pend = false; let bad = false; let unsure = false;
     const win = Math.max(0.22, Math.min(0.9, e.beat * 0.75)); const cfgTail = cfg.tail ?? 0.12;
@@ -65,7 +68,7 @@ export function grade(exp, ev, r, now = Infinity, cfg = {}) {
     d.ev = map[i]; if (v.young) return { state: null, why, hint, d };
     if (cfg.masked && v.masked) { unsure = true; hint.push('Metronomklick überdeckt den Einsatz. Kopfhörer oder sichtbaren Puls nutzen.'); }
     if (r.useOnset) { d.on = v.on - e.on; const u = v.legato ? Math.min(0.03, 1.5 / hz(e.midi)) : 0.012; if (Math.abs(d.on) > tolOn + u) { bad = true; why.push(d.on > 0 ? 'zu spät' : 'zu früh'); } }
-    if (pitched) {
+    if (pitched && e.multi) { unsure = true; hint.push('Mehrstimmige Stelle: über das Mikrofon wird nur der Einsatz geprüft. Für die Töne ein MIDI-Klavier verbinden.'); } else if (pitched) {
       const enough = v.n >= 3 && v.c >= 0.8 && v.spread < 45;
       if (!enough) { const over = v.off !== null || now > e.end; if (!over && now < e.on + Math.max(0.35, 6 / hz(e.midi))) pend = true; else { unsure = true; const need = 5 / hz(e.midi) + 0.05; hint.push(e.len < need ? `Ton zu kurz, um ${midiName(e.midi)} sicher zu messen` : v.spread >= 45 ? 'Tonhöhe schwankt zu stark' : 'Tonhöhe nicht klar erkennbar. Näher ans Mikrofon oder lauter spielen.'); } } else {
         const near = e.midis.reduce((a, m) => (Math.abs(v.midi - m) < Math.abs(v.midi - a) ? m : a), e.midis[0]); d.cents = (v.midi - near) * 100; d.midi = v.midi; const a = Math.abs(d.cents);
@@ -74,7 +77,7 @@ export function grade(exp, ev, r, now = Infinity, cfg = {}) {
         } else if (v.off === null && now < e.on + Math.min(0.18, e.len * 0.6)) pend = true;
       }
     }
-    if (r.useDur && cfg.dur !== false) {
+    if (r.useDur && cfg.dur !== false && !e.multi) {
       const T = r.dur / 100; const lo = e.len * (A.min - T); const hi = e.len * (A.max + T);
       const slack = 0.03;
       if (v.off === null) { const held = now - v.on; if (held > hi + slack + 0.04 && e.rest) { bad = true; why.push('zu lang'); d.len = held / e.len; } else pend = true; } else {

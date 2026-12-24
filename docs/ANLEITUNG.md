@@ -22,14 +22,21 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 ## Namen der Übestücke
 
 1. Jedes Stück heißt einheitlich: `Titel. Untertitel (Vorname NACHNAME), Takt x - y`. Fehlende Teile entfallen. Übeabschnitte bekommen denselben Namen mit ihrem Taktbereich.
-2. Titel, Untertitel und Komponist werden vom Foto gelesen oder vorab eingegeben: bei **Foto oder PDF** über **Titel und Komponist vorab eingeben**. Deine Eingabe hat Vorrang vor dem Foto.
+2. Titel, Untertitel und Komponist werden vom Foto gelesen oder vorab eingegeben: bei **Foto oder PDF** unter **Weitere Angaben**. Deine Eingabe hat Vorrang vor dem Foto.
 3. Was fehlt, fragt das Übetool vor dem Speichern einzeln ab. Tippe auf das **Mikrofon** im Feld und sprich, oder schreibe. Gibt es zum Beispiel keinen Untertitel, tippe auf **Kein Untertitel**, dann wird nicht mehr gefragt.
 4. Das Diktat macht der Browser. Je nach Gerät braucht es Internet, und die Sprache wird dann online ausgewertet. Die Tastatur geht immer.
 5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Angaben**.
 
+## Fotografierte Seiten gehen nicht verloren
+
+1. Jede Seite wird sofort gespeichert. Nach Zurück-Taste, Schließen oder Neustart steht unter **Stücke**: „2 aufgenommene Seiten warten noch“. **Weitermachen** bringt sie zurück.
+2. Eine Seite entfernen oder verschieben: auf das kleine Bild tippen. Mit **zurückholen** ist sie wieder da, solange das Stück noch nicht gespeichert ist.
+3. Schon gelesene Seiten werden nach einer Unterbrechung nicht noch einmal gelesen.
+4. Neu anfangen: **Weitere Angaben → Alle Seiten entfernen**.
+
 ## PDF als Quelle
 
-1. **Stücke → Foto oder PDF → PDF hochladen**, oder **Datei öffnen** und das PDF wählen.
+1. **Stücke → Foto oder PDF → PDF**, oder **Datei öffnen** und das PDF wählen.
 2. Hat das PDF mehrere Seiten, tippst du die Notenseiten deines Stücks an oder schreibst sie, zum Beispiel `3-5, 8`. Bis 8 Seiten sind alle vorgewählt.
 3. PDF-Seiten und Fotos lassen sich mischen und umordnen. Danach geht es weiter wie beim Foto.
 4. Digital erzeugte PDFs sind scharf und gerade, das hilft der Erkennung. Alles bleibt auf dem Gerät und geht auch ohne Internet. Geschützte PDFs fragen nach dem Kennwort.
@@ -110,7 +117,7 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 3. **Mehr → Ohne Internet**: warten, dann **Fotoerkennung laden**.
 4. **Instrumente → dein Instrument → Verzögerung messen**. Mikrofon erlauben („Bei Nutzung der App“).
 5. **Test starten** und die sieben Aufgaben spielen. Gute Töne kannst du danach anhören und als eigenen Klang speichern.
-6. **Stücke → Foto oder PDF → +**. Eine ganze Seite gerade von oben, hell. Für jede weitere Seite wieder auf **+** tippen, oder mit **Galerie (mehrere)** vorhandene Fotos zusammen wählen. **PDF hochladen** übernimmt Seiten aus einer PDF-Datei. Dann **Fertig: … Seiten erkennen**. App offen lassen.
+6. **Stücke → Foto oder PDF → +**. Eine ganze Seite gerade von oben, hell. Für jede weitere Seite wieder auf **+** tippen, oder mit **Galerie** vorhandene Fotos zusammen wählen. **PDF** übernimmt Seiten aus einer PDF-Datei. Dann **Fertig: … Seiten erkennen**. App offen lassen.
 7. Überschrift, Komponist und Tempo werden vom Foto vorgeschlagen: vergleichen, Instrument wählen, speichern. Im Editor führt **Nächste prüfen** durch unsichere Stellen und zeigt den Ausschnitt des Fotos. **Schärferes Foto** ersetzt einen einzelnen Takt.
 8. **Noten**: mit dem Stift direkt hineinschreiben, der Finger scrollt. Tippen rechts oder Wischen nach links blättert vor.
 9. **Üben → Anhören**: Takte wählen, Stimme, Rhythmus oder Metronom, Start. Tempo lässt sich beim Spielen ändern.

@@ -1,5 +1,6 @@
 // Stücke, Profile und Einstellungen; Export und Import als Datei
 import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { PROFILES } from './practice/profiles.js'; import { defaultRules, PRESETS } from './practice/grade.js'; import { uid, newScore, SCHEMA } from './core/model.js'; import { VERSION } from './version.js'; import { pieceName } from './core/naming.js';
+import { isDraftSetting } from './draft.js';
 export const newPiece = (score, extra = {}) => ({ id: uid('st'), title: pieceName(score), folder: null, score, pages: [], ink: { score: [], pages: {} }, sections: [], recs: [], created: Date.now(), updated: Date.now(), ...extra });
 export const savePiece = (p) => { p.updated = Date.now(); p.title = pieceName(p.score); return put('pieces', p); };
 /** Ergänzt fehlende Felder älterer Speicherstände, ohne Vorhandenes zu ändern */
@@ -26,7 +27,7 @@ async function bundle(pieces, extra = {}) {
   files['uebetool.json'] = enc.encode(JSON.stringify({ format: 1, version: VERSION, at: new Date().toISOString(), pieces, types, ...extra })); return new Blob([zipSync(files)], { type: 'application/zip' });
 }
 export const exportPiece = (p) => bundle([p]);
-export const exportAll = async () => bundle(await all('pieces'), { profiles: await all('profiles'), settings: await all('settings'), folders: await all('folders'), programs: await all('programs'), sessions: await all('sessions') });
+export const exportAll = async () => bundle(await all('pieces'), { profiles: await all('profiles'), settings: (await all('settings')).filter((s) => !isDraftSetting(s)), folders: await all('folders'), programs: await all('programs'), sessions: await all('sessions') });
 /** Import ergänzt; vorhandene Stücke werden nie überschrieben, sondern kommen als weitere Kopie dazu. */
 export async function importBundle(file) {
   const { unzipSync, strFromU8 } = await z(); const f = unzipSync(new Uint8Array(await file.arrayBuffer())); if (!f['uebetool.json']) throw new Error('Das ist keine Übetool-Datei.'); const d = JSON.parse(strFromU8(f['uebetool.json'])); if (d.format > 1) throw new Error('Diese Datei stammt aus einer neueren Version. Bitte zuerst das Übetool aktualisieren.');

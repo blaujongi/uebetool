@@ -10,8 +10,19 @@ export function h(sel, attrs, ...kids) {
 /** Inhalt ersetzen; leere Angaben (null, false) werden ausgelassen */
 export const fill = (e, ...kids) => e.replaceChildren(...kids.flat(9).filter((k) => k !== null && k !== undefined && k !== false && k !== ''));
 export function toast(msg, err = false, ms = 3800) { const t = h('div.toast' + (err ? '.err' : ''), msg); document.getElementById('toasts').append(t); setTimeout(() => t.remove(), err ? 7000 : ms); }
-/** Dialog; build(close) liefert Inhalt. Ergebnis über close(wert). */
-export function dialog(title, build) { return new Promise((ok) => { const d = h('dialog', { 'aria-label': title }); const close = (v) => { d.close(); d.remove(); ok(v); }; d.append(h('h2', title), ...[build(close)].flat(9).filter(Boolean)); d.addEventListener('cancel', (e) => { e.preventDefault(); close(undefined); }); d.addEventListener('click', (e) => { if (e.target === d) close(undefined); }); document.body.append(d); d.showModal(); }); }
+/**
+ * Dialog; build(close) liefert Inhalt. Ergebnis über close(wert). Tippen daneben schließt nur reine Auswahldialoge, nie solche mit
+ * Eingaben. back: Zurück-Taste und Esc; liefert back true, bleibt der Dialog offen.
+ */
+export function dialog(title, build, { keep = false, back } = {}) {
+  return new Promise((ok) => {
+    const d = h('dialog', { 'aria-label': title }); let over = false; const close = (v) => { if (over) return; over = true; d.close(); d.remove(); ok(v); }; d.append(h('h2', title), ...[build(close)].flat(9).filter(Boolean));
+    d.addEventListener('cancel', (e) => { if (e.target !== d) return; e.preventDefault(); if (!back?.()) close(undefined); });
+    // Chrome darf die Zurück-Taste durchsetzen: wieder öffnen, wenn der Dialog bleiben soll
+    d.addEventListener('close', () => { if (over) return; if (back?.()) d.showModal(); else close(undefined); });
+    d.addEventListener('click', (e) => { if (e.target !== d || keep || d.querySelector('input,textarea,select')) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(undefined); }); document.body.append(d); d.showModal();
+  });
+}
 export const confirmBox = (title, text, yes = 'Ja', danger = false) => dialog(title, (c) => [h('p', text), h('div.act', h('button', { onclick: () => c(false) }, 'Abbrechen'), h('button.' + (danger ? 'danger' : 'pri'), { onclick: () => c(true) }, yes))]);
 /** Eine Texteingabe, wahlweise getippt oder diktiert */
 export const prompt2 = async (title, label, value = '') => { const v = await dialog(title, (c) => { const f = voiceInput({ value, label, onenter: () => c(f.input.value.trim()) }); setTimeout(() => f.input.select(), 50); return [h('label.f', label, f), h('div.act', h('button', { onclick: () => c(undefined) }, 'Abbrechen'), h('button.pri', { onclick: () => c(f.input.value.trim()) }, 'Übernehmen'))]; }); stopDictation(); return v; };

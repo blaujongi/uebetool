@@ -1,0 +1,77 @@
+// Notenerkennung im Browser: homr (Python) in Pyodide, Modelle über onnxruntime-web.
+import * as ort from './ort/ort.wasm.min.mjs';
+import { loadPyodide } from './pyodide/pyodide.mjs';
+
+const base = new URL('./', import.meta.url).href;
+ort.env.wasm.wasmPaths = base + 'ort/';
+ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1;
+const status = (stage, detail) => postMessage({ type: 'status', stage, detail });
+
+const sessions = new Map();
+let index = null;
+self.ortBridge = {
+  async load(name) {
+    if (!sessions.has(name)) {
+      status('model', name.split('_')[0]);
+      index ||= await (await fetch(base + 'models/index.json')).json();
+      const { size, parts } = index[name]; const bytes = new Uint8Array(size); let at = 0;
+      for (const part of parts) {
+        const r = await fetch(base + 'models/' + part);
+        if (!r.ok) throw new Error('Erkennungsmodell nicht verfügbar. Bitte einmal mit Internet öffnen.');
+        const b = new Uint8Array(await r.arrayBuffer()); bytes.set(b, at); at += b.length;
+      }
+      sessions.set(name, await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }));
+    }
+    return name;
+  },
+  outputNames: (id) => sessions.get(id).outputNames,
+  tensor(dtype, data, shape) {
+    if (dtype === 'bool') return new ort.Tensor('bool', new Uint8Array(data), shape);
+    return new ort.Tensor(dtype, data, shape);
+  },
+  dims: (t) => t.dims,
+  data: (t) => (t.type === 'bool' ? Uint8Array.from(t.data) : t.data),
+  async run(id, names, tensors, outputs) {
+    const feeds = {};
+    names.forEach((n, i) => { feeds[n] = tensors[i]; });
+    if (id.startsWith('segnet')) status('segment');
+    const r = await sessions.get(id).run(feeds, [...outputs]);
+    return outputs.map((o) => r[o]);
+  },
+  progress: (what) => status(what),
+};
+
+let ready = null;
+async function init() {
+  status('runtime');
+  const py = await loadPyodide({ indexURL: base + 'pyodide/' });
+  await py.loadPackage(['numpy', 'opencv-python', 'pillow', 'typing-extensions'], { messageCallback: () => {} });
+  const [zip, shim] = await Promise.all([
+    fetch(base + 'homr-src.zip').then((r) => r.arrayBuffer()),
+    fetch(base + 'ort_shim.py').then((r) => r.text()),
+  ]);
+  py.unpackArchive(zip, 'zip', { extractDir: '/lib/homrsrc' });
+  py.FS.writeFile('/lib/homrsrc/ort_shim.py', shim);
+  await py.runPythonAsync("import sys; sys.path.insert(0,'/lib/homrsrc'); import ort_shim; ort_shim.install()");
+  return py;
+}
+
+onmessage = async ({ data }) => {
+  try {
+    if (!('Suspending' in WebAssembly)) {
+      postMessage({ type: 'error', code: 'nojspi', message: 'Dieser Browser ist für die Notenerkennung zu alt. Bitte Chrome aktualisieren.' });
+      return;
+    }
+    ready ||= init();
+    const py = await ready;
+    status('page');
+    py.setStderr({ batched: () => {} });
+    py.setStdout({ batched: () => {} });
+    py.FS.writeFile('/tmp/page.png', new Uint8Array(data.image));
+    const out = await py.runPythonAsync("ort_shim.recognise('/tmp/page.png')");
+    postMessage({ type: 'result', id: data.id, ...JSON.parse(out) });
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    postMessage({ type: 'error', id: data.id, code: /NoStaffDetected/.test(msg) ? 'nostaff' : 'fail', message: msg.slice(-1500) });
+  }
+};

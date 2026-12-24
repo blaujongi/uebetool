@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><style>body{margin:8px;background:#fff}.line{fill:none;stroke:#111}.dash{fill:none;stroke:#111;stroke-dasharray:3 3}.slur{fill:#111}.uns *{fill:#b26a00}.mnum{fill:#777}</style><div id=h></div>
+<script src="/app/vendor/vexflow-bravura.js"></script><script type=module>
+import { pieces, parse } from '/tests/fixtures/pieces.mjs'; import { drawScore } from '/app/js/ui/notation.js';
+await document.fonts.ready; await new Promise(r=>setTimeout(r,300));
+const t0=performance.now(); for (const [k,f] of Object.entries(pieces)) { const d=document.createElement('div'); h.append(d); const s=f(); if(k==='tuba'){s.measures[0].tempo={bpm:72};const e=s.parts[0].m[0].v[0].ev;e[0].dyn='mf';e[1].hp='<';e[3].hpe=true;e[0].text='dolce'} try{ const r=drawScore(d,s,{width:+(new URLSearchParams(location.search).get('w')||800)}); window[k]=r;}catch(e){d.textContent=k+': '+e.stack;console.log(k,e.stack)} }
+console.log('ms',performance.now()-t0); document.title='done';
+</script>

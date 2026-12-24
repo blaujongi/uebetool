@@ -1,0 +1,17 @@
+{
+  "name": "uebetool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Übetool: Noten importieren, bearbeiten, üben und bewerten (PWA, ohne Konto nutzbar)",
+  "scripts": {
+    "start": "node tools/serve.mjs app 8080",
+    "test": "node --test tests/unit/*.test.mjs"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.4",
+    "onnxruntime-web": "^1.31.1",
+    "playwright-core": "^1.66.1",
+    "vexflow": "^5.12.0"
+  }
+}

@@ -9,8 +9,8 @@ await step('01b-experte', async () => { await btn('Experte').click(); await btn(
 await step('02-ueben', async () => { await btn('Beispielstück öffnen').click(); await p.locator('.sheet svg').first().waitFor(); });
 await step('03-spielt', async () => { await btn('Start').click(); await p.waitForTimeout(5200); });
 await step('04-stopp', async () => { await btn('Stopp').click(); await btn('Start').waitFor(); });
-await step('05-trainer', async () => { await btn('Mit Bewertung').click(); await p.getByText('Bewertung', { exact: true }).click(); await p.waitForTimeout(300); });
-await step('06-festigen', async () => { await btn('Festigen').click(); await p.waitForTimeout(200); });
+await step('05-trainer', async () => { await btn('Mit Bewertung').click(); await p.getByRole('tab', { name: 'Prüfung' }).click(); await p.getByText('Bewertung', { exact: true }).waitFor(); await p.waitForTimeout(300); });
+await step('06-festigen', async () => { await p.getByRole('tab', { name: 'Stufen' }).click(); await btn('Festigen').click(); await p.waitForTimeout(200); });
 const id = await p.evaluate(() => location.hash.split('/')[2]);
 await step('07-noten', async () => { await p.getByRole('link', { name: 'Noten', exact: true }).click(); await p.locator('.sheet svg').first().waitFor(); });
 await step('08-stift', async () => { await btn('Anmerkungen').click(); const cd = await c.newCDPSession(p); const pen = (type, x, y) => cd.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' }); await pen('mousePressed', 200, 260); for (let i = 1; i < 12; i++) await pen('mouseMoved', 200 + i * 9, 260 + Math.sin(i) * 14); await pen('mouseReleased', 300, 262); await p.waitForTimeout(500); const n = await p.locator('.ink path').count(); if (n !== 1) throw new Error('Striche: ' + n); });

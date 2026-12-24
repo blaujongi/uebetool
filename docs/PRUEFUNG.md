@@ -1,4 +1,4 @@
-# Prüfstand Version 0.5.3 (24.12.2026)
+# Prüfstand Version 0.6.0 (25.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.6.0 (Noten zuerst, ruhigere Farben)
+
+- Üben neu gegliedert. Auf 384 × 780 Pixeln bekommen die Noten 553 Pixel Höhe (71 %); auf dem Bildschirmfoto aus dem Praxistest war es etwa ein Drittel der App-Fläche.
+- Behoben: Die Tempoanzeige blieb nach dem Verstellen des Reglers stehen. Das Mischpult ragte im Expertenmodus rechts hinaus. Beim Stimmgerät überdeckten sich Kammerton und Knöpfe auf dem Handy (Fehler seit 0.5.2).
+- Alle Ansichten auf 360, 384, 800 und 1280 Pixeln Breite vermessen: Nichts ragt hinaus, außer den seitlich verschiebbaren Werkzeugen im Editor. Tippflächen mindestens 44 Pixel; die Tonnamen im Stimmgerät sind auf 360 Pixeln Breite 41 breit und 46 hoch.
+- Ungeprüft: Bedienung auf einem echten Gerät.
 
 ## Neu in 0.5.3 (App-Wechsel und zweite Seite)
 

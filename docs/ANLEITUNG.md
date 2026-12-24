@@ -10,14 +10,14 @@
 
 ## Einfach oder Experte
 
-Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das Nötigste mit großen Kacheln. **Experte** zeigt alle Einstellungen. Jeder Bereich hat eine eigene Farbe: Stücke blau, Metronom orange, Stimmen grün, Instrumente lila, Mehr grau.
+Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist voreingestellt und zeigt nur das Nötigste mit großen Kacheln. **Experte** zeigt alle Einstellungen. Kräftig gefüllt ist nur die Hauptaktion, etwa **Start**. Zart getönt ist, was gerade gewählt ist. Jeder Bereich hat eine eigene Farbe: Stücke blau, Metronom orange, Stimmen grün, Instrumente lila, Mehr grau.
 
 ## Menü und Updates
 
 1. Neue Versionen kommen **von selbst**. Öffne das Übetool mit Internet und warte einige Sekunden. Eine kurze Meldung nennt danach die neue Version.
 2. Während du übst, das Metronom läuft oder du etwas bearbeitest, wird nicht gewechselt. Dann startet die neue Version beim nächsten Öffnen.
 3. Deine Stücke, Übeabschnitte und Einstellungen bleiben erhalten.
-4. **☰** oben links (auf den fünf Hauptseiten) öffnet das Menü mit Versionsnummer, **Nach Updates suchen** und **Sicherung speichern**. Ein gelber Punkt heißt: Eine neue Version liegt bereit.
+4. **☰** oben links (in einem Stück **⋮** oben rechts, dort auch Stimmgerät und Metronom) öffnet das Menü mit Versionsnummer, **Nach Updates suchen** und **Sicherung speichern**. Ein gelber Punkt heißt: Eine neue Version liegt bereit.
 
 ## Namen der Übestücke
 
@@ -57,15 +57,15 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 ## Chorsätze und Mischpult
 
 1. Chorsatz wie gewohnt fotografieren. Das Übetool erkennt Sopran, Alt, Tenor und Bass, auch wenn zwei Stimmen in einer Zeile stehen. Die Namen stehen vor den Notenzeilen. Vor dem Speichern zeigt es, welche Stimmen es gefunden hat. Stimmt die Zahl nicht, unter **Andere Aufteilung der Notenzeilen** wählen, wie viele Zeilen gleichzeitig erklingen. Das geht ohne neues Foto.
-2. **Üben**, **Anhören**: Unter **Mischpult** tippst du auf deine Stimme und wählst **Hervorheben**, **Nur diese** oder **Weglassen** (die anderen begleiten dich). Deine Stimme ist in den Noten blau.
+2. **Üben**, **Anhören**: Unter dem Reiter **Stimmen** tippst du auf deine Stimme und wählst **Hervorheben**, **Nur diese** oder **Weglassen** (die anderen begleiten dich). Deine Stimme ist in den Noten blau.
 3. **Klang**: Alle Stimmen spielen als **Klavier**. Mit einem Tipp auf **Gesang** wechselst du zu Sängerstimmen auf „a“.
-4. Jede Stimme hat einen eigenen Regler. Der Lautsprecher davor schaltet sie stumm. Das **Tempo** stellst du mit dem Regler darüber ein. Alles geht auch während des Abspielens, dazu oben rechts auf das Reglersymbol tippen.
+4. Jede Stimme hat einen eigenen Regler. Der Lautsprecher davor schaltet sie stumm. Das **Tempo** stellst du mit − und + neben **Start** ein, genauer unter **Tempo**. Alles geht auch während des Abspielens, dazu oben rechts auf das Reglersymbol tippen.
 5. Klingt der Tenor eine Oktave zu hoch: **Experte**, bei der Stimme **Tonhöhe** auf **Oktave tiefer**. Dort wählst du auch den Klang einer einzelnen Stimme, zum Beispiel **Gesang auf a**, **Gesang auf u** oder ein Instrument.
 6. Zum Üben mit Bewertung: **Mit Bewertung** und dort deine Stimme wählen.
 
 ## Lautstärke
 
-Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze Übetool: Metronom, Referenztöne, Üben und Aufnahmen. Im Metronom, im Stimmgerät, beim Üben und bei Aufnahmen steht derselbe Regler auch direkt auf der Seite. Tippen auf den Lautsprecher am Regler schaltet stumm. Die Einstellung bleibt gespeichert. Zusätzlich gilt die Lautstärke des Geräts.
+Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze Übetool: Metronom, Referenztöne, Üben und Aufnahmen. Im Metronom, im Stimmgerät und bei Aufnahmen steht derselbe Regler auch direkt auf der Seite, beim Üben unter **Mehr**. Tippen auf den Lautsprecher am Regler schaltet stumm. Die Einstellung bleibt gespeichert. Zusätzlich gilt die Lautstärke des Geräts.
 
 ## Metronom
 
@@ -78,9 +78,16 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
    **Tempowechsel:** Abschnitt antippen und bei **Tempo** mit − und + oder als Zahl einstellen. **Wie Abschnitt 1** hebt das eigene Tempo auf. **Allmählich ins nächste Tempo übergehen** macht innerhalb des Abschnitts gleichmäßig schneller oder langsamer. Schnelleingabe mit Tempo: `2x4/4@90 3/4@120`, mit `>` dahinter allmählich: `2x4/4@90> 3/4@120`. Der Regler ganz oben macht die ganze Folge langsamer oder schneller, die Verhältnisse bleiben.
 6. **Üben mit System** (Experte): schneller werden, stumme Takte, zufällig fehlende Schläge, Gegenrhythmus, Übezeit. **Meine Metronome** speichert alles unter einem Namen.
 
+## Bedienleiste beim Üben
+
+1. Immer sichtbar: **Anhören** oder **Mit Bewertung**, die Takte, **Start**, Tempo mit − und + (Fünferschritte) und Wiederholen (Pfeile).
+2. Darunter Reiter: **Stimmen**, **Takte**, **Tempo**, **Metronom**, **Mehr**. Antippen öffnet, nochmal antippen schließt. So bleibt der Platz den Noten.
+3. Mit Bewertung heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
+4. Auf dem Handy ist die untere Leiste im Stück ausgeblendet. Zurück führt der Pfeil oben links.
+
 ## Stimmgerät
 
-1. **Stimmen** öffnen, **Alles**, **Instrument**, **Gitarre** oder **Ukulele** wählen, dann **Stimmen** und spielen.
+1. **Stimmen** öffnen, **Instrument** oder **Gitarre** wählen (**Weitere**: alle Töne, Ukulele, E-Bass, Geige, Cello), dann **Stimmen** und spielen.
 2. Der Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Der Tonname steht groß in der Anzeige. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**.
 3. Kammerton a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, jeweils mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
 4. **Ton zum Mitstimmen** spielt jeden Ton als gleichmäßigen Dauerton in der Klangfarbe des Instruments oder neutral. In der Zeile stehen c bis h; **♭** und **♯** ändern die ganze Zeile um einen Halbton, **Tiefer** und **Höher** um eine Oktave. Nochmal auf den Ton tippen schaltet ihn aus.

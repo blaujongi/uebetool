@@ -1,19 +1,25 @@
-import { A, audio, loadHits, loadSound, hit, playNote, outLatency } from './engine.js';
+import { A, audio, channel, setVolume, loadHits, loadSound, hit, playNote, outLatency } from './engine.js';
 import { TempoClock } from '../core/tempo.js'; import { clicks, pulse } from '../core/timeline.js'; import { PPQ } from '../core/model.js';
 const AHEAD = 0.2;
 /** Verstärkung zur Lautstärkestufe; mezzoforte entspricht 1 */
 const loud = (l = 0.6) => 0.34 + 1.1 * l;
 /**
  * Plant alle Klänge auf der Audiouhr. Abschnitte: 'count' (Einzählen) und 'pass' (Durchlauf).
- * o: {tl, profile, mode:'stimme'|'rhythmus'|'metronom', click:{on,kind,accent,pulse}, bpm, ramp:{from,to,sec}|null, loop, countIn, gap (Auswertungspause in Sekunden, danach wird neu eingezählt), onSegment, onStop, silent}
+ * o: {tl, profile, mode:'stimme'|'rhythmus'|'metronom', click:{on,kind,accent,pulse}, bpm, ramp:{from,to,sec}|null, loop, countIn, gap (Auswertungspause in Sekunden, danach wird neu eingezählt), onSegment, onStop, silent,
+ * mix: [{id, profile, oct, gain}] für mehrere Stimmen; die Einsätze tragen dann ch = id}
  */
 export class Player {
   constructor(o) { this.o = o; this.segs = []; this.voices = []; this.running = false; }
   async start() {
-    const { o } = this; await audio(); await loadHits(); this.set = o.mode === 'stimme' ? await loadSound(o.profile) : null; if (this.stopped) return;
+    const { o } = this; await audio(); await loadHits(); this.set = o.mode === 'stimme' && !o.mix ? await loadSound(o.profile) : null; if (o.mix) await this.setMix(o.mix, true); if (this.stopped) return;
     A.player = this; this.running = true; const t0 = A.ctx.currentTime + 0.12; this.clock = new TempoClock(t0, o.ramp ? o.ramp.from : o.bpm); this.until = t0; this.tickEnd = 0; this.pass = 0; this.qi = 0;
     this.timer = setInterval(() => this.fill(), 25); this.fill(); try { this.lock = await navigator.wakeLock?.request('screen'); } catch { /* ohne Bildschirmsperre-Schutz weiter */ }
   }
+  /** Mischpult: Pegel wirken sofort, neue Klänge und Oktaven ab dem nächsten Ton */
+  async setMix(mix, first = false) {
+    const n = mix.length; const sets = await Promise.all(mix.map((c) => loadSound(c.profile))); this.ch = new Map(mix.map((c, i) => { const bus = channel(c.id, n > 1 ? -0.55 + (1.1 * i) / (n - 1) : 0); if (first) A.bus[bus].gain.value = 0; return [c.id, { ...c, set: sets[i], bus }]; })); this.levels(mix);
+  }
+  levels(mix) { const k = Math.min(1, 1.5 / Math.sqrt(mix.length)); for (const c of mix) { const x = this.ch?.get(c.id); if (x) setVolume(x.bus, c.gain * Math.sqrt(k)); } }
   countSeg(at) {
     const b = this.o.tl.bars[0]; const full = (PPQ * 4 * b.time.b) / b.time.bt; const len = b.pickup && b.len < full ? 2 * full - b.len : full;
     const list = clicks([{ start: 0, len: full, time: b.time }, ...(len > full ? [{ start: full, len: full, time: b.time }] : [])], this.o.click.pulse, this.o.click.accent).filter((c) => c.on < len - 1);
@@ -37,11 +43,11 @@ export class Player {
       let s = this.segs[this.qi]; if (!s) { if (this.segs.length && clock.time(this.segs[this.segs.length - 1].start + this.segs[this.segs.length - 1].len) > hor) break; s = this.nextSeg(); if (!s) { const L = this.segs[this.segs.length - 1]; const e = L ? clock.time(L.start + L.len) : now; if (now > e + 0.15) this.stop(true); break; } }
       for (; s.c < s.clicks.length; s.c++) { const c = s.clicks[s.c]; const t = clock.time(s.start + c.on); if (t >= hor) break; c.t = t; if (o.click.on || (s.type === 'count' && !o.click.visualOnly) || o.mode === 'metronom') this.voices.push(hit(o.click.kind, t, { strong: c.strong })); }
       if (s.type === 'pass') for (; s.n < s.tl.notes.length; s.n++) {
-        const n = s.tl.notes[s.n]; const t = clock.time(s.start + n.on); if (t >= hor) break; if (o.silent || o.mode === 'metronom') continue; 
-        if (o.mode === 'rhythmus' || this.set?.perc) { this.voices.push(hit(o.mode === 'rhythmus' ? 'rhythm' : 'snare', t, { bus: o.mode === 'rhythmus' ? 'rhythm' : 'voice', vel: n.accent ? 1.5 : 1.1 })); continue; }
-        n.grace.forEach((g, k) => { const gt = t - 0.09 * (n.grace.length - k); this.voices.push(playNote(this.set, g.midi, gt, gt + 0.085, { vel: 0.8 * loud(n.level), level: n.level })); });
+        const n = s.tl.notes[s.n]; const C = n.ch === undefined ? null : this.ch?.get(n.ch); const set = C?.set || this.set; const up = C ? C.oct * 12 : 0; const bus = C?.bus || 'voice'; const t = clock.time(s.start + n.on); if (t >= hor) break; if (o.silent || o.mode === 'metronom') continue; 
+        if (o.mode === 'rhythmus' || set?.perc) { this.voices.push(hit(o.mode === 'rhythmus' ? 'rhythm' : 'snare', t, { bus: o.mode === 'rhythmus' ? 'rhythm' : 'voice', vel: n.accent ? 1.5 : 1.1 })); continue; }
+        n.grace.forEach((g, k) => { const gt = t - 0.09 * (n.grace.length - k); this.voices.push(playNote(set, g.midi + up, gt, gt + 0.085, { vel: 0.8 * loud(n.level), level: n.level, bus })); });
         const play = { staccato: 0.5, staccatissimo: 0.3, marcato: 0.8, portato: 0.75, tenuto: 0.98, legato: 1, plain: 0.93 }[n.art];
-        n.midis.forEach((m, k) => { const et = s.start + n.on + n.durs[k] * play; const v = playNote(this.set, m, t, clock.time(et) + (n.art === 'legato' ? 0.02 : 0), { vel: (loud(n.level) * 0.9) / Math.sqrt(n.midis.length), level: n.level, legato: n.fromPrev }); v.tick = et; this.voices.push(v); });
+        n.midis.forEach((m, k) => { const et = s.start + n.on + n.durs[k] * play; const v = playNote(set, m + up, t, clock.time(et) + (n.art === 'legato' ? 0.02 : 0), { vel: (loud(n.level) * 0.9) / Math.sqrt(n.midis.length), level: n.level, legato: n.fromPrev, bus }); v.tick = et; this.voices.push(v); });
       }
       if (s.c >= s.clicks.length && (s.type !== 'pass' || s.n >= s.tl.notes.length)) { if (clock.time(s.start + s.len) < hor) this.qi++; else break; } else break;
     }

@@ -12,6 +12,8 @@ export async function audio() {
 }
 /** Gesamtlautstärke 0 bis 100 */
 export const setMaster = (v) => { A.level = v; if (A.out) A.out.gain.setTargetAtTime(0.86 * (v / 100) ** 2, A.ctx.currentTime, 0.015); };
+/** Eigener Regler je Stimme des Mischpults, mündet in den Instrumentenweg. pan: −1 links bis 1 rechts */
+export function channel(id, pan = 0) { const k = 'stimme:' + id; if (!A.bus[k]) { const g = A.ctx.createGain(); const p = A.ctx.createStereoPanner(); g.connect(p).connect(A.bus.voice); A.bus[k] = g; g.pan = p; } A.bus[k].pan.pan.value = pan; return k; }
 export const setVolume = (bus, v) => { if (A.bus[bus]) A.bus[bus].gain.setTargetAtTime(v * v, A.ctx.currentTime, 0.015); };
 
 /** Sucht im gehaltenen Teil eine nahtlose Schleife und blendet deren Enden ineinander. Arbeitet auf einer Kopie. */

@@ -27,6 +27,14 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 4. Das Diktat macht der Browser. Je nach Gerät braucht es Internet, und die Sprache wird dann online ausgewertet. Die Tastatur geht immer.
 5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Angaben**.
 
+## Chorsätze und Mischpult
+
+1. Chorsatz wie gewohnt fotografieren. Das Übetool erkennt Sopran, Alt, Tenor und Bass, auch wenn zwei Stimmen in einer Zeile stehen. Vor dem Speichern zeigt es, welche Stimmen es gefunden hat.
+2. **Üben**, **Anhören**: Unter **Mischpult** tippst du auf deine Stimme und wählst **Hervorheben**, **Nur diese** oder **Weglassen** (die anderen begleiten dich). Deine Stimme ist in den Noten blau.
+3. Jede Stimme hat einen eigenen Regler. Der Lautsprecher davor schaltet sie stumm. Alles geht auch während des Abspielens, dazu oben rechts auf das Reglersymbol tippen.
+4. Klingt der Tenor eine Oktave zu hoch: **Experte**, bei der Stimme **Tonhöhe** auf **Oktave tiefer**. Dort wählst du auch den Klang jeder Stimme.
+5. Zum Üben mit Bewertung: **Mit Bewertung** und dort deine Stimme wählen.
+
 ## Lautstärke
 
 Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze Übetool: Metronom, Referenztöne, Üben und Aufnahmen. Im Metronom, im Stimmgerät, beim Üben und bei Aufnahmen steht derselbe Regler auch direkt auf der Seite. Tippen auf den Lautsprecher am Regler schaltet stumm. Die Einstellung bleibt gespeichert. Zusätzlich gilt die Lautstärke des Geräts.

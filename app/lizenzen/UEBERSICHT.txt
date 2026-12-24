@@ -37,9 +37,14 @@ Sonstiges
   fflate 0.8.4               MIT            https://github.com/101arrowz/fflate
 
 Instrumentenklänge (app/samples)
-  Alle Klänge stehen unter CC0 1.0 (gemeinfrei, Weitergabe ohne Bedingungen):
-  VSCO 2 Community Edition, Versilian Studios
+  Musical Instrument Samples (MIS), University of Iowa Electronic Music Studios, Lawrence Fritts
     Tuba, Horn, Klarinette, Oboe, Querflöte, Trompete, Posaune, Fagott
+    Angabe des Anbieters: "freely available on this website and may be downloaded and used
+    for any projects, without restrictions" (abgerufen am 24.12.2026)
+    https://theremin.music.uiowa.edu/MIS.html
+  Unter CC0 1.0 (gemeinfrei, Weitergabe ohne Bedingungen):
+  VSCO 2 Community Edition, Versilian Studios
+    einzelne ergänzende Töne für Tuba, Horn, Querflöte, Posaune und Fagott
     https://github.com/sgossner/VSCO-2-CE
   Versilian Community Sample Library (VCSL), Versilian Studios
     Saxophon, Klavier (Steinway B), Holzblock, kleine Trommel

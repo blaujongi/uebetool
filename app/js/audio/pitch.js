@@ -144,6 +144,11 @@ export function tidy(list, now = Infinity) {
     if (p) {
       const gap = e.on - p.on; const same = !Number.isFinite(p.midi) || !Number.isFinite(e.midi) || Math.abs(p.midi - e.midi) < 0.8 || p.n < 4 || (p.off !== null && p.off - p.on < 0.075);
       if (gap < 0.075 && same) { out[out.length - 1] = { ...e, on: e.db - p.db > 5 ? e.on : p.on, legato: p.legato && e.legato }; continue; }
+      const len = p.off === null ? Infinity : p.off - p.on; const step = Math.abs(p.midi - e.midi); const rest = e.on - p.off;
+      // Ansatz, der erst in die Tonhöhe rutscht (unter einem Halbton) oder ganz kurz in der falschen Oktave anspricht: ein Ton, kein zweiter Einsatz
+      if (e.legato && !p.legato && len < 0.15 && (step < 0.8 || (p.n <= 5 && Math.abs(step - 12) < 0.5))) { out[out.length - 1] = { ...e, on: p.on, legato: false }; continue; }
+      // Tiefe Töne: Anstoß ohne messbare Tonhöhe, kurzer Einbruch, dann der Ton selbst
+      if (p.n < 4 && !Number.isFinite(p.midi) && len < 0.085 && rest < 0.07 && gap < 0.145 && e.midi < 46 && e.db - p.db < 13 && p.db - e.db < 10) { out[out.length - 1] = { ...e, on: p.on, legato: p.legato }; continue; }
       if (gap < 0.2 && e.db - p.db > 13 && (p.n < 8 || !Number.isFinite(p.midi))) { out[out.length - 1] = e; continue; }
       if (e.off !== null && e.off - e.on < 0.06 && p.db - e.db > 13) continue; // Nachklang
     } else if (e.off !== null && e.off - e.on < 0.04 && !Number.isFinite(e.midi)) continue;

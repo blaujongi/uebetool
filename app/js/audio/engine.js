@@ -34,7 +34,8 @@ export async function loadSound(profile) {
   let notes = [];
   if (src === 'samples') {
     const dir = `samples/${profile.sound}/`; const idx = await (await fetch(dir + 'index.json')).json();
-    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, l: n.l, buf: await A.ctx.decodeAudioData(await (await fetch(dir + n.f)).arrayBuffer()) })));
+    const pack = idx.pack && (await (await fetch(dir + idx.pack)).arrayBuffer()); // Viele kurze Töne stecken zusammen in einer Datei
+    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, l: n.l, buf: await A.ctx.decodeAudioData(pack ? pack.slice(n.at, n.at + n.n) : await (await fetch(dir + n.f)).arrayBuffer()) })));
   } else if (src === 'eigen') {
     for (const s of profile.own || []) { const b = await getBlob(s.blob); if (!b) continue; const pcm = new Float32Array(await b.arrayBuffer()); const buf = A.ctx.createBuffer(1, pcm.length, s.sr); buf.copyToChannel(pcm, 0); notes.push({ m: s.m, c: s.c, on: s.on, buf }); }
   }
@@ -42,7 +43,7 @@ export async function loadSound(profile) {
   const set = { src, notes: notes.sort((a, b) => a.m - b.m), decay: !!profile.decay, gain: profile.gain || 1, perc: profile.pitched === false }; sets.set(key, set); return set;
 }
 export function activeSource(p) { if (p.pitched === false) return 'schlag'; if (p.source === 'eigen' && p.own?.length) return 'eigen'; if (p.source === 'synth' || !p.sound) return p.own?.length && p.source !== 'synth' ? 'eigen' : 'synth'; return 'samples'; }
-export const SOURCE_NAME = { samples: 'Professionelle Einzeltöne (CC0, mitgeliefert)', eigen: 'Eigene Aufnahmen', synth: 'Einfacher synthetischer Klang', schlag: 'Schlagzeug-Einzelschläge (CC0, mitgeliefert)' };
+export const SOURCE_NAME = { samples: 'Professionelle Einzeltöne (mitgeliefert)', eigen: 'Eigene Aufnahmen', synth: 'Einfacher synthetischer Klang', schlag: 'Schlagzeug-Einzelschläge (CC0, mitgeliefert)' };
 
 /** Aufnahme mit der nächsten Tonhöhe und passender Lautstärkestufe wählen (0,25 Stufen Unterschied wiegen einen Halbton) */
 export function pickSample(notes, midi, level = 0.6) { let best = null; let cost = Infinity; for (const n of notes) { const c = Math.abs(n.m + n.c / 100 - midi) + (n.l === undefined ? 0 : Math.abs(n.l - level) * 4); if (c < cost) { cost = c; best = n; } } return best; }

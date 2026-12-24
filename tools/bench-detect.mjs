@@ -1,16 +1,22 @@
-// Misst die Erkennung mit echten Instrumentenaufnahmen (CC0-Einzeltöne), zu Tonfolgen zusammengesetzt.
+// Misst die Erkennung mit echten Instrumentenaufnahmen (Einzeltöne), zu Tonfolgen zusammengesetzt.
 // node tools/bench-detect.mjs [instrument …]
 import { execFileSync } from 'node:child_process'; import { readFileSync } from 'node:fs'; import { AutoGate, FrameStream, NoteTracker, measure, median, tidy } from '../app/js/audio/pitch.js';
-import { PROFILES } from '../app/js/practice/profiles.js'; import { grade, expected, defaultRules, PRESETS } from '../app/js/practice/grade.js'; import { buildTimeline } from '../app/js/core/timeline.js'; import { parse } from '../tests/fixtures/pieces.mjs'; import { PPQ, midiName } from '../app/js/core/model.js';
+import { makeLoop, pickSample } from '../app/js/audio/engine.js'; import { PROFILES } from '../app/js/practice/profiles.js'; import { grade, expected, defaultRules, PRESETS } from '../app/js/practice/grade.js'; import { buildTimeline } from '../app/js/core/timeline.js'; import { parse } from '../tests/fixtures/pieces.mjs'; import { PPQ, midiName } from '../app/js/core/model.js';
 const SR = 48000; const cache = new Map();
-export function sample(inst, f) { const k = inst + f; if (!cache.has(k)) { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', `app/samples/${inst}/${f}`, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 28 }); cache.set(k, new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))); } return cache.get(k); }
+/** Dekodiert einen Einzelton (einzelne Datei oder Abschnitt einer Sammeldatei) und verlängert Blasinstrumente wie die App durch eine Schleife */
+export function sample(inst, idx, n) {
+  const k = inst + ':' + (n.f ?? n.at); if (!cache.has(k)) {
+    const dir = `app/samples/${inst}/`; const input = idx.pack ? readFileSync(dir + idx.pack).subarray(n.at, n.at + n.n) : readFileSync(dir + n.f); const b = execFileSync('ffmpeg', ['-v', 'error', '-i', '-', '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { input, maxBuffer: 1 << 28 }); const x = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+    const l = inst === 'klavier' ? null : makeLoop(x, SR, 440 * 2 ** ((n.m + n.c / 100 - 69) / 12)); cache.set(k, l ? { x: l.data, a: Math.round(l.start * SR), e: Math.round(l.end * SR) } : { x });
+  } return cache.get(k);
+}
 let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * 2 - 1;
 /** notes: [{on, len, midi, vel?, legato?}] → Audiopuffer mit realen Tönen */
 export function perform(inst, notes, { noise = -62, dur = Math.max(...notes.map((n) => n.on + n.len)) + 0.8, soft = false, highpass = 0, quiet = 0 } = {}) {
   const idx = JSON.parse(readFileSync(`app/samples/${inst}/index.json`)); const out = new Float32Array(Math.ceil(dur * SR));
   for (const n of notes) {
-    const s = idx.notes.reduce((a, b) => (Math.abs(b.m - n.midi) < Math.abs(a.m - n.midi) ? b : a)); const x = sample(inst, s.f); const rate = 2 ** ((n.midi - s.m - s.c / 100) / 12); const lead = n.legato ? s.on + 0.08 : 0; const t0 = n.on - (n.legato ? 0.012 : s.on / rate); const N = Math.round((n.len + (n.legato ? 0.012 : s.on / rate)) * SR); const rel = Math.round(0.035 * SR); const att = n.legato ? 0.025 * SR : soft ? 0.06 * SR : 1;
-    for (let i = 0; i < N + rel; i++) { const p = i * rate + lead * SR; const k = Math.floor(p); if (k + 1 >= x.length) break; const o = Math.round(t0 * SR) + i; if (o < 0 || o >= out.length) continue; const g = Math.min(1, i / att) * (i > N ? 1 - (i - N) / rel : 1) * (n.vel ?? 1); out[o] += (x[k] + (x[k + 1] - x[k]) * (p - k)) * g; }
+    const s = pickSample(idx.notes, n.midi, 0.6); const { x, a: la, e: le } = sample(inst, idx, s); const rate = 2 ** ((n.midi - s.m - s.c / 100) / 12); const lead = n.legato ? s.on + 0.08 : 0; const t0 = n.on - (n.legato ? 0.012 : s.on / rate); const N = Math.round((n.len + (n.legato ? 0.012 : s.on / rate)) * SR); const rel = Math.round(0.035 * SR); const att = n.legato ? 0.025 * SR : soft ? 0.06 * SR : 1;
+    for (let i = 0; i < N + rel; i++) { let p = i * rate + lead * SR; if (le && p >= le) p = la + ((p - la) % (le - la)); const k = Math.floor(p); if (k + 1 >= x.length) break; const o = Math.round(t0 * SR) + i; if (o < 0 || o >= out.length) continue; const g = Math.min(1, i / att) * (i > N ? 1 - (i - N) / rel : 1) * (n.vel ?? 1); out[o] += (x[k] + (x[k + 1] - x[k]) * (p - k)) * g; }
   }
   const g = 10 ** (noise / 20); for (let i = 0; i < out.length; i++) out[i] += rnd() * g * 1.7;
   if (highpass) { const a = Math.exp((-2 * Math.PI * highpass) / SR); let px = 0; let py = 0; for (let i = 0; i < out.length; i++) { const y = a * (py + out[i] - px); px = out[i]; py = y; out[i] = y; } }

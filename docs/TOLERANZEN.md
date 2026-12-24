@@ -1,6 +1,6 @@
 # Startwerte der Bewertung und ihre Herleitung
 
-Gemessen mit `tools/bench-detect.mjs`: echte Einzeltonaufnahmen (CC0) von zehn Blasinstrumenten, zu Tonfolgen zusammengesetzt, bei 60, 100 und 140 Vierteln pro Minute. Zusätzlich mit weichem Ansatz und Rauschen (−52 dB), die Tuba auch ohne Frequenzen unter 150 Hz, wie sie kleine Mikrofone kaum aufnehmen. Alle Töne waren sauber gespielt, jede rote Note ist also ein Fehlurteil der App.
+Gemessen mit `tools/bench-detect.mjs`: echte Einzeltonaufnahmen von zehn Blasinstrumenten, zu Tonfolgen zusammengesetzt, bei 60, 100 und 140 Vierteln pro Minute. Zusätzlich mit weichem Ansatz und Rauschen (−52 dB), die Tuba auch ohne Frequenzen unter 150 Hz, wie sie kleine Mikrofone kaum aufnehmen. Alle Töne waren sauber gespielt, jede rote Note ist also ein Fehlurteil der App.
 
 | Größe | Messfehler der App (5 bis 95 % der Töne) | Großzügig | Normal | Streng |
 |---|---|---|---|---|
@@ -16,6 +16,8 @@ Ergebnis mit „Normal“: 1290 grün, 18 grau, 6 fälschlich rot, 14 fälschlic
 | F-Tuba | 219 | 2 | 13 |
 | Horn | 125 | 0 | 1 |
 | Oboe | 113 | 1 | 0 |
+
+Diese Tabelle stammt von den Aufnahmen bis 0.3.0. Mit den neuen Aufnahmen und der verbesserten Erkennung in 0.3.1: 1910 grün, 17 grau, 5 fälschlich rot, 3 fälschlich als zusätzlich gezählt.
 
 Folgerungen:
 

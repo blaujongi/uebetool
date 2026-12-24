@@ -47,6 +47,16 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
 
+## Neu in 0.3.1 (Klang)
+
+- 1015 statt 317 Aufnahmen. Tuba, Horn, Klarinette, Oboe, Querflöte, Trompete, Posaune und Fagott haben jetzt fast für jeden Halbton eine eigene Aufnahme, meist in leise, mittel und laut (Quelle: University of Iowa, Musical Instrument Samples).
+- Lücken: Tuba 61, Posaune 35, 36 und 38 (MIDI-Tonnummern) sowie Töne außerhalb des aufgenommenen Umfangs werden aus dem nächsten Ton umgestimmt. Horn: Zwischen C und h fehlt „leise“, zwischen c und h auch „mittel“; dort füllen ältere Aufnahmen auf. 19 unbrauchbare Tuba-Aufnahmen wurden aussortiert, der Ton kommt dann aus einer anderen Lautstärke oder vom Nachbarton.
+- Behoben: Beim Hinweis „Eine neue Version ist da“ war die Schrift auf dem Knopf unsichtbar, und der Offline-Status blieb nach einem Update bei „Wird geladen, 100 %“ stehen.
+- Saxophon und Klavier: unverändert höchstens 2 Halbtöne Abstand.
+- Lange Töne: Pegelschwankung in der Schleife im Mittel höchstens 0,9 dB (vorher bis 3,1 dB).
+
+- Erkennung: Die neuen Aufnahmen stammen von anderen Musikern und zeigten eine Schwäche. Ansätze, die kurz stocken (tiefe Tuba), in die Tonhöhe rutschen (Horn) oder zuerst in der falschen Oktave ansprechen (Flöte), zählten als zwei Töne, und richtige Töne wurden rot. Im Messlauf mit neun Profilen sanken die Fehlurteile von 51 auf 5 von 1932 Tönen, ein Teil davon durch sauberer geschnittene Aufnahmen. Die übrigen 5 betreffen die Tuba bei Tempo 140.
+
 ## Neu in 0.3.0 (erster Praxistest)
 
 - „Fehlt“ trotz richtig gespielter Töne, Stufen bleiben stehen: Ursache war ein Fehler. Bei Durchläufen über 45 Sekunden wurden die ersten erkannten Töne vergessen und nachträglich als fehlend gewertet. Nachgestellt mit 26 Takten bei Tempo 60 (104 Sekunden) und sehr leisem Signal: 93 von 93 Einsätzen richtig, Stufe steigt. Zusätzlich passt sich die Eingangsschwelle jetzt an die Umgebung an.

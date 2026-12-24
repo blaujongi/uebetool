@@ -1,0 +1,18 @@
+import { toast, h } from './ui/dom.js';
+let state = { app: 'laden', omr: false }; const subs = new Set();
+export const offlineState = () => state; export const onOffline = (f) => { subs.add(f); f(state); return () => subs.delete(f); }; const set = (s) => { state = { ...state, ...s }; subs.forEach((f) => f(state)); };
+export async function initOffline() {
+  if (!('serviceWorker' in navigator)) { set({ app: 'nicht möglich' }); return; }
+  navigator.serviceWorker.addEventListener('message', ({ data }) => { if (data.type === 'ready') { const was = state.app; set({ app: 'bereit', version: data.version }); if (was === 'laden' && !localStorage.offlineSeen) { localStorage.offlineSeen = '1'; toast('Bereit für die Nutzung ohne Internet.'); } } if (data.type === 'progress') set({ app: 'laden', done: data.done, total: data.total }); });
+  try { const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); const ask = () => (reg.active || navigator.serviceWorker.controller)?.postMessage({ type: 'state' }); ask(); navigator.serviceWorker.ready.then(ask); const offer = (w) => { if (!navigator.serviceWorker.controller) return; const t = h('div.toast', { style: 'pointer-events:auto' }, 'Eine neue Version ist da. ', h('button', { onclick: () => { w.postMessage({ type: 'skip' }); } }, 'Jetzt neu laden')); document.getElementById('toasts').append(t); }; if (reg.waiting) offer(reg.waiting); reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); }); }); let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); had = true; }); } catch (e) { console.error(e); set({ app: 'nicht möglich' }); }
+  set({ omr: await modelsReady() });
+}
+const OMR_CACHE = 'uebetool-omr-1';
+async function omrFiles() { return (await fetch('omr/files.json')).json(); }
+export async function modelsReady() { try { const c = await caches.open(OMR_CACHE); const k = (await c.keys()).length; return k > 0 && k >= (await omrFiles()).length; } catch { return false; } }
+/** Lädt die Erkennung einmalig in den lokalen Speicher (danach auch ohne Internet nutzbar) */
+export async function waitForModels(onStatus = () => {}) {
+  if (!('caches' in self)) return; const c = await caches.open(OMR_CACHE); const files = await omrFiles(); const total = files.reduce((a, f) => a + f.s, 0); let done = 0;
+  for (const f of files) { const u = new URL('omr/' + f.p, document.baseURI).href; if (!(await c.match(u))) { let r; try { r = await fetch(u); } catch { throw new Error('Die Erkennung ist noch nicht geladen. Dafür ist einmal eine Internetverbindung nötig.'); } if (!r.ok) throw new Error('Die Erkennung ließ sich nicht laden: ' + f.p); try { await c.put(u, r); } catch { throw new Error('Zu wenig freier Speicher auf dem Gerät für die Erkennung.'); } } done += f.s; onStatus({ stage: 'download', done: (done / total) * 0.1, mb: Math.round(done / 1e6) }); }
+  set({ omr: true });
+}

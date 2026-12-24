@@ -1,0 +1,14 @@
+import { FrameStream, NoteTracker, measure, tidy, yin, frameSize } from './pitch.js';
+let S = null; let last = 0; let rec = null; let cfg = {};
+function start(c) { cfg = c; S = { fs: new FrameStream(c.sr, c), tr: new NoteTracker(c), lv: -90, pk: 0, live: null }; }
+onmessage = ({ data, ports }) => {
+  if (data.type === 'config') start(data.cfg);
+  if (data.type === 'clear' && S) { S.tr.events = S.tr.cur ? [S.tr.cur] : []; }
+  if (data.type === 'rec') rec = { from: data.from, to: data.to, chunks: [], t: null };
+  if (ports[0]) ports[0].onmessage = ({ data: { x, t } }) => {
+    if (!S) return; const fr = S.fs.push(x, t); for (const f of fr) { S.tr.push(f); S.lv = Math.max(f.db, S.lv - 0.5); S.pk = Math.max(S.pk * 0.97, f.pk); if (f.p) S.live = f.c > 0.75 ? { m: f.m, c: f.c, t: f.t } : null; if (cfg.frames) (S.out ||= []).push([f.t, f.db, f.pk, f.m, f.c]); }
+    if (rec && t + x.length / cfg.sr > rec.from) { rec.t ??= t; rec.chunks.push(x); if (t > rec.to) { postMessage({ type: 'rec', chunks: rec.chunks, t: rec.t }); rec = null; } }
+    if (t - last > 0.045 || t < last) { last = t; if (S.tr.events.length > 40) S.tr.events = S.tr.events.filter((e) => e.off === null || e.off > t - 45); const ev = tidy(S.tr.events.map(measure), t); postMessage({ type: 'state', t, ev, lv: S.lv, pk: S.pk, live: S.live, frames: S.out }); S.out = null; }
+  };
+};
+void yin; void frameSize;

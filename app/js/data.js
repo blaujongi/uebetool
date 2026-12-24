@@ -1,0 +1,34 @@
+// Stücke, Profile und Einstellungen; Export und Import als Datei
+import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { PROFILES } from './practice/profiles.js'; import { defaultRules } from './practice/grade.js'; import { uid, newScore, SCHEMA } from './core/model.js'; import { VERSION } from './version.js';
+export const newPiece = (score, extra = {}) => ({ id: uid('st'), title: score.title || 'Ohne Titel', folder: null, score, pages: [], ink: { score: [], pages: {} }, sections: [], recs: [], created: Date.now(), updated: Date.now(), ...extra });
+export const savePiece = (p) => { p.updated = Date.now(); p.title = p.score.title || p.title; return put('pieces', p); };
+/** Ergänzt fehlende Felder älterer Speicherstände, ohne Vorhandenes zu ändern */
+export function upgradePiece(p) { p.ink ||= { score: [], pages: {} }; p.ink.score ||= []; p.ink.pages ||= {}; p.sections ||= []; p.recs ||= []; p.pages ||= []; p.score.schema ||= SCHEMA; return p; }
+export const loadPiece = async (id) => { const p = await get('pieces', id); return p && upgradePiece(p); };
+export async function copyPiece(p, title) { const c = structuredClone(p); c.id = uid('st'); c.score.id = uid('s'); c.score.title = c.title = title || p.title + ' (Kopie)'; c.created = c.updated = Date.now(); c.copyOf = p.title; const map = {}; for (const b of blobIds(p)) { const x = await getBlob(b); if (x) map[b] = await putBlob(x); } remap(c, map); await put('pieces', c); return c; }
+const blobIds = (p) => [...p.pages, ...p.recs.map((r) => r.blob)].filter(Boolean);
+const remap = (p, m) => { p.pages = p.pages.map((b) => m[b] || b); p.recs.forEach((r) => { if (r.blob) r.blob = m[r.blob] || r.blob; }); };
+export async function deletePiece(p) { for (const b of blobIds(p)) await del('blobs', b); await del('pieces', p.id); for (const g of await all('programs')) if (g.items.includes(p.id)) { g.items = g.items.filter((x) => x !== p.id); await put('programs', g); } }
+/** Profile: Vorgaben aus profiles.js, überlagert von gespeicherten Änderungen */
+export async function profiles() { const own = await all('profiles'); const m = new Map(Object.entries(PROFILES).map(([id, p]) => [id, { id, builtin: true, rules: defaultRules(), ...structuredClone(p) }])); for (const o of own) m.set(o.id, { ...(m.get(o.id) || PROFILES[o.base] && { ...structuredClone(PROFILES[o.base]) } || {}), ...o, rules: { ...defaultRules(), ...o.rules } }); return [...m.values()]; }
+export const profile = async (id) => (await profiles()).find((p) => p.id === id);
+export async function saveProfile(id, patch) { const cur = (await get('profiles', id)) || { id }; Object.assign(cur, patch); await put('profiles', cur); return profile(id); }
+export async function guessProfile(score, pi = 0) { const last = await setting('lastProfile'); const n = (score.parts[pi].name || '').toLowerCase(); const m = [['tuba', /tuba|bass in/], ['klarinette', /klarin|clarin/], ['horn', /waldhorn|^horn|horn in|corno|french/], ['oboe', /oboe/], ['klavier', /piano|klavier/], ['schlagzeug', /schlag|drum|snare|perc/], ['floete', /fl[öo]te|flute/], ['trompete', /trompet|trumpet/], ['posaune', /posaun|trombone/], ['fagott', /fagott|bassoon/]].find(([, re]) => re.test(n)); return score.parts[pi].inst || m?.[0] || last || (score.parts[pi].staves > 1 ? 'klavier' : null); }
+
+const z = () => import('../vendor/fflate.js'); const enc = new TextEncoder();
+async function bundle(pieces, extra = {}) {
+  const { zipSync } = await z(); const files = {}; const types = {}; const add = async (id) => { const b = id && !types[id] && await getBlob(id); if (b) { types[id] = b.type; files['blobs/' + id] = [new Uint8Array(await b.arrayBuffer()), { level: 0 }]; } };
+  for (const p of pieces) for (const b of blobIds(p)) await add(b); for (const p of extra.profiles || []) for (const o of p.own || []) await add(o.blob);
+  files['uebetool.json'] = enc.encode(JSON.stringify({ format: 1, version: VERSION, at: new Date().toISOString(), pieces, types, ...extra })); return new Blob([zipSync(files)], { type: 'application/zip' });
+}
+export const exportPiece = (p) => bundle([p]);
+export const exportAll = async () => bundle(await all('pieces'), { profiles: await all('profiles'), settings: await all('settings'), folders: await all('folders'), programs: await all('programs'), sessions: await all('sessions') });
+/** Import ergänzt; vorhandene Stücke werden nie überschrieben, sondern kommen als weitere Kopie dazu. */
+export async function importBundle(file) {
+  const { unzipSync, strFromU8 } = await z(); const f = unzipSync(new Uint8Array(await file.arrayBuffer())); if (!f['uebetool.json']) throw new Error('Das ist keine Übetool-Datei.'); const d = JSON.parse(strFromU8(f['uebetool.json'])); if (d.format > 1) throw new Error('Diese Datei stammt aus einer neueren Version. Bitte zuerst das Übetool aktualisieren.');
+  const map = {}; const blob = async (id) => { if (!id || map[id]) return; const x = f['blobs/' + id]; if (x) map[id] = await putBlob(new Blob([x], { type: d.types[id] || '' })); }; const ids = {}; const have = new Set((await all('pieces')).map((p) => p.id));
+  for (const p of d.pieces) { upgradePiece(p); for (const b of blobIds(p)) await blob(b); remap(p, map); const old = p.id; if (have.has(p.id)) { p.id = uid('st'); p.score.title = p.title += ' (importiert)'; } ids[old] = p.id; await put('pieces', p); }
+  for (const x of d.folders || []) if (!(await get('folders', x.id))) await put('folders', x); for (const g of d.programs || []) if (!(await get('programs', g.id))) { g.items = g.items.map((i) => ids[i] || i); await put('programs', g); }
+  for (const p of d.profiles || []) { for (const o of p.own || []) { await blob(o.blob); o.blob = map[o.blob] || o.blob; } if (!(await get('profiles', p.id))) await put('profiles', p); } for (const s of d.settings || []) if (!(await get('settings', s.id))) await put('settings', s); for (const s of d.sessions || []) await put('sessions', s); return d.pieces.length;
+}
+export async function demoPiece() { const { importMusicXml } = await import('./core/musicxml.js'); const s = importMusicXml(await (await fetch('beispiel.musicxml')).text()); return newPiece(s); } void newScore; void saveSetting;

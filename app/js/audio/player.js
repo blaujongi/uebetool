@@ -3,7 +3,7 @@ import { TempoClock } from '../core/tempo.js'; import { clicks, pulse } from '..
 const AHEAD = 0.2;
 /**
  * Plant alle Klänge auf der Audiouhr. Abschnitte: 'count' (Einzählen) und 'pass' (Durchlauf).
- * o: {tl, profile, mode:'stimme'|'rhythmus'|'metronom', click:{on,kind,accent,pulse}, bpm, ramp:{from,to,sec}|null, loop, countIn, gap (Einzählen vor jedem Durchlauf), onSegment, onStop, silent}
+ * o: {tl, profile, mode:'stimme'|'rhythmus'|'metronom', click:{on,kind,accent,pulse}, bpm, ramp:{from,to,sec}|null, loop, countIn, gap (Auswertungspause in Sekunden, danach wird neu eingezählt), onSegment, onStop, silent}
  */
 export class Player {
   constructor(o) { this.o = o; this.segs = []; this.voices = []; this.running = false; }
@@ -19,7 +19,8 @@ export class Player {
   }
   nextSeg() {
     const { o } = this; const last = this.segs[this.segs.length - 1]; const at = last ? last.start + last.len : 0; let s;
-    if ((!last && o.countIn) || (last?.type === 'pass' && o.gap)) s = this.countSeg(at); else {
+    if (last?.type === 'pass' && o.gap) s = { type: 'pause', start: at, len: Math.round(((this.clock.bpm(this.clock.time(at)) * PPQ) / 60) * o.gap), clicks: [] };
+    else if ((!last && o.countIn) || last?.type === 'pause') s = this.countSeg(at); else {
       if (last?.type === 'pass' && !o.loop) return null; if (this.finish) return null;
       s = { type: 'pass', start: at, len: o.tl.len, pass: this.pass++, tl: o.tl, clicks: clicks(o.tl.bars, o.click.pulse, o.click.accent) };
     }

@@ -1,0 +1,7 @@
+// Schreibt Dateiliste mit Prüfsummen in sw.js und omr/files.json. Vor jeder Veröffentlichung: node tools/build-sw.mjs
+import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'; import { join, relative } from 'node:path'; import { createHash } from 'node:crypto';
+const root = process.argv[2] || 'app'; const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; }); const all = walk(root).map((p) => relative(root, p).replaceAll('\\', '/')).sort();
+const omr = all.filter((p) => p.startsWith('omr/') && p !== 'omr/files.json').map((p) => ({ p: p.slice(4), s: statSync(join(root, p)).size })); writeFileSync(join(root, 'omr/files.json'), JSON.stringify(omr));
+const files = all.filter((p) => !p.startsWith('omr/') && !['sw.js', '.nojekyll'].includes(p)).concat('omr/files.json').map((p) => ({ p, h: createHash('sha1').update(readFileSync(join(root, p))).digest('hex').slice(0, 12) }));
+const ver = /VERSION = '([^']+)'/.exec(readFileSync(join(root, 'js/version.js'), 'utf8'))[1]; const id = ver + '-' + createHash('sha1').update(JSON.stringify(files)).digest('hex').slice(0, 8);
+const sw = join(root, 'sw.js'); writeFileSync(sw, readFileSync(sw, 'utf8').replace(/\/\*BUILD\*\/[\s\S]*?\/\*END\*\//, `/*BUILD*/const VERSION = '${id}'; const FILES = ${JSON.stringify(files)};/*END*/`)); console.log(id, files.length, 'Dateien,', omr.length, 'Erkennungsdateien', Math.round(omr.reduce((a, f) => a + f.s, 0) / 1e6), 'MB');

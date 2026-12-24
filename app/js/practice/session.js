@@ -31,10 +31,13 @@ export class Session {
   events() {
     const L = this.lat; if (this.midi) return this.midi.events.map((e) => ({ ...e, on: e.on - L, off: e.off === null ? null : e.off - L })).sort((a, b) => a.on - b.on);
     const cal = this.o.profile.cal || {}; const clicks = this.o.click.on ? this.player.segs.flatMap((s) => s.clicks.map((c) => c.t).filter(Boolean)) : [];
-    return (this.mic.state?.ev || []).map((e) => ({ ...e, on: e.on - L, off: e.off === null ? null : e.off - L })).filter((e) => {
-      const near = clicks.find((t) => Math.abs(e.on - t) < 0.035 && (this.o.profile.pitched === false || (!Number.isFinite(e.midi) && e.off !== null && e.off - e.on < 0.12))); if (!near) return true;
-      if (cal.leak === undefined) { if (this.o.profile.pitched === false) return !this.o.dropClicks; return false; }
-      if (e.db <= cal.leak + 3) return false; if (e.db <= cal.leak + 7) e.masked = true; return true; // lauter als der gemessene Klick: gespielter Schlag
+    const tune = 12 * Math.log2(A.a4 / 440); const perc = this.o.profile.pitched === false;
+    return (this.mic.state?.ev || []).map((e) => ({ ...e, midi: e.midi - tune, on: e.on - L, off: e.off === null ? null : e.off - L })).filter((e) => {
+      // Klick aus dem Lautsprecher: kurzer Einsatz genau auf einem Metronomschlag
+      const near = clicks.some((t) => Math.abs(e.on - t) < 0.045); if (!near || (!perc && e.off !== null && e.off - e.on > 0.17)) return true;
+      if (!perc && e.off === null && A.ctx.currentTime - L - e.on < 0.2) { e.young = true; return true; }
+      if (cal.leak !== undefined) { if (e.db <= cal.leak + 3) return false; if (e.db > cal.leak + 7) return true; } // deutlich lauter als der gemessene Klick: gespielt
+      if (perc) e.masked = true; else if (e.off !== null) e.click = true; return true;
     });
   }
   tick() {
@@ -42,7 +45,7 @@ export class Session {
     for (const p of this.queue || []) {
       const a = clock.time(p.s.start); const b = clock.time(p.s.start + p.tl.len); if (now < a - 0.25 || p.state === 'done') continue;
       if (p.state === 'wait' && now >= a - 0.05) { p.state = 'run'; p.bpm = clock.bpm(a + 0.001); this.o.ui.pass({ begin: true, i: p.i, bpm: p.bpm }); }
-      if (p.state !== 'run') continue; const beat = pulse(p.tl.bars[0].time, this.o.click.pulse).ticks; const exp = expected(p.tl, (q) => clock.time(p.s.start + q), beat); const lo = a - 0.25; const hi = b + 0.25; const mine = ev.filter((e) => e.on > lo && e.on < hi); const final = now > b + 0.45;
+      if (p.state !== 'run') continue; const beat = pulse(p.tl.bars[0].time, this.o.click.pulse).ticks; const exp = expected(p.tl, (q) => clock.time(p.s.start + q), beat); const lo = a - 0.25; const hi = b + 0.25; const mine = ev.filter((e) => e.on > lo && e.on < hi && (!e.click || exp.some((x) => Math.abs(x.on - e.on) < 0.13 && x.midis.some((m) => Math.abs(m - e.midi) < 0.7)))); const final = now > b + 0.45;
       const res = this.midi ? gradePoly(exp, mine, p.rules, final ? Infinity : now) : grade(exp, mine, p.rules, final ? Infinity : now, { pitched: this.o.profile.pitched !== false, dur: this.o.profile.pitched !== false && !this.o.profile.decay, masked: this.o.profile.pitched === false, noise: this.noisy });
       p.last = res; this.o.ui.notes(p, res, exp); if (final) this.finish(p, res, exp, a, b);
     }

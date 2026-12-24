@@ -29,3 +29,4 @@ test('Durchlauf: Quote, Anzahl, zu wenig sichere Daten', () => {
   assert.equal(passResult(mk(9, 1, 0), r).result, 'erfolg'); assert.equal(passResult(mk(8, 2, 0), r).result, 'fehler'); assert.equal(passResult(mk(6, 0, 4), r).result, 'unsicher'); assert.equal(passResult(mk(9, 1, 0, 1), r).result, 'fehler'); assert.equal(passResult(mk(8, 2, 0), { ...r, passMode: 'count', passCount: 8 }).result, 'erfolg');
   assert.ok(PRESETS.streng.onset < PRESETS.normal.onset);
 });
+test('Messrahmen bleiben auch bei sehr hohen Tönen gültig', async () => { const { FrameStream } = await import('../../app/js/audio/pitch.js'); for (const sr of [44100, 48000]) for (const fmin of [25, 200, 330, 900]) { const f = new FrameStream(sr, { fmin, fmax: 4200 }); for (let i = 0; i < 20; i++) for (const o of f.push(Float32Array.from({ length: 960 }, (_, k) => Math.sin((i * 960 + k) * 0.1)), (i * 960) / sr)) assert.ok(Number.isFinite(o.db), `${sr} ${fmin}`); } });

@@ -22,7 +22,7 @@ const clefAnn = (c) => (c.o ? (c.o > 0 ? '8va' : '8vb') : undefined);
 export function drawScore(host, score, o = {}) {
   const VF = window.VexFlow; const { pi = 0, from = 0, to = score.measures.length - 1, scale = 1, keepBreaks = true, voices = null } = o;
   const part = score.parts[pi]; const ctx = contexts(score, part); const lens = measureTicks(score);
-  const W = Math.max(260, Math.floor((o.width || host.clientWidth || 800) / scale) - 12); const L = 8;
+  const W = Math.max(260, Math.floor((o.width || host.clientWidth || 800) / scale) - 18); const L = 8;
   host.replaceChildren();
   const box = document.createElement('div'); box.className = 'vf'; host.append(box);
   const R = new VF.Renderer(box, VF.Renderer.Backends.SVG); R.resize(W + 16, 200); const g = R.getContext();
@@ -38,11 +38,12 @@ export function drawScore(host, score, o = {}) {
     items.push({ mi, w });
   }
   const head = (mi, first) => 40 + 10 * Math.abs(ctx[mi].key) + (first || score.measures[mi].time ? 26 : 0);
-  const systems = []; let cur = null; let used = 0;
-  for (const it of items) {
-    const m = score.measures[it.mi]; const brk = keepBreaks && (m.sys || m.page) && it.mi !== from;
-    if (!cur || used + it.w > W || brk) { cur = []; systems.push(cur); used = head(it.mi, it.mi === from); }
-    cur.push(it); used += it.w;
+  // Zeilen: vorhandene Umbrüche bleiben; passt eine Originalzeile nicht, wird sie gleichmäßig auf mehrere verteilt
+  const groups = []; for (const it of items) { const m = score.measures[it.mi]; if (!groups.length || (keepBreaks && (m.sys || m.page) && it.mi !== from)) groups.push([]); groups[groups.length - 1].push(it); }
+  const systems = []; const room = W * 1.06;
+  for (const G of groups) {
+    const fits = (limit) => { const out = []; let cur = null; let used = 0; for (const it of G) { if (!cur || used + it.w > limit) { cur = []; out.push(cur); used = head(it.mi, it.mi === from); } cur.push(it); used += it.w; } return out; };
+    let best = fits(room); if (best.length > 1) { let lo = W * 0.35; let hi = room; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; const t = fits(mid); if (t.length <= best.length) { best = t; hi = mid; } else lo = mid; } } systems.push(...best);
   }
   const res = { host, box, notes: new Map(), bars: new Map(), systems: [], scale, part, score, pi };
   const ties = []; let y = o.top ?? 0; const linePx = 10;
@@ -111,7 +112,7 @@ export function drawScore(host, score, o = {}) {
   });
   drawSpans(VF, g, box, score, part, res, from, to);
   R.resize(W + 16, y + 10);
-  const svg = box.querySelector('svg'); svg.setAttribute('viewBox', `0 0 ${W + 16} ${y + 10}`); svg.style.width = (W + 16) * scale + 'px'; svg.style.height = (y + 10) * scale + 'px'; res.svg = svg; res.height = y + 10; res.width = W + 16;
+  const svg = box.querySelector('svg'); svg.setAttribute('viewBox', `0 0 ${W + 16} ${y + 10}`); box.style.width = ''; svg.setAttribute('width', (W + 16) * scale); svg.setAttribute('height', (y + 10) * scale); svg.style.width = (W + 16) * scale + 'px'; svg.style.height = (y + 10) * scale + 'px'; res.svg = svg; res.height = y + 10; res.width = W + 16;
   /** Notenposition zu Takt + Tickversatz */
   res.xAt = (mi, tick) => {
     const b = res.bars.get(mi); if (!b) return null; const A = b.anchors; let i = 0; while (i < A.length - 1 && A[i + 1][0] <= tick) i++;

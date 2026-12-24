@@ -1,0 +1,27 @@
+// Rundgang durch alle Ansichten mit frischem Profil. node tests/e2e/smoke.mjs [breite] [höhe] [ausgabeordner]
+import { chromium } from 'playwright-core'; import { spawn } from 'node:child_process';
+const [, , w = 800, h = 1280, out = '/tmp/s'] = process.argv; const port = 8600 + Math.floor(Math.random() * 300); const srv = spawn('node', ['tools/serve.mjs', 'app', String(port)]); await new Promise((r) => setTimeout(r, 400));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] }); const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true, permissions: ['microphone'] }); const p = await c.newPage(); let errs = 0; p.setDefaultTimeout(6000);
+p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) { errs++; console.log(m.type(), m.text().slice(0, 300)); } }); p.on('pageerror', (e) => { errs++; console.log('ERR', e.stack.slice(0, 500)); }); const shot = (n) => p.screenshot({ path: `${out}/${w}-${n}.png` }); const step = async (n, f) => { try { await f(); await shot(n); console.log('ok', n); } catch (e) { errs++; await shot(n + '-FEHLER'); console.log('FEHLER', n, e.message.split('\n').slice(0, 4).join(' | ')); } };
+const btn = (t) => p.getByRole('button', { name: t }).first();
+await step('01-start', async () => { await p.goto(`http://localhost:${port}/`); await btn('Beispielstück öffnen').waitFor(); });
+await step('02-ueben', async () => { await btn('Beispielstück öffnen').click(); await p.locator('.sheet svg').first().waitFor(); });
+await step('03-spielt', async () => { await btn('Start').click(); await p.waitForTimeout(5200); });
+await step('04-stopp', async () => { await btn('Stopp').click(); await btn('Start').waitFor(); });
+await step('05-trainer', async () => { await btn('Mit Bewertung').click(); await p.getByText('Bewertung', { exact: true }).click(); await p.waitForTimeout(300); });
+await step('06-festigen', async () => { await btn('Festigen').click(); await p.waitForTimeout(200); });
+const id = await p.evaluate(() => location.hash.split('/')[2]);
+await step('07-noten', async () => { await p.getByRole('link', { name: 'Noten', exact: true }).click(); await p.locator('.sheet svg').first().waitFor(); });
+await step('08-stift', async () => { await btn('Anmerkungen').click(); const cd = await c.newCDPSession(p); const pen = (type, x, y) => cd.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' }); await pen('mousePressed', 200, 260); for (let i = 1; i < 12; i++) await pen('mouseMoved', 200 + i * 9, 260 + Math.sin(i) * 14); await pen('mouseReleased', 300, 262); await p.waitForTimeout(500); const n = await p.locator('.ink path').count(); if (n !== 1) throw new Error('Striche: ' + n); });
+await step('09-editor', async () => { await p.getByRole('link', { name: 'Bearbeiten' }).click(); await p.locator('.sheet svg [data-id]').first().waitFor(); await p.waitForTimeout(400); const bb = await p.locator('.sheet svg [data-id]').nth(2).evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, height: r.height, w: r.width, id: e.dataset.id, t: e.outerHTML.slice(0, 200) }; }); console.log(JSON.stringify(bb)); await p.mouse.click(bb.x + 6, bb.y + bb.height - 4); await p.waitForTimeout(400); });
+await step('10-editor-takt', async () => { await p.getByRole('button', { name: 'Takt', exact: true }).click(); });
+await step('11-editor-stueck', async () => { await p.getByRole('button', { name: 'Stück', exact: true }).click(); });
+await step('12-original', async () => { await p.getByRole('link', { name: 'Original' }).click(); await btn('Originalseite hinzufügen').waitFor(); });
+await step('13-aufnahmen', async () => { await p.getByRole('link', { name: 'Aufnahmen' }).click(); await btn('YouTube-Link').waitFor(); });
+await step('14-metronom', async () => { await p.goto(`http://localhost:${port}/#/werkzeuge`); await btn('Start').click(); await p.waitForTimeout(900); });
+await step('15-stimmen', async () => { await btn('Stopp').click(); await btn('Stimmgerät').click(); await btn('Stimmen').click(); await p.waitForTimeout(1500); });
+await step('16-instrumente', async () => { await p.goto(`http://localhost:${port}/#/instrumente`); await p.getByText('F-Tuba').waitFor(); });
+await step('17-tuba', async () => { await p.getByText('F-Tuba').click(); await btn('Test starten').waitFor(); });
+await step('18-mehr', async () => { await p.goto(`http://localhost:${port}/#/mehr`); await btn('Sicherung speichern').waitFor(); });
+await step('19-offline', async () => { await p.waitForFunction(() => /Bereit für die Nutzung/.test(document.body.textContent), null, { timeout: 30000 }); srv.kill(); await c.setOffline(true); await p.goto(`http://localhost:${port}/#/stueck/${id}/ueben`); await p.reload(); await p.locator('.sheet svg').first().waitFor(); await btn('Anhören').click(); await btn('Start').click(); await p.waitForTimeout(2500); });
+console.log(errs, 'Auffälligkeiten'); await b.close(); srv.kill(); process.exit(0);

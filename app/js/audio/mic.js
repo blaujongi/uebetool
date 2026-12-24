@@ -9,10 +9,10 @@ export class Mic {
   }
   async open(cfg, deviceId) {
     await audio(); this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) } });
-    const tr = this.stream.getAudioTracks()[0]; this.label = tr.label; this.settings = tr.getSettings?.() || {}; if (!A.worklet) { await A.ctx.audioWorklet.addModule(new URL('./capture-worklet.js', import.meta.url)); A.worklet = true; }
+    A.mic = this; const tr = this.stream.getAudioTracks()[0]; this.label = tr.label; this.settings = tr.getSettings?.() || {}; if (!A.worklet) { await A.ctx.audioWorklet.addModule(new URL('./capture-worklet.js', import.meta.url)); A.worklet = true; }
     this.src = A.ctx.createMediaStreamSource(this.stream); this.node = new AudioWorkletNode(A.ctx, 'capture', { numberOfOutputs: 0 }); this.src.connect(this.node); this.worker = new Worker(new URL('./analysis-worker.js', import.meta.url), { type: 'module' });
     const ch = new MessageChannel(); this.node.port.postMessage({ port: ch.port1 }, [ch.port1]); this.worker.postMessage({ type: 'port' }, [ch.port2]); this.config(cfg);
-    this.worker.onmessage = ({ data }) => { if (data.type === 'rec') this.recDone?.(data); else { this.state = data; this.on?.(data); } }; tr.onended = () => this.onlost?.(); return this;
+    this.worker.onerror = (e) => console.error('Auswertung', e.message, e.lineno); this.worker.onmessage = ({ data }) => { if (data.type === 'rec') this.recDone?.(data); else { this.state = data; this.on?.(data); } }; tr.onended = () => this.onlost?.(); return this;
   }
   config(cfg) { this.worker.postMessage({ type: 'config', cfg: { sr: A.ctx.sampleRate, ...cfg } }); }
   clear() { this.worker.postMessage({ type: 'clear' }); }

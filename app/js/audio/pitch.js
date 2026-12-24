@@ -14,7 +14,7 @@ export class FFT {
 const ffts = new Map(); export const getFFT = (n) => ffts.get(n) || ffts.set(n, new FFT(n)).get(n);
 
 /** Fensterlänge für einen tiefsten Ton: etwa zwei Perioden Integrationslänge plus größte Verschiebung */
-export const frameSize = (sr, fmin) => Math.ceil((sr / fmin) * 3.1);
+export const frameSize = (sr, fmin) => Math.max(Math.ceil(sr * 0.0105), Math.ceil((sr / fmin) * 3.1));
 /** @returns {{f:number, c:number}} Frequenz in Hz und Klarheit 0–1 (f = 0: kein Ton) */
 export function yin(x, sr, fmin, fmax) {
   const tauMax = Math.min(Math.ceil(sr / fmin) + 2, Math.floor(x.length / 2)); const tauMin = Math.max(2, Math.floor(sr / fmax)); const W = x.length - tauMax;

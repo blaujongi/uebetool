@@ -1,0 +1,3 @@
+// Eigens geschriebenes Beispielstück (kein fremdes Notenmaterial)
+import { writeFileSync } from 'node:fs'; import { parse } from '../tests/fixtures/pieces.mjs'; import { exportMusicXml } from '../app/js/core/musicxml.js';
+const s = parse('D4:4 F#4:4 A4:4 F#4:4 | G4:4. A4:8 B4:4 r:4 | (A4:8 G4:8 F#4:8 E4:8) D4:4 A4:4 | E4:2. r:4 | \'D4:4 \'F#4:4 \'A4:4 D5:4 | (C#5:4 B4:4) A4:2~ | A4:4 G4:8 F#4:8 E4:4 >C#4:4 | D4:1', { tr: -2, key: 2, name: 'Klarinette in B', title: 'Beispiel: Kleine Übung' }); s.parts[0].inst = 'klarinette'; s.measures[0].tempo = { per: 72, unit: 4, bpm: 72, text: 'Ruhig' }; s.measures[4].sys = true; s.parts[0].m[0].v[0].ev[0].dyn = 'mf'; writeFileSync('app/beispiel.musicxml', exportMusicXml(s));

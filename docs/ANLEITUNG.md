@@ -31,9 +31,10 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 
 1. Chorsatz wie gewohnt fotografieren. Das Übetool erkennt Sopran, Alt, Tenor und Bass, auch wenn zwei Stimmen in einer Zeile stehen. Vor dem Speichern zeigt es, welche Stimmen es gefunden hat.
 2. **Üben**, **Anhören**: Unter **Mischpult** tippst du auf deine Stimme und wählst **Hervorheben**, **Nur diese** oder **Weglassen** (die anderen begleiten dich). Deine Stimme ist in den Noten blau.
-3. Jede Stimme hat einen eigenen Regler. Der Lautsprecher davor schaltet sie stumm. Alles geht auch während des Abspielens, dazu oben rechts auf das Reglersymbol tippen.
-4. Klingt der Tenor eine Oktave zu hoch: **Experte**, bei der Stimme **Tonhöhe** auf **Oktave tiefer**. Dort wählst du auch den Klang jeder Stimme, zum Beispiel **Gesang auf a**, **Gesang auf u** oder ein Instrument.
-5. Zum Üben mit Bewertung: **Mit Bewertung** und dort deine Stimme wählen.
+3. **Klang**: Alle Stimmen spielen als **Klavier**. Mit einem Tipp auf **Gesang** wechselst du zu Sängerstimmen auf „a“.
+4. Jede Stimme hat einen eigenen Regler. Der Lautsprecher davor schaltet sie stumm. Das **Tempo** stellst du mit dem Regler darüber ein. Alles geht auch während des Abspielens, dazu oben rechts auf das Reglersymbol tippen.
+5. Klingt der Tenor eine Oktave zu hoch: **Experte**, bei der Stimme **Tonhöhe** auf **Oktave tiefer**. Dort wählst du auch den Klang einer einzelnen Stimme, zum Beispiel **Gesang auf a**, **Gesang auf u** oder ein Instrument.
+6. Zum Üben mit Bewertung: **Mit Bewertung** und dort deine Stimme wählen.
 
 ## Lautstärke
 

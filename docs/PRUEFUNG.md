@@ -1,4 +1,4 @@
-# Prüfstand Version 0.4.1 (24.12.2026)
+# Prüfstand Version 0.4.2 (24.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,11 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.4.2 (Chorsatz als Klavier)
+
+- Chorsätze klingen ohne weitere Einstellung als Klavier, mit einem Tipp als Gesang. Umschalten während des Spielens geprüft, Lautstärken und stumme Stimmen bleiben dabei erhalten. Ein vorher bei einer Stimme einzeln gewählter Klang bleibt, bis der gemeinsame Klang gewechselt wird.
+- Lautstärke je Stimme, stumm schalten und Tempo während des Spielens geprüft, in 412×800 und 800×1232.
 
 ## Neu in 0.4.1 (Gesangsklänge)
 

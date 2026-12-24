@@ -5,7 +5,7 @@
 1. Adresse in Chrome öffnen, Menü ⋮ → **Zum Startbildschirm hinzufügen** → **Installieren**.
 2. Unter **Mehr** warten, bis „Bereit für die Nutzung ohne Internet“ steht. Dort im WLAN auch die **Fotoerkennung laden** (rund 220 MB, einmalig).
 3. Unter **Instrumente** dein Instrument öffnen, **Verzögerung messen** und **Test starten**.
-4. **Noten fotografieren**, prüfen, speichern, im Reiter **Üben** starten.
+4. **Foto oder PDF**, prüfen, speichern, im Reiter **Üben** starten.
 5. Ab und zu unter **Mehr** eine **Sicherung speichern**. Alles liegt nur auf dem Gerät.
 
 ## Einfach oder Experte
@@ -22,10 +22,17 @@ Oben rechts schaltest du um. **Einfach** ist voreingestellt und zeigt nur das N�
 ## Namen der Übestücke
 
 1. Jedes Stück heißt einheitlich: `Titel. Untertitel (Vorname NACHNAME), Takt x - y`. Fehlende Teile entfallen. Übeabschnitte bekommen denselben Namen mit ihrem Taktbereich.
-2. Titel, Untertitel und Komponist werden vom Foto gelesen oder vorab eingegeben: bei **Noten fotografieren** über **Titel und Komponist vorab eingeben**. Deine Eingabe hat Vorrang vor dem Foto.
+2. Titel, Untertitel und Komponist werden vom Foto gelesen oder vorab eingegeben: bei **Foto oder PDF** über **Titel und Komponist vorab eingeben**. Deine Eingabe hat Vorrang vor dem Foto.
 3. Was fehlt, fragt das Übetool vor dem Speichern einzeln ab. Tippe auf das **Mikrofon** im Feld und sprich, oder schreibe. Gibt es zum Beispiel keinen Untertitel, tippe auf **Kein Untertitel**, dann wird nicht mehr gefragt.
 4. Das Diktat macht der Browser. Je nach Gerät braucht es Internet, und die Sprache wird dann online ausgewertet. Die Tastatur geht immer.
 5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Angaben**.
+
+## PDF als Quelle
+
+1. **Stücke → Foto oder PDF → PDF hochladen**, oder **Datei öffnen** und das PDF wählen.
+2. Hat das PDF mehrere Seiten, tippst du die Notenseiten deines Stücks an oder schreibst sie, zum Beispiel `3-5, 8`. Bis 8 Seiten sind alle vorgewählt.
+3. PDF-Seiten und Fotos lassen sich mischen und umordnen. Danach geht es weiter wie beim Foto.
+4. Digital erzeugte PDFs sind scharf und gerade, das hilft der Erkennung. Alles bleibt auf dem Gerät und geht auch ohne Internet. Geschützte PDFs fragen nach dem Kennwort.
 
 ## Chorsätze und Mischpult
 
@@ -103,7 +110,7 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 3. **Mehr → Ohne Internet**: warten, dann **Fotoerkennung laden**.
 4. **Instrumente → dein Instrument → Verzögerung messen**. Mikrofon erlauben („Bei Nutzung der App“).
 5. **Test starten** und die sieben Aufgaben spielen. Gute Töne kannst du danach anhören und als eigenen Klang speichern.
-6. **Stücke → Noten fotografieren → +**. Eine ganze Seite gerade von oben, hell. Für jede weitere Seite wieder auf **+** tippen, oder mit **Galerie (mehrere)** vorhandene Fotos zusammen wählen. Dann **Fertig: … Seiten erkennen**. App offen lassen.
+6. **Stücke → Foto oder PDF → +**. Eine ganze Seite gerade von oben, hell. Für jede weitere Seite wieder auf **+** tippen, oder mit **Galerie (mehrere)** vorhandene Fotos zusammen wählen. **PDF hochladen** übernimmt Seiten aus einer PDF-Datei. Dann **Fertig: … Seiten erkennen**. App offen lassen.
 7. Überschrift, Komponist und Tempo werden vom Foto vorgeschlagen: vergleichen, Instrument wählen, speichern. Im Editor führt **Nächste prüfen** durch unsichere Stellen und zeigt den Ausschnitt des Fotos. **Schärferes Foto** ersetzt einen einzelnen Takt.
 8. **Noten**: mit dem Stift direkt hineinschreiben, der Finger scrollt. Tippen rechts oder Wischen nach links blättert vor.
 9. **Üben → Anhören**: Takte wählen, Stimme, Rhythmus oder Metronom, Start. Tempo lässt sich beim Spielen ändern.

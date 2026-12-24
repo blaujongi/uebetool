@@ -1,0 +1,3 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { pageList, isPdf } from '../../app/js/pdf.js';
+test('Seitenangaben für PDF', () => { assert.deepEqual(pageList('3-5, 8', 10), [3, 4, 5, 8]); assert.deepEqual(pageList('8 3 – 4;3', 10), [3, 4, 8]); assert.deepEqual(pageList('', 10), []); for (const x of ['11', '0', '5-3', 'a', '3-', '9-12']) assert.equal(pageList(x, 10), null, x); });
+test('PDF am Typ oder Namen erkannt', () => { assert.ok(isPdf({ type: 'application/pdf', name: 'x' })); assert.ok(isPdf({ type: '', name: 'Noten.PDF' })); assert.ok(!isPdf({ type: 'image/png', name: 'a.png' })); });

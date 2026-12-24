@@ -33,6 +33,11 @@ Notensatz
   Schrift Academico          SIL OFL 1.1    Steinberg Media Technologies GmbH
   (OFL-Volltext: https://openfontlicense.org)
 
+PDF lesen (app/vendor/pdf)
+  PDF.js 6.5.438             Apache 2.0     https://github.com/mozilla/pdf.js
+  mit OpenJPEG, JBIG2 (PDFium), qcms sowie den Schriften Foxit und Liberation
+  Volltexte: pdfjs.txt
+
 Sonstiges
   fflate 0.8.4               MIT            https://github.com/101arrowz/fflate
 

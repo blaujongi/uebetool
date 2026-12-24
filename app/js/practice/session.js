@@ -32,9 +32,11 @@ export class Session {
     const L = this.lat; if (this.midi) return this.midi.events.map((e) => ({ ...e, on: e.on - L, off: e.off === null ? null : e.off - L })).sort((a, b) => a.on - b.on);
     const cal = this.o.profile.cal || {}; const clicks = this.o.click.on ? this.player.segs.flatMap((s) => s.clicks.map((c) => c.t).filter(Boolean)) : [];
     const tune = 12 * Math.log2(A.a4 / 440); const perc = this.o.profile.pitched === false;
+    // Der Holzblock liegt weit über tiefen Stimmen; dort darf sein Nachklang länger sein, ohne als gespielter Ton zu gelten
+    const tones = (this.queue || []).flatMap((p) => p.tl.notes.flatMap((n) => n.midis)); const far = (m) => tones.length > 0 && Number.isFinite(m) && tones.every((t) => Math.abs(t - m) > 7);
     return (this.mic.state?.ev || []).map((e) => ({ ...e, midi: e.midi - tune, on: e.on - L, off: e.off === null ? null : e.off - L })).filter((e) => {
       // Klick aus dem Lautsprecher: kurzer Einsatz genau auf einem Metronomschlag
-      const near = clicks.some((t) => Math.abs(e.on - t) < 0.045); if (!near || (!perc && e.off !== null && e.off - e.on > 0.17)) return true;
+      const near = clicks.some((t) => Math.abs(e.on - t) < 0.045); if (!near || (!perc && e.off !== null && e.off - e.on > (far(e.midi) ? 0.3 : 0.17))) return true;
       if (!perc && e.off === null && A.ctx.currentTime - L - e.on < 0.2) { e.young = true; return true; }
       if (cal.leak !== undefined) { if (e.db <= cal.leak + 3) return false; if (e.db > cal.leak + 7) return true; } // deutlich lauter als der gemessene Klick: gespielt
       if (perc) e.masked = true; else if (e.off !== null) e.click = true; return true;

@@ -88,9 +88,11 @@ export function grade(exp, ev, r, now = Infinity, cfg = {}) {
     return { state: bad ? 'bad' : pend ? null : unsure ? 'unsure' : 'ok', why, hint, d };
   });
   notes.forEach((n, i) => { if (n.state === 'bad' && notes[i - 1]?.short && n.why.every((w) => /früh|spät|lang|kurz/.test(w)) && ev[n.d.ev]?.legato) { n.state = 'unsure'; n.why = []; n.hint = ['Tonwechsel davor nicht sicher getrennt']; } });
-  const ex = extra.map((k) => ev[k]).filter((v) => now > v.on + 0.35 && !v.masked && (cfg.pitched === false || solid(v))).map((v) => ({ on: v.on, midi: v.midi, i: nearest(exp, v.on) }));
+  const ex = extra.map((k) => ev[k]).filter((v) => now > v.on + 0.35 && !v.masked && (cfg.pitched === false || (solid(v) && !resumed(v, ev, exp)))).map((v) => ({ on: v.on, midi: v.midi, i: nearest(exp, v.on) }));
   return { notes, extra: ex };
 }
+/** Derselbe Ton läuft nach einer winzigen Lücke weiter, etwa weil ein Metronomklick ihn kurz überdeckt: kein neuer Einsatz */
+const resumed = (v, ev, exp) => v.n !== undefined && ev.some((x) => x !== v && x.on < v.on && x.off !== null && v.on - x.off < 0.07 && Math.abs(x.midi - v.midi) < 0.6) && exp.some((e) => v.on > e.on + 0.05 && v.on < e.end - 0.05 && Math.abs(e.midi - v.midi) < 0.6);
 /** Nur deutlich hörbare Töne zählen als zusätzlicher Einsatz, nicht Atem-, Klappen- oder Ventilgeräusche */
 const solid = (v) => v.n === undefined || (v.n >= 4 && v.c >= 0.8 && Number.isFinite(v.midi));
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);

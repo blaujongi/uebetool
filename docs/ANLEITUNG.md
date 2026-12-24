@@ -3,7 +3,7 @@
 ## Kurzfassung
 
 1. Adresse in Chrome öffnen, Menü ⋮ → **Zum Startbildschirm hinzufügen** → **Installieren**.
-2. Unter **Mehr** warten, bis „Bereit für die Nutzung ohne Internet“ steht. Dort im WLAN auch die **Fotoerkennung laden** (218 MB, einmalig).
+2. Unter **Mehr** warten, bis „Bereit für die Nutzung ohne Internet“ steht. Dort im WLAN auch die **Fotoerkennung laden** (rund 220 MB, einmalig).
 3. Unter **Instrumente** dein Instrument öffnen, **Verzögerung messen** und **Test starten**.
 4. **Noten fotografieren**, prüfen, speichern, im Reiter **Üben** starten.
 5. Ab und zu unter **Mehr** eine **Sicherung speichern**. Alles liegt nur auf dem Gerät.
@@ -31,8 +31,24 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 1. **Stimmen** öffnen, **Alles**, **Instrument**, **Gitarre** oder **Ukulele** wählen, dann **Stimmen** und spielen.
 2. Der Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**.
 3. Kammerton a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, jeweils mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
-4. **Ton zum Mitstimmen** spielt jeden Ton im Klang der mitgelieferten Instrumente oder als neutralen Ton.
+4. **Ton zum Mitstimmen** spielt jeden Ton als gleichmäßigen Dauerton in der Klangfarbe des Instruments oder neutral.
 5. **Fehler finden** (bei „Instrument“): Langsam eine Tonleiter spielen, jeden Ton etwa eine Sekunde, zweimal. Darunter erscheinen Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern. Danach neu messen.
+
+## Notenansicht, Blättern, ganze Seite
+
+1. **Größe**: Die Noten stehen auf 60 % (Handy 70 %). **A−** und **A+** ändern das überall: in **Noten** unter **Aa**, beim **Bearbeiten** unten, beim **Üben** oben in der Leiste oder unter **Notengröße und Blättern**.
+2. **Scrollen oder Umblättern**: an denselben Stellen wählbar. Beim Scrollen läuft das Bild Zeile für Zeile mit, die gespielte Zeile steht an zweiter Stelle. Beim Umblättern wechselt die Seite schon, wenn du die letzte sichtbare Zeile beginnst; diese Zeile steht dann oben.
+3. **Wischen** mit dem Finger: nach links vor, nach rechts zurück. Beim Umblättern geht auch hoch und runter.
+4. **Ganze Seite**: Sobald du beim Üben startest, bleiben nur eine schmale Leiste und die Noten. Der Knopf mit den Reglern rechts oben blendet Tempo, Bewertung und Lautstärke ein und wieder aus.
+5. **Mehrere Stücke auf einer Seite**: in **Noten** unter **Aa → Stück dazunehmen**. In einem Stückprogramm: **Alle auf einer Seite ansehen**. Stehen auf einem Foto mehrere Stücke, im Editor unter **Takt** den ersten Takt des zweiten Stücks wählen, **Neues Stück ab hier**.
+
+## Einkreisen, löschen, ändern
+
+1. Reiter **Bearbeiten**. Mit dem **Stift** direkt einkreisen, mit dem **Finger** vorher auf **Einkreisen** tippen.
+2. Gewählt wird alles im Kreis: Noten, Pausen, Bögen, Dynamik, Gabeln, Texte, Tempo, Klammern, Wiederholungen, Wechsel von Taktart, Tonart und Schlüssel, Stiftnotizen.
+3. **Löschen** entfernt es. Gelöschte Noten werden zu Pausen, damit der Takt stimmt; **Samt Lücke entfernen** rückt den Rest auf. **Nur Zeichen löschen** lässt die Töne stehen.
+4. Mehrere Noten zusammen: höher, tiefer, Oktave, Vorzeichen, Notenwert, Artikulation, Bindebogen.
+5. Überschrift, Komponist, Tempo und Texte antippen, dann **Bearbeiten**. **Rückgängig** nimmt jeden Schritt zurück.
 
 ## Übeabschnitte speichern
 
@@ -48,10 +64,10 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 4. **Instrumente → dein Instrument → Verzögerung messen**. Mikrofon erlauben („Bei Nutzung der App“).
 5. **Test starten** und die sieben Aufgaben spielen. Gute Töne kannst du danach anhören und als eigenen Klang speichern.
 6. **Stücke → Noten fotografieren → Kamera**. Eine ganze Seite gerade von oben, hell. Bei mehreren Seiten nacheinander aufnehmen, dann **Noten erkennen**. App offen lassen.
-7. Titel und Instrument wählen, speichern. Im Editor führt **Nächste prüfen** durch unsichere Stellen und zeigt den Ausschnitt des Fotos. **Schärferes Foto** ersetzt einen einzelnen Takt.
-8. **Noten**: mit dem Stift direkt hineinschreiben, der Finger scrollt. Tippen rechts blättert eine halbe Seite vor, links zurück. Größe und Blätterweite unter **Aa**.
+7. Überschrift, Komponist und Tempo werden vom Foto vorgeschlagen: vergleichen, Instrument wählen, speichern. Im Editor führt **Nächste prüfen** durch unsichere Stellen und zeigt den Ausschnitt des Fotos. **Schärferes Foto** ersetzt einen einzelnen Takt.
+8. **Noten**: mit dem Stift direkt hineinschreiben, der Finger scrollt. Tippen rechts oder Wischen nach links blättert vor.
 9. **Üben → Anhören**: Takte wählen, Stimme, Rhythmus oder Metronom, Start. Tempo lässt sich beim Spielen ändern.
-10. **Üben → Mit Bewertung**: Modus Standard, Festigen oder Speed wählen, **Üben starten**. Grün ist richtig, Rot falsch mit Grund, Grau unsicher. Tippen auf eine Note zeigt Einzelheiten. **Beenden** zeigt die Auswertung.
+10. **Üben → Mit Bewertung**: Modus Standard, Festigen oder Speed wählen, **Üben starten**. Grün ist richtig, Rot falsch mit Grund, Grau unsicher. Tippen auf eine Note zeigt Einzelheiten. **Stopp** zeigt die Auswertung. Nach jedem Durchlauf steht unten, wie viel Prozent richtig waren, wie viel nötig ist und wie viele Durchläufe bis zur nächsten Stufe fehlen.
 
 ## Android-Handy
 

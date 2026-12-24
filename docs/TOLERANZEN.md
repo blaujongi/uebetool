@@ -27,3 +27,7 @@ Folgerungen:
 - **Sehr schnelle Folgen:** Einsatztoleranz auf Wunsch als Anteil des Schlags einstellbar.
 
 Die Werte stammen nicht von Menschen am Mikrofon. Raum, Gerät und Spielweise können andere Werte verlangen, deshalb gibt es den Mikrofon-Testlauf und den Praxistest.
+
+Nötige Trefferquote für einen geschafften Durchlauf (seit 0.3.0): Leicht 70 %, Mittel 80 %, Schwer 90 %. Mindestens 60 % der Töne müssen sicher erkannt sein, sonst zählt der Durchlauf weder als Erfolg noch als Fehlschlag.
+
+Eingangsschwelle (seit 0.3.0): 10 dB über dem gemessenen Raumgeräusch, begrenzt auf −72 bis −34 dB. Vorher galt fest −48 dB, zu hoch für leise Tablet-Mikrofone.

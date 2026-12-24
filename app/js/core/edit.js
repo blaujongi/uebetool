@@ -39,3 +39,29 @@ export function deleteMeasures(s, a, b) { if (b - a + 1 >= s.measures.length) re
 export function setTime(s, mi, t) { const c = contexts(s, s.parts[0])[mi].time; if (c.b === t.b && c.bt === t.bt && c.sym === t.sym && mi) return; s.measures[mi].time = t; }
 export function splitText(v) { return v.trim(); }
 export const DUR_LABEL = { 1: 'Ganze', 2: 'Halbe', 4: 'Viertel', 8: 'Achtel', 16: '16tel', 32: '32stel' }; void PPQ;
+
+/* ---------- Eingekreiste Elemente ---------- */
+/** Noten löschen, ohne den Takt zu verkürzen: an ihre Stelle treten Pausen */
+export function notesToRests(s, ids) { for (const id of ids) { const f = findEvent(s, id); if (!f) continue; if (f.ev.gr) { removeEvent(s, id); continue; } if (f.ev.k === 'n') { stripSigns(s, [id]); dropSpans(f.ev); toggleRest(s, id); delete f.ev.keep; } } closeOpen(s); for (const p of s.parts) for (const m of p.m) for (const v of m.v) if (v.ev.length > 1 && ids.some((id) => v.ev.some((e) => e.id === id)) && v.ev.every((e) => e.k === 'r' && !e.dur.t && !e.ferm && !e.text)) { const full = timeTicks(contexts(s, p)[p.m.indexOf(m)].time); if (Math.abs(v.ev.reduce((a, e) => a + eventTicks(e, full), 0) - full) <= 2) v.ev.splice(0, v.ev.length, fullRest()); } }
+const dropSpans = (ev) => { for (const k of ['sl', 'se', 'tie']) delete ev[k]; };
+/** Alle Zeichen an Noten entfernen (Artikulation, Verzierung, Dynamik, Texte), Töne bleiben */
+export function stripSigns(s, ids) { for (const id of ids) { const ev = findEvent(s, id)?.ev; if (ev) for (const k of ['art', 'orn', 'ferm', 'br', 'dyn', 'hp', 'hpe', 'text', 'lyr', 'ott']) delete ev[k]; } }
+/** Ein einzelnes Zeichen löschen. kind und ref stammen aus der Notenzeichnung (notation.js, res.items). */
+export function removeMark(s, pi, kind, ref) {
+  const m = s.measures[ref]; const pm = s.parts[pi].m[ref];
+  if (kind === 'title' || kind === 'composer') { s[kind] = ''; return; }
+  if (['tempo', 'segno', 'coda', 'toCoda', 'fine', 'volta', 'rs', 're', 'bar', 'time'].includes(kind)) { if (m) delete m[kind]; return; }
+  if (kind === 'jump') { delete m.jump; delete m.jumpText; return; } if (kind === 'key' || kind === 'clef') { if (pm) delete pm[kind]; return; }
+  const [a, b] = String(ref).split('|'); const f = findEvent(s, a); if (!f) return; const ev = f.ev;
+  if (['dyn', 'text', 'lyr', 'tie'].includes(kind)) { delete ev[kind]; return; }
+  if (kind === 'slur') { const z = findEvent(s, b)?.ev; if (ev.sl) { ev.sl--; if (!ev.sl) delete ev.sl; } if (z?.se) { z.se--; if (!z.se) delete z.se; } closeOpen(s); return; }
+  const seq = s.parts[f.pi].m.flatMap((x) => x.v[f.vi]?.ev || []); const i = seq.indexOf(ev);
+  if (kind === 'hp') { delete ev.hp; for (let k = i; k < seq.length; k++) { if (k > i && seq[k].hp) break; if (seq[k].hpe) { delete seq[k].hpe; break; } } return; }
+  if (kind === 'ott') { const e = seq.findIndex((x) => x.id === b); for (let k = i; k <= e; k++) delete seq[k].ott; }
+}
+/** Trennt eine Partitur vor Takt mi. Der hintere Teil wird zurückgegeben, `s` behält den vorderen. */
+export function splitScore(s, mi, title) {
+  if (mi <= 0 || mi >= s.measures.length) return null; const c = s.parts.map((p) => contexts(s, p)[mi]); const n = clone(s); n.id = uid('s'); n.title = title; n.composer = ''; n.firstNumber = 1;
+  n.measures.splice(0, mi); n.measures[0].time ||= clone(c[0].time); delete n.measures[0].sys; delete n.measures[0].page; if (n.measures[0].irr) { n.measures[0].pickup = true; delete n.measures[0].irr; }
+  n.parts.forEach((p, i) => { p.id = uid('p'); p.m.splice(0, mi); p.m[0].key = c[i].key; p.clefs = clone(c[i].clefs); delete p.m[0].clef; }); s.measures.splice(mi); s.parts.forEach((p) => p.m.splice(mi)); renumber(s); renumber(n); closeOpen(s); closeOpen(n); return n;
+}

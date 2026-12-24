@@ -46,3 +46,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.3.0 (erster Praxistest)
+
+- „Fehlt“ trotz richtig gespielter Töne, Stufen bleiben stehen: Ursache war ein Fehler. Bei Durchläufen über 45 Sekunden wurden die ersten erkannten Töne vergessen und nachträglich als fehlend gewertet. Nachgestellt mit 26 Takten bei Tempo 60 (104 Sekunden) und sehr leisem Signal: 93 von 93 Einsätzen richtig, Stufe steigt. Zusätzlich passt sich die Eingangsschwelle jetzt an die Umgebung an.
+- Nötige Trefferquote: Leicht 70 %, Mittel 80 %, Schwer 90 % (vorher immer 90 %). Selbst geänderte Werte bleiben.
+- Notenansicht: 90 Takte bei Tempo 240 in 800×1232 und 412×800, Scrollen und Umblättern: die laufende Stelle war immer ganz sichtbar. Wischen und Tippen mit nachgebildeter Berührung geprüft.
+- Einkreisen: mit Maus, nachgebildetem Stift und Finger; Löschen und Rückgängig für jedes Zeichen.
+- Kopfzeile vom Foto: an einem sauberen Beispielbild Überschrift, Komponist, Tempo richtig. Auf echten Fotos ungeprüft, daher immer Vorschlag zum Bestätigen.
+- Klang: 317 statt 144 Aufnahmen, je nach Instrument zwei bis vier Lautstärkestufen; Dynamikzeichen und Gabeln werden hörbar. Nicht jeder Halbton hat eine eigene Aufnahme: Der Abstand beträgt bei Saxophon und Klavier 2, bei der Tuba höchstens 5 Halbtöne, dazwischen wird die nächste Aufnahme umgestimmt.
+- Dauerton: Pegelschwankung bei der Tuba 0,4 dB statt 4,5 dB, Klarinette, Horn und Oboe höchstens 0,13 dB.

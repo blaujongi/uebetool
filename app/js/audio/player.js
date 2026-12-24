@@ -1,6 +1,8 @@
 import { A, audio, loadHits, loadSound, hit, playNote, outLatency } from './engine.js';
 import { TempoClock } from '../core/tempo.js'; import { clicks, pulse } from '../core/timeline.js'; import { PPQ } from '../core/model.js';
 const AHEAD = 0.2;
+/** Verstärkung zur Lautstärkestufe; mezzoforte entspricht 1 */
+const loud = (l = 0.6) => 0.34 + 1.1 * l;
 /**
  * Plant alle Klänge auf der Audiouhr. Abschnitte: 'count' (Einzählen) und 'pass' (Durchlauf).
  * o: {tl, profile, mode:'stimme'|'rhythmus'|'metronom', click:{on,kind,accent,pulse}, bpm, ramp:{from,to,sec}|null, loop, countIn, gap (Auswertungspause in Sekunden, danach wird neu eingezählt), onSegment, onStop, silent}
@@ -35,11 +37,11 @@ export class Player {
       let s = this.segs[this.qi]; if (!s) { if (this.segs.length && clock.time(this.segs[this.segs.length - 1].start + this.segs[this.segs.length - 1].len) > hor) break; s = this.nextSeg(); if (!s) { const L = this.segs[this.segs.length - 1]; const e = L ? clock.time(L.start + L.len) : now; if (now > e + 0.15) this.stop(true); break; } }
       for (; s.c < s.clicks.length; s.c++) { const c = s.clicks[s.c]; const t = clock.time(s.start + c.on); if (t >= hor) break; c.t = t; if (o.click.on || (s.type === 'count' && !o.click.visualOnly) || o.mode === 'metronom') this.voices.push(hit(o.click.kind, t, { strong: c.strong })); }
       if (s.type === 'pass') for (; s.n < s.tl.notes.length; s.n++) {
-        const n = s.tl.notes[s.n]; const t = clock.time(s.start + n.on); if (t >= hor) break; if (o.silent || o.mode === 'metronom') continue; const vel = n.accent ? 1.25 : 1;
+        const n = s.tl.notes[s.n]; const t = clock.time(s.start + n.on); if (t >= hor) break; if (o.silent || o.mode === 'metronom') continue; 
         if (o.mode === 'rhythmus' || this.set?.perc) { this.voices.push(hit(o.mode === 'rhythmus' ? 'rhythm' : 'snare', t, { bus: o.mode === 'rhythmus' ? 'rhythm' : 'voice', vel: n.accent ? 1.5 : 1.1 })); continue; }
-        n.grace.forEach((g, k) => { const gt = t - 0.09 * (n.grace.length - k); this.voices.push(playNote(this.set, g.midi, gt, gt + 0.085, { vel: 0.8 })); });
+        n.grace.forEach((g, k) => { const gt = t - 0.09 * (n.grace.length - k); this.voices.push(playNote(this.set, g.midi, gt, gt + 0.085, { vel: 0.8 * loud(n.level), level: n.level })); });
         const play = { staccato: 0.5, staccatissimo: 0.3, marcato: 0.8, portato: 0.75, tenuto: 0.98, legato: 1, plain: 0.93 }[n.art];
-        n.midis.forEach((m, k) => { const et = s.start + n.on + n.durs[k] * play; const v = playNote(this.set, m, t, clock.time(et) + (n.art === 'legato' ? 0.02 : 0), { vel: (vel * 0.9) / Math.sqrt(n.midis.length), legato: n.fromPrev }); v.tick = et; this.voices.push(v); });
+        n.midis.forEach((m, k) => { const et = s.start + n.on + n.durs[k] * play; const v = playNote(this.set, m, t, clock.time(et) + (n.art === 'legato' ? 0.02 : 0), { vel: (loud(n.level) * 0.9) / Math.sqrt(n.midis.length), level: n.level, legato: n.fromPrev }); v.tick = et; this.voices.push(v); });
       }
       if (s.c >= s.clicks.length && (s.type !== 'pass' || s.n >= s.tl.notes.length)) { if (clock.time(s.start + s.len) < hor) this.qi++; else break; } else break;
     }

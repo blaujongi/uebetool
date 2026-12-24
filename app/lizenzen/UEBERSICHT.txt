@@ -22,6 +22,11 @@ Laufzeit der Notenerkennung
   ONNX Runtime Web 1.31.1    MIT            https://github.com/microsoft/onnxruntime
   Die vollständigen Lizenztexte der Python-Pakete liegen in den .whl-Dateien.
 
+Texterkennung für Überschrift, Komponist und Tempo (app/omr/tess)
+  Tesseract.js 7.0.0, tesseract.js-core 7.0.0, Sprachdaten Deutsch (tessdata)
+                             Apache 2.0     https://github.com/naptha/tesseract.js
+  Volltext: tesseract-Apache-2.0.txt
+
 Notensatz
   VexFlow 5.12               MIT            https://github.com/vexflow/vexflow
   Schrift Bravura            SIL OFL 1.1    Steinberg Media Technologies GmbH

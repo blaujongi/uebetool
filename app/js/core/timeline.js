@@ -109,9 +109,20 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
       }
     });
   }
-  const notes = [...groups.values()].sort((a, b) => a.on - b.on);
+  const notes = [...groups.values()].sort((a, b) => a.on - b.on); loudness(notes, part, bars, lens);
   notes.forEach((n, i) => { n.i = i; delete n.ev0; });
   return { bars, notes, len: t };
+}
+
+export const DYN_LEVEL = { ppp: 0.08, pp: 0.18, p: 0.32, mp: 0.46, mf: 0.6, f: 0.76, ff: 0.9, fff: 1, sf: 0.85, sfz: 0.88, fp: 0.76 };
+/** Lautstärke jedes Einsatzes (0 bis 1) aus Dynamikzeichen und Gabeln; ohne Angabe mezzoforte */
+function loudness(notes, part, bars, lens) {
+  const marks = []; const seen = new Set();
+  for (const bar of bars) { let first = 0; for (let mi = 0; mi < bar.mi && !marks.length && !seen.size; mi++) for (const v of part.m[mi].v) for (const e of v.ev) if (e.dyn && !/^(sf|sfz)$/.test(e.dyn)) first = e.dyn === 'fp' ? DYN_LEVEL.p : DYN_LEVEL[e.dyn]; seen.add(bar.mi); if (first) marks.push({ at: 0, l: first });
+    for (const v of part.m[bar.mi].v) { let pos = bar.start; for (const e of v.ev) { if (e.dyn && !/^(sf|sfz)$/.test(e.dyn)) marks.push({ at: pos, l: e.dyn === 'fp' ? DYN_LEVEL.p : DYN_LEVEL[e.dyn], hit: e.dyn === 'fp' ? DYN_LEVEL.f : undefined }); if (e.dyn === 'sf' || e.dyn === 'sfz') marks.push({ at: pos, once: DYN_LEVEL[e.dyn] }); if (e.hpe) marks.push({ at: pos, end: true }); if (e.hp) marks.push({ at: pos, hp: e.hp }); pos += Math.round(eventTicks(e, bar.len)); } } }
+  void lens; marks.sort((a, b) => a.at - b.at); let level = DYN_LEVEL.mf; const segs = [];
+  marks.forEach((m, i) => { if (m.l !== undefined) { level = m.l; segs.push({ at: m.at, a: level, b: level, to: m.at }); } if (m.hp) { const e = marks.slice(i + 1).find((x) => x.at > m.at && (x.l !== undefined || x.end || x.hp)); const to = e ? e.at : m.at + PPQ * 4; const aim = e?.l !== undefined && (e.l - level) * (m.hp === '<' ? 1 : -1) > 0 ? e.l : Math.max(0.1, Math.min(1, level + (m.hp === '<' ? 0.2 : -0.2))); segs.push({ at: m.at, a: level, b: aim, to }); level = aim; } });
+  for (const n of notes) { let s = null; for (const x of segs) if (x.at <= n.on) s = x; n.level = s ? (n.on >= s.to ? s.b : s.a + ((s.b - s.a) * (n.on - s.at)) / (s.to - s.at)) : DYN_LEVEL.mf; for (const m of marks) if (Math.abs(m.at - n.on) < 2) { if (m.once) n.level = Math.max(n.level, m.once); if (m.hit) n.level = m.hit; } if (n.accent) n.level = Math.min(1, n.level + 0.12); }
 }
 
 /** Grundpuls: Vielfaches einer Viertel. mode 'auto' | 'q' | 'h' (Alla breve) */

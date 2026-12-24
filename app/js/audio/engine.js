@@ -15,8 +15,9 @@ export const setMaster = (v) => { A.level = v; if (A.out) A.out.gain.setTargetAt
 export const setVolume = (bus, v) => { if (A.bus[bus]) A.bus[bus].gain.setTargetAtTime(v * v, A.ctx.currentTime, 0.015); };
 
 /** Sucht im gehaltenen Teil eine nahtlose Schleife und blendet deren Enden ineinander. Arbeitet auf einer Kopie. */
-export function makeLoop(x, sr, f) {
-  const n = x.length; const a = Math.floor(n * 0.35); const per = sr / f; let e = Math.floor(n * 0.86); const fade = Math.min(Math.round(sr * 0.09), Math.floor((e - a) / 4)); if (n < sr * 0.7 || e - a < fade * 3) return null;
+export function makeLoop(x, sr, f) { return findLoop(x, sr, f, 0.35, 0.86) || findLoop(x, sr, f, 0.25, 0.68) || findLoop(x, sr, f, 0.18, 0.5); }
+function findLoop(x, sr, f, from, till) {
+  const n = x.length; const a = Math.floor(n * from); const per = sr / f; let e = Math.floor(n * till); const fade = Math.min(Math.round(sr * 0.09), Math.floor((e - a) / 4)); if (n < sr * 0.7 || e - a < fade * 3) return null;
   const c = Math.round(sr * 0.02); let best = null; const minLen = Math.floor((e - a) * 0.5);
   for (let s = a + fade; s < e - minLen; s += Math.max(1, Math.round(per * 5))) {
     for (let d = -Math.ceil(per / 2); d <= per / 2; d += Math.max(1, Math.floor(per / 24))) { const p = Math.round(s + d); let num = 0; let x2 = 0; let y2 = 0; for (let i = -c; i < c; i += 3) { const u = x[p + i]; const v = x[e + i]; num += u * v; x2 += u * u; y2 += v * v; } const r = num / Math.sqrt(x2 * y2 + 1e-12) - Math.abs(Math.log((x2 + 1e-9) / (y2 + 1e-9))) * 0.1; if (!best || r > best.r) best = { r, p }; }
@@ -33,7 +34,7 @@ export async function loadSound(profile) {
   let notes = [];
   if (src === 'samples') {
     const dir = `samples/${profile.sound}/`; const idx = await (await fetch(dir + 'index.json')).json();
-    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, buf: await A.ctx.decodeAudioData(await (await fetch(dir + n.f)).arrayBuffer()) })));
+    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, l: n.l, buf: await A.ctx.decodeAudioData(await (await fetch(dir + n.f)).arrayBuffer()) })));
   } else if (src === 'eigen') {
     for (const s of profile.own || []) { const b = await getBlob(s.blob); if (!b) continue; const pcm = new Float32Array(await b.arrayBuffer()); const buf = A.ctx.createBuffer(1, pcm.length, s.sr); buf.copyToChannel(pcm, 0); notes.push({ m: s.m, c: s.c, on: s.on, buf }); }
   }
@@ -43,11 +44,14 @@ export async function loadSound(profile) {
 export function activeSource(p) { if (p.pitched === false) return 'schlag'; if (p.source === 'eigen' && p.own?.length) return 'eigen'; if (p.source === 'synth' || !p.sound) return p.own?.length && p.source !== 'synth' ? 'eigen' : 'synth'; return 'samples'; }
 export const SOURCE_NAME = { samples: 'Professionelle Einzeltöne (CC0, mitgeliefert)', eigen: 'Eigene Aufnahmen', synth: 'Einfacher synthetischer Klang', schlag: 'Schlagzeug-Einzelschläge (CC0, mitgeliefert)' };
 
+/** Aufnahme mit der nächsten Tonhöhe und passender Lautstärkestufe wählen (0,25 Stufen Unterschied wiegen einen Halbton) */
+export function pickSample(notes, midi, level = 0.6) { let best = null; let cost = Infinity; for (const n of notes) { const c = Math.abs(n.m + n.c / 100 - midi) + (n.l === undefined ? 0 : Math.abs(n.l - level) * 4); if (c < cost) { cost = c; best = n; } } return best; }
+
 /** Spielt einen Ton. Rückgabe erlaubt, das Ende bei Tempoänderungen zu verschieben. */
-export function playNote(set, midi, t, end, { vel = 1, bus = 'voice', legato = false } = {}) {
+export function playNote(set, midi, t, end, { vel = 1, bus = 'voice', legato = false, level = 0.6 } = {}) {
   const { ctx } = A; const g = ctx.createGain(); g.connect(A.bus[bus]); const tune = 1200 * Math.log2(A.a4 / 440); let node; let lead = 0; const amp = vel * set.gain;
   if (set.notes.length) {
-    const s = set.notes.reduce((a, b) => (Math.abs(b.m - midi) < Math.abs(a.m - midi) ? b : a)); node = ctx.createBufferSource(); node.buffer = s.buf; const rate = 2 ** ((midi - s.m - s.c / 100 + tune / 100) / 12); node.playbackRate.value = rate;
+    const s = pickSample(set.notes, midi, level); node = ctx.createBufferSource(); node.buffer = s.buf; const rate = 2 ** ((midi - s.m - s.c / 100 + tune / 100) / 12); node.playbackRate.value = rate;
     if (s.ls) { node.loop = true; node.loopStart = s.ls; node.loopEnd = s.le; }
     // Einschwingzeit vorziehen, damit der hörbare Einsatz auf dem Schlag liegt
     const off = legato ? Math.min(s.on + 0.04, s.buf.duration / 3) : Math.max(0, s.on - 0.045 * rate); lead = legato ? 0.012 : (s.on - off) / rate; const st = Math.max(ctx.currentTime, t - lead); node.connect(g); node.start(st, off);
@@ -58,6 +62,22 @@ export function playNote(set, midi, t, end, { vel = 1, bus = 'voice', legato = f
   const rel = set.decay ? 0.12 : 0.05; const lv = set.notes.length ? amp : amp * 0.2;
   const v = { end: 0, setEnd(e) { v.end = e; const c = ctx.currentTime; g.gain.cancelScheduledValues(Math.max(c, e - rel, t + 0.031)); g.gain.setValueAtTime(lv, Math.max(c, e - rel * 0.6, t + 0.031)); g.gain.linearRampToValueAtTime(0, Math.max(c + 0.01, e + rel * 0.4, t + 0.05)); node.stop(Math.max(c + 0.02, e + rel, t + 0.1)); }, stop() { const c = ctx.currentTime; try { g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.012); node.stop(c + 0.08); } catch { /* schon beendet */ } } };
   v.setEnd(end); return v;
+}
+/** Obertonspektrum eines Einzeltons aus der Mitte der Aufnahme (Anteile der ersten Teiltöne) */
+export function harmonics(x, sr, f, max = 40) {
+  const n = Math.min(x.length, Math.round(sr * 0.5)); const a = Math.max(0, Math.round(x.length * 0.4 - n / 2)); const K = Math.min(max, Math.floor(Math.min(sr * 0.45, 9000) / f)); const amp = new Float32Array(K + 1);
+  const mag = (w) => { let re = 0; let im = 0; const c = 2 * Math.cos(w); let s1 = 0; let s2 = 0; for (let i = 0; i < n; i++) { const s = x[a + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1))) + c * s1 - s2; s2 = s1; s1 = s; } re = s1 - s2 * Math.cos(w); im = s2 * Math.sin(w); return Math.hypot(re, im); };
+  for (let k = 1; k <= K; k++) { let best = 0; for (const d of [-0.004, -0.002, 0, 0.002, 0.004]) best = Math.max(best, mag((2 * Math.PI * f * k * (1 + d)) / sr)); amp[k] = best; }
+  const e = Math.sqrt(amp.reduce((s, v) => s + v * v, 0)) || 1; return amp.map((v) => v / e);
+}
+/** Gleichmäßiger Dauerton mit der Klangfarbe des Instruments: keine Aufnahmeschleife, daher ohne Pulsieren und Schwebung */
+export function steadyTone(set, midi) {
+  const { ctx } = A; const s = set.notes.length ? pickSample(set.notes, midi, 0.6) : null; const f = A.a4 * 2 ** ((midi - 69) / 12); let amp = Float32Array.from([0, 1, 0.55, 0.32, 0.2, 0.1, 0.05, 0.03]);
+  if (s) { s.harm ||= harmonics(s.buf.getChannelData(0), s.buf.sampleRate, 440 * 2 ** ((s.m + s.c / 100 - 69) / 12)); amp = s.harm; } const e = Math.sqrt(amp.reduce((a, v) => a + v * v, 0));
+  // Verschiedene Phasen halten die Spitzen niedrig; so klingt der Ton voll, ohne zu übersteuern
+  const re = new Float32Array(amp.length); const im = new Float32Array(amp.length); for (let k = 1; k < amp.length; k++) { const ph = (Math.PI * k * (k - 1)) / amp.length; re[k] = (amp[k] / e) * Math.sin(ph); im[k] = (amp[k] / e) * Math.cos(ph); }
+  const osc = ctx.createOscillator(); osc.setPeriodicWave(ctx.createPeriodicWave(re, im, { disableNormalization: true })); osc.frequency.value = f; const g = ctx.createGain(); const t = ctx.currentTime + 0.02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2 * (set.gain || 1), t + 0.08); osc.connect(g).connect(A.bus.voice); osc.start(t);
+  return { stop() { const c = ctx.currentTime; g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.03); osc.stop(c + 0.25); } };
 }
 const hits = new Map();
 /** kind: holz | signal | weich | schlag; strong: betonter Schlag */

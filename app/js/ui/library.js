@@ -3,6 +3,7 @@ export const fileName = (t) => t.replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice
 /** Lädt eine Sicherung mit allen Daten herunter */
 export async function saveBackup() { const z = await exportAll(); download(z, `uebetool-sicherung-${new Date().toISOString().slice(0, 10)}.uebetool`); await saveSetting('lastBackup', Date.now()); toast('Sicherung gespeichert (Ordner Downloads).'); }
 export async function mount(root) {
+  sessionStorage.removeItem('zusammen');
   const net = h('p.small', { style: 'margin:-6px 0 12px', 'aria-live': 'polite' }); const un = onOffline((s) => { const t = { bereit: ['.ok', '✓ Funktioniert auch ohne Internet'], laden: ['.warn', 'Wird für die Nutzung ohne Internet geladen …'] }[s.app]; fill(net, t ? h('span.badge' + t[0], t[1]) : null, s.app === 'bereit' && !s.omr ? h('span.mut', ' Nur die Fotoerkennung braucht einmal Internet. ', h('a', { href: '#/mehr' }, 'Laden')) : null); }); let folder = await setting('folder', ''); let q = '';
   const draw = async () => {
     const [pieces, folders, programs] = await Promise.all([all('pieces'), all('folders'), all('programs')]); folders.sort((a, b) => a.name.localeCompare(b.name, 'de')); if (folder && !folders.some((f) => f.id === folder)) folder = '';

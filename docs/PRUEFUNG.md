@@ -1,4 +1,4 @@
-# Prüfstand Version 0.6.0 (25.12.2026)
+# Prüfstand Version 0.7.0 (25.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,11 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.7.0 (Startseite, Stimmgerät mit drei Aufgaben)
+
+- Startseite: alle Kacheln geprüft, jede führt an die richtige Stelle. Passt bei 360×740, 800×1232 und 1560×780 ohne Scrollen auf den Bildschirm.
+- Intonation prüfen: Oboentöne mit 0 und +20 Cent über ein nachgebildetes Mikrofon je Ton richtig ausgewertet, der letzte Verlauf bleibt nach Neuladen, die Aufzeichnung endet nach der gewählten Dauer von selbst. Oberfläche mit Aufzeichnungen bis 70 Sekunden geprüft, die Rechnung zusätzlich mit längeren Messreihen. Eine Aufzeichnung über mehrere Minuten auf einem echten Gerät ist nicht geprüft.
 
 ## Neu in 0.6.0 (Noten zuerst, ruhigere Farben)
 

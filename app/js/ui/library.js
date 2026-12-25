@@ -32,6 +32,7 @@ export async function mount(root) {
   const folderMenu = (f) => dialog(f.name, (c) => h('div.col', h('button', { onclick: async () => { c(); const n = await prompt2('Ordner umbenennen', 'Name', f.name); if (n) { await put('folders', { ...f, name: n }); draw(); } } }, 'Umbenennen'), h('button.danger', { onclick: async () => { c(); if (await confirmBox('Ordner löschen?', 'Die Stücke bleiben erhalten und liegen danach in keinem Ordner.', 'Ordner löschen', true)) { for (const p of await all('pieces')) if (p.folder === f.id) { p.folder = null; await put('pieces', p); } await del('folders', f.id); folder = ''; draw(); } } }, 'Ordner löschen'), h('div.act', h('button', { onclick: () => c() }, 'Schließen'))));
   await draw();
   // Android hat die App während der Erkennung oder beim Fotografieren geschlossen: dort weitermachen
-  if (!resumed) { resumed = true; const r = await draftInterrupted(); if (r.run || r.cam) shoot([], r.run ? true : 'cam'); }
+  const want = sessionStorage.getItem('oeffne'); sessionStorage.removeItem('oeffne'); const r = resumed || want ? {} : await draftInterrupted(); resumed = true;
+  if (want === 'weiter' || r.run) shoot([], true); else if (want === 'kamera' || r.cam) shoot([], 'cam'); else if (want === 'foto') shoot(); else if (want === 'datei') add.file(); else if (want === 'wege') add();
   return un;
 }

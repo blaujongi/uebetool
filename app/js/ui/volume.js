@@ -10,9 +10,12 @@ export function volumeRow() {
   const s = slider('Lautstärke', A.level, setLevel, { step: 5, fmt: (v) => (v ? v + ' %' : 'stumm') }); const b = h('button.ghost.spk', { onclick: () => setLevel(A.level ? 0 : last) }); const e = h('div.vol', b, s);
   onLevel((v) => { s.set(v); face(b, v); b.setAttribute('aria-label', v ? 'Stumm schalten' : 'Ton wieder einschalten'); }, e); return e;
 }
+export function volumeDialog() {
+  const test = async () => { await audio(); await loadHits(); const t = A.ctx.currentTime + 0.05; [0, 0.4, 0.8].forEach((d) => hit('holz', t + d, { strong: true })); };
+  return dialog('Lautstärke', (c) => [volumeRow(), h('p.small.mut', 'Gilt für das ganze Übetool. Ist es bei 100 % noch zu leise, stelle auch dein Gerät lauter.'), h('div.act', h('button', { onclick: test }, icon('play'), 'Anhören'), h('button.pri', { onclick: () => c() }, 'Fertig'))]);
+}
 /** Lautsprecherknopf für die Kopfzeile jeder Seite */
 export function volumeButton() {
-  const test = async () => { await audio(); await loadHits(); const t = A.ctx.currentTime + 0.05; [0, 0.4, 0.8].forEach((d) => hit('holz', t + d, { strong: true })); };
-  const b = h('button.volbtn', { 'aria-label': 'Lautstärke', title: 'Lautstärke', onclick: () => dialog('Lautstärke', (c) => [volumeRow(), h('p.small.mut', 'Gilt für das ganze Übetool. Ist es bei 100 % noch zu leise, stelle auch dein Gerät lauter.'), h('div.act', h('button', { onclick: test }, icon('play'), 'Anhören'), h('button.pri', { onclick: () => c() }, 'Fertig'))]) });
+  const b = h('button.volbtn', { 'aria-label': 'Lautstärke', title: 'Lautstärke', onclick: volumeDialog });
   onLevel((v) => face(b, v), b); return b;
 }

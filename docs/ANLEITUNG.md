@@ -83,15 +83,23 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 1. Immer sichtbar: **Anhören** oder **Mit Bewertung**, die Takte, **Start**, Tempo mit − und + (Fünferschritte) und Wiederholen (Pfeile).
 2. Darunter Reiter: **Stimmen**, **Takte**, **Tempo**, **Metronom**, **Mehr**. Antippen öffnet, nochmal antippen schließt. So bleibt der Platz den Noten.
 3. Mit Bewertung heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
-4. Auf dem Handy ist die untere Leiste im Stück ausgeblendet. Zurück führt der Pfeil oben links.
+4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten.
+
+## Startseite
+
+1. **Start** (Haus-Symbol) ist auf jeder Seite in der Leiste, daneben **Stücke**, **Metronom**, **Stimmgerät**, **Instrumente** und **Mehr**. Handy und Tablet hochkant: unten. Tablet quer und PC: am linken Rand.
+2. **Weiterüben** öffnet das zuletzt benutzte Stück.
+3. Kacheln **Noten**: Foto oder PDF, Meine Stücke, Datei öffnen, Weitere Wege. **Werkzeuge**: Einstimmen, Referenzton, Intonation prüfen, Metronom, Instrumente, Übetagebuch. **Optionen**: Lautstärke, Sicherung, Ohne Internet, Update, Installieren, Alle Einstellungen.
 
 ## Stimmgerät
 
-1. **Stimmen** öffnen, **Instrument** oder **Gitarre** wählen (**Weitere**: alle Töne, Ukulele, E-Bass, Geige, Cello), dann **Stimmen** und spielen.
-2. Der Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Der Tonname steht groß in der Anzeige. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**.
-3. Kammerton a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, jeweils mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
-4. **Ton zum Mitstimmen** spielt jeden Ton als gleichmäßigen Dauerton in der Klangfarbe des Instruments oder neutral. In der Zeile stehen c bis h; **♭** und **♯** ändern die ganze Zeile um einen Halbton, **Tiefer** und **Höher** um eine Oktave. Nochmal auf den Ton tippen schaltet ihn aus.
-5. **Fehler finden** (bei „Instrument“): Langsam eine Tonleiter spielen, jeden Ton etwa eine Sekunde, zweimal. Darunter erscheinen Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern. Danach neu messen.
+Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne ▾** (dort auch Ukulele, E-Bass, Geige, Cello).
+
+1. **Einstimmen**: **Mikrofon einschalten**, einen Ton spielen. Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**. **a′ anhören** spielt den Kammerton. Ist das Mikrofon schon erlaubt, hört das Stimmgerät nach dem Antippen der Kachel gleich zu.
+2. **Referenzton**: Ton antippen, er klingt bis zum nächsten Antippen. **♭** und **♯** ändern die ganze Zeile um einen Halbton, **Tiefer** und **Höher** um eine Oktave.
+3. **Intonation prüfen**: Voreingestellt sind 60 Sekunden, änderbar von 30 Sekunden bis 10 Minuten oder bis du beendest (höchstens 60 Minuten), **Aufzeichnung starten** und spielen. Die Töne dürfen beliebig wechseln. Jeder erscheint mit Namen als Linie: grün stimmt, rot zu hoch, blau zu tief. Danach stehen da: Anteil im grünen Bereich, durchschnittliche Abweichung, Tendenz vom Anfang zum Ende (ab 30 Sekunden) und der Durchschnitt je Ton. Längere Aufzeichnungen stehen in mehreren hohen Zeilen untereinander. Der letzte Verlauf bleibt stehen, bis du neu aufzeichnest. Ton wird nicht gespeichert.
+4. **Ursachen finden**: Bei gewähltem **Instrument** stehen unter der Aufzeichnung Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern.
+5. **Kammerton** a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
 
 ## Notenansicht, Blättern, ganze Seite
 

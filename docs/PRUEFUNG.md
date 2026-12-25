@@ -1,4 +1,4 @@
-# Prüfstand Version 0.7.2 (25.12.2026)
+# Prüfstand Version 0.7.3 (25.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,11 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.7.3 (Zählweise hörbar)
+
+- Fehler behoben: Bei ungleichen Gruppen wie 2+2+3 klang nur ein Schlag je Gruppe, und Rhythmen wurden auf die Gruppenlänge gestreckt.
+- Alle Zählweisen von 4/8 bis 12/8 sowie 5/16 und 7/16 rechnerisch geprüft. 7/8 (drei Zählweisen), 5/8 und 5/4 an den tatsächlich ausgelösten Klicks gemessen: Achtel gleichmäßig, Betonung an der richtigen Stelle.
 
 ## Neu in 0.7.2 (gerade Referenztöne)
 

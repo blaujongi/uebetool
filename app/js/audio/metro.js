@@ -1,5 +1,5 @@
 // Metronom-Taktgeber auf der Audiouhr. Einstellungen in o.st wirken ab dem nächsten Klick, Taktwechsel ab dem nächsten Takt.
-import { A, audio, loadHits, hit, outLatency } from './engine.js'; import { PPQ } from '../core/model.js'; import { barHits, tempoAt } from '../core/metro.js';
+import { A, audio, loadHits, hit, outLatency } from './engine.js'; import { PPQ } from '../core/model.js'; import { barHits, tempoAt, isGrouped, STYLES } from '../core/metro.js';
 const GAIN = { signal: 1.6, weich: 1.2, holz: 1 }; // gleicht die Klänge an, damit 100 % wirklich laut ist
 export class Metro {
   /** @param {{parts:()=>object[], st:object, onStop?:Function, onTempo?:Function}} o */
@@ -9,7 +9,7 @@ export class Metro {
     try { this.lock = await navigator.wakeLock?.request('screen'); if (!this.running) this.lock?.release(); } catch { /* Bildschirm darf ausgehen */ }
   }
   nextBar() {
-    const { st } = this.o; const parts = this.o.parts(); if (this.pi >= parts.length) { this.pi = 0; this.rep = 0; } const part = parts[this.pi]; const counting = this.count; const b = barHits(counting ? { ...part, pat: part.pat.map(() => [1]), lv: part.lv.map((v) => v || 2) } : part, { poly: counting ? 0 : st.poly }); const g = st.gap;
+    const { st } = this.o; const parts = this.o.parts(); if (this.pi >= parts.length) { this.pi = 0; this.rep = 0; } const part = parts[this.pi]; const counting = this.count; const b = barHits(counting ? { ...part, pat: part.grp.map(isGrouped(part) ? STYLES.teile : STYLES.gruppen), lv: part.lv.map((v) => v || 2) } : part, { poly: counting ? 0 : st.poly }); const g = st.gap;
     const mute = !counting && g?.on && this.bars % (g.play + g.mute) >= g.play; const r = st.ramp; if (!counting && r?.on && r.mode === 'takte' && this.bars && this.bars % r.every === 0) { this.setBpm(r.to >= st.bpm ? Math.min(r.to, this.bpm + r.step) : Math.max(r.to, this.bpm - r.step)); }
     this.bar = { ...b, part, pi: this.pi, rep: this.rep, n: counting ? 0 : this.bars + 1, mute, counting, t0: this.t }; this.k = 0; this.tick = 0; if (!counting && st.rnd) for (const h of this.bar.hits) if (h.beat) { this.bar.rnd ||= {}; this.bar.rnd[h.beat] ??= Math.random() * 100 < st.rnd; }
     if (counting) this.count = false; else { this.bars++; if (++this.rep >= part.rep) { this.rep = 0; this.pi = (this.pi + 1) % parts.length; } }
@@ -23,7 +23,7 @@ export class Metro {
     while (this.t < hor) {
       if (!this.bar) this.nextBar(); const b = this.bar; const r = st.ramp; if (r?.on && r.mode === 'zeit' && !b.counting) { this.rampFrom ??= [this.t, this.bpm]; const x = Math.min(1, (this.t - this.rampFrom[0]) / r.sec); this.setBpm(this.rampFrom[1] + (r.to - this.rampFrom[1]) * x); }
       const parts = this.o.parts(); const q = tempoAt(parts.includes(b.part) ? parts : [b.part], Math.max(0, parts.indexOf(b.part)), this.bpm, b.counting ? 0 : (b.rep + this.tick / b.len) / b.part.rep);
-      while (this.k < b.hits.length && b.hits[this.k].on <= this.tick + 0.5) { const h = b.hits[this.k++]; const quiet = b.mute || (h.beat && b.rnd?.[h.beat]); if (st.ton && !quiet && h.lv) this.voices.push(h.poly ? hit('rhythm', this.t, { bus: 'click', vel: 1.1 }) : hit(st.kind, this.t, { strong: h.lv === 3, vel: (h.lv === 1 ? 0.5 : 1) * (GAIN[st.kind] || 1) })); if (!h.poly && h.lv) this.vis.push({ t: this.t, lv: h.lv, sub: h.k > 0, beat: h.beat, quiet }); }
+      while (this.k < b.hits.length && b.hits[this.k].on <= this.tick + 0.5) { const h = b.hits[this.k++]; const quiet = b.mute || (h.beat && b.rnd?.[h.beat]); if (st.ton && !quiet && h.lv) this.voices.push(h.poly ? hit('rhythm', this.t, { bus: 'click', vel: 1.1 }) : hit(st.kind, this.t, { strong: h.lv === 3, vel: (h.lv === 1 ? 0.4 : 1) * (GAIN[st.kind] || 1) })); if (!h.poly && h.lv) this.vis.push({ t: this.t, lv: h.lv, sub: h.k > 0, beat: h.beat, quiet }); }
       const nb = b.beats.find((x) => x.on > this.tick + 0.5)?.on ?? b.len; const next = Math.min(b.hits[this.k]?.on ?? b.len, nb); const dt = ((next - this.tick) * 60) / (q * PPQ); this.segs.push({ t0: this.t, t1: this.t + dt, k0: this.tick, k1: next, bar: b, bpm: this.bpm, q }); this.t += dt; this.tick = next; if (next >= b.len - 0.5) this.bar = null;
     }
     while (this.segs.length > 1 && this.segs[0].t1 < now - 1) this.segs.shift(); this.voices = this.voices.filter((v) => v.end > now);

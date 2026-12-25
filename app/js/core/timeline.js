@@ -1,5 +1,5 @@
 // Eine gemeinsame Zeitachse für Wiedergabe, Rhythmus, Metronom, Anzeige und Bewertung.
-import { eventTicks, measureTicks, soundingMidi, contexts, PPQ } from './model.js';
+import { accentGroups, accentLevels, groupings } from './metro.js'; import { eventTicks, measureTicks, soundingMidi, contexts, PPQ } from './model.js';
 
 /** Abspielreihenfolge der Takte innerhalb eines Bereichs. */
 export function playOrder(score, from = 0, to = score.measures.length - 1, repeats = false) {
@@ -140,17 +140,20 @@ export const canAccent13 = (time, mode) => {
   const n = ((PPQ * 4 * time.b) / time.bt) / pulse(time, mode).ticks;
   return n === 4;
 };
-/** Metronomschläge einer Taktfolge. accent: 'one' | '13' | 'equal' */
-export function clicks(bars, mode = 'auto', accent = 'one') {
+/** Taktarten wie 5/8, 7/8, 8/8, 5/4 oder 7/4, die aus Gruppen bestehen und eine wählbare Zählweise haben */
+export const groupChoices = (time, mode = 'auto') => { if (mode === 'h' && canAllaBreve(time)) return []; if (time.bt === 4 && time.b !== 6) return accentGroups(time.b, 4); return time.bt >= 8 && time.b > 4 && time.b % 3 ? groupings(time.b, time.bt).filter((g) => g.some((x) => x > 1)) : []; };
+/** Metronomschläge einer Taktfolge. accent: 'one' | '13' | 'equal'; grp: gewählte Zählweise je Taktart, zum Beispiel {'7/8': '2+2+3'}. level: 3 Taktanfang, 2 Schlag oder Gruppenanfang, 1 Unterteilung */
+export function clicks(bars, mode = 'auto', accent = 'one', grp = {}) {
   const out = [];
   bars.forEach((bar, bi) => {
     const p = pulse(bar.time, mode); const full = (PPQ * 4 * bar.time.b) / bar.time.bt;
     // Beim Auftakt zählt der Puls vom Taktende rückwärts.
+    const G = accent === 'equal' ? [] : groupChoices(bar.time, mode); const g = G.find((x) => x.join('+') === grp?.[`${bar.time.b}/${bar.time.bt}`]) || G[0]; const lv = g && accentLevels(g);
     const off = bar.pickup && bar.len < full ? full - bar.len : 0;
     for (let k = 0; k * p.ticks < off + bar.len - 1; k++) {
       const at = k * p.ticks - off; if (at < 0) continue;
       const strong = accent === 'equal' ? false : k === 0 || (accent === '13' && canAccent13(bar.time, mode) && k === 2);
-      out.push({ on: bar.start + at, strong, beat: k, bar: bi });
+      out.push({ on: bar.start + at, strong, level: strong ? 3 : lv ? Math.min(2, lv[k] ?? 1) : 2, beat: k, bar: bi });
     }
   });
   return out;

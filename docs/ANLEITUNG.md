@@ -74,9 +74,11 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 2. Taktart und Rhythmus antippen. Die Kreise oben sind die Schläge: Antippen wechselt zwischen betont, normal, leise und stumm.
 3. Unter **So zeigt es den Takt** Klick, Blitz, Vibration und Laufbalken frei kombinieren. Der Laufbalken füllt den ganzen Bildschirm.
 4. Im Expertenmodus: Kameralicht, alle Taktarten mit Zählweise (zum Beispiel 7/8 als 2+2+3), alle Rhythmusbausteine und **Eigener Rhythmus** zum Antippen.
-5. **Taktfolge** (Experte): Mit **+ Takt** Abschnitte anhängen, Wiederholungen mit − und + einstellen, mit den Pfeilen verschieben. Oder in der **Schnelleingabe** tippen: `2x4/4 3/4 6/8`, **Übernehmen**.
+5. **Zählweise hören**: Bei 5/8, 6/8, 7/8, 9/8 und 12/8 klingt jedes Achtel. Der Taktanfang ist hoch und laut, jeder Gruppenanfang tief und laut, die Achtel dazwischen leise. Bei 7/8 als 2+2+3 sind also 1, 3 und 5 betont. Unter **Rhythmus** gibt es für ungleiche Gruppen **Alle Achtel**, **Nur Betonungen** und **Alle Sechzehntel**. 5/4, 6/4 und 7/4 werden in Vierteln geschlagen, die **Zählweise** (zum Beispiel 3+2) bestimmt die Betonung.
+6. **Im Stück** (Üben, Reiter **Metronom**) gilt bei 5/8, 7/8, 5/4 und ähnlichen Takten ebenfalls eine wählbare **Zählweise**.
+7. **Taktfolge** (Experte): Mit **+ Takt** Abschnitte anhängen, Wiederholungen mit − und + einstellen, mit den Pfeilen verschieben. Oder in der **Schnelleingabe** tippen: `2x4/4 3/4 6/8`, **Übernehmen**.
    **Tempowechsel:** Abschnitt antippen und bei **Tempo** mit − und + oder als Zahl einstellen. **Wie Abschnitt 1** hebt das eigene Tempo auf. **Allmählich ins nächste Tempo übergehen** macht innerhalb des Abschnitts gleichmäßig schneller oder langsamer. Schnelleingabe mit Tempo: `2x4/4@90 3/4@120`, mit `>` dahinter allmählich: `2x4/4@90> 3/4@120`. Der Regler ganz oben macht die ganze Folge langsamer oder schneller, die Verhältnisse bleiben.
-6. **Üben mit System** (Experte): schneller werden, stumme Takte, zufällig fehlende Schläge, Gegenrhythmus, Übezeit. **Meine Metronome** speichert alles unter einem Namen.
+8. **Üben mit System** (Experte): schneller werden, stumme Takte, zufällig fehlende Schläge, Gegenrhythmus, Übezeit. **Meine Metronome** speichert alles unter einem Namen.
 
 ## Bedienleiste beim Üben
 

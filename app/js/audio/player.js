@@ -22,7 +22,7 @@ export class Player {
   levels(mix) { const k = Math.min(1, 1.5 / Math.sqrt(mix.length)); for (const c of mix) { const x = this.ch?.get(c.id); if (x) setVolume(x.bus, c.gain * Math.sqrt(k)); } }
   countSeg(at) {
     const b = this.o.tl.bars[0]; const full = (PPQ * 4 * b.time.b) / b.time.bt; const len = b.pickup && b.len < full ? 2 * full - b.len : full;
-    const list = clicks([{ start: 0, len: full, time: b.time }, ...(len > full ? [{ start: full, len: full, time: b.time }] : [])], this.o.click.pulse, this.o.click.accent).filter((c) => c.on < len - 1);
+    const list = clicks([{ start: 0, len: full, time: b.time }, ...(len > full ? [{ start: full, len: full, time: b.time }] : [])], this.o.click.pulse, this.o.click.accent, this.o.click.grp).filter((c) => c.on < len - 1);
     return { type: 'count', start: at, len, clicks: list, time: b.time };
   }
   nextSeg() {
@@ -30,7 +30,7 @@ export class Player {
     if (last?.type === 'pass' && o.gap) s = { type: 'pause', start: at, len: Math.round(((this.clock.bpm(this.clock.time(at)) * PPQ) / 60) * o.gap), clicks: [] };
     else if ((!last && o.countIn) || last?.type === 'pause') s = this.countSeg(at); else {
       if (last?.type === 'pass' && !o.loop) return null; if (this.finish) return null;
-      s = { type: 'pass', start: at, len: o.tl.len, pass: this.pass++, tl: o.tl, clicks: clicks(o.tl.bars, o.click.pulse, o.click.accent) };
+      s = { type: 'pass', start: at, len: o.tl.len, pass: this.pass++, tl: o.tl, clicks: clicks(o.tl.bars, o.click.pulse, o.click.accent, o.click.grp) };
     }
     s.t = this.clock.time(s.start); s.c = 0; s.n = 0; const r = o.onSegment?.(s, this);
     if (r === false) return null;
@@ -41,7 +41,7 @@ export class Player {
     if (!this.running) return; const { o, clock } = this; const now = A.ctx.currentTime; const hor = now + AHEAD; if (now - this.until > 0.6) { this.shift(now + 0.1 - this.until); } // nach Hintergrundpause weiterführen
     for (let guard = 0; guard < 8; guard++) {
       let s = this.segs[this.qi]; if (!s) { if (this.segs.length && clock.time(this.segs[this.segs.length - 1].start + this.segs[this.segs.length - 1].len) > hor) break; s = this.nextSeg(); if (!s) { const L = this.segs[this.segs.length - 1]; const e = L ? clock.time(L.start + L.len) : now; if (now > e + 0.15) this.stop(true); break; } }
-      for (; s.c < s.clicks.length; s.c++) { const c = s.clicks[s.c]; const t = clock.time(s.start + c.on); if (t >= hor) break; c.t = t; if (o.click.on || (s.type === 'count' && !o.click.visualOnly) || o.mode === 'metronom') this.voices.push(hit(o.click.kind, t, { strong: c.strong })); }
+      for (; s.c < s.clicks.length; s.c++) { const c = s.clicks[s.c]; const t = clock.time(s.start + c.on); if (t >= hor) break; c.t = t; if (o.click.on || (s.type === 'count' && !o.click.visualOnly) || o.mode === 'metronom') this.voices.push(hit(o.click.kind, t, { strong: c.strong, vel: c.level === 1 ? 0.45 : 1 })); }
       if (s.type === 'pass') for (; s.n < s.tl.notes.length; s.n++) {
         const n = s.tl.notes[s.n]; const C = n.ch === undefined ? null : this.ch?.get(n.ch); const set = C?.set || this.set; const up = C ? C.oct * 12 : 0; const bus = C?.bus || 'voice'; const t = clock.time(s.start + n.on); if (t >= hor) break; if (o.silent || o.mode === 'metronom') continue; 
         if (o.mode === 'rhythmus' || set?.perc) { this.voices.push(hit(o.mode === 'rhythmus' ? 'rhythm' : 'snare', t, { bus: o.mode === 'rhythmus' ? 'rhythm' : 'voice', vel: n.accent ? 1.5 : 1.1 })); continue; }

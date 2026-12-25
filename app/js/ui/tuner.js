@@ -94,7 +94,7 @@ export async function mount(root) {
   const drawRec = () => { fill(recBtn, h('button.play' + (rec ? '.stop' : '.pri'), { onclick: () => (rec ? stop() : startRec()) }, icon(rec ? 'stop' : 'mic'), rec ? 'Aufzeichnung beenden' : shown ? 'Neue Aufzeichnung' : 'Aufzeichnung starten')); drawCourse(); };
   const ctlCard = () => h('div.card.ctl', h('div.row.sp.nw', timeBox, rec ? h('span.small.mut', { 'aria-live': 'polite' }, 'Aufzeichnung läuft') : select('Dauer', [[30, '30 Sekunden'], [60, '60 Sekunden'], [120, '2 Minuten'], [180, '3 Minuten'], [300, '5 Minuten'], [600, '10 Minuten'], [0, 'bis ich beende']], limit, (v) => { limit = +v; saveSetting('verlaufDauer', limit); drawCourse(); })), recBtn);
   const plotCard = () => h('div.card.tuner.stage.rec.tleft', rec ? h('div.now', noteBox, verd) : null, plot, rec ? lvl : null);
-  const TASKS = [['ein', 'Einstimmen'], ['ton', 'Referenzton'], ['verlauf', 'Intonation prüfen']]; const HELP = { ein: 'Spiele einen Ton: Der Zeiger zeigt, ob er stimmt.', ton: 'Tippe auf einen Ton. Er klingt, bis du ihn wieder antippst.', verlauf: 'Spiele beliebige Töne. Danach siehst du den Verlauf.' };
+  const TASKS = [['ein', 'Einstimmen'], ['ton', 'Referenzton'], ['verlauf', 'Intonation']]; const HELP = { ein: 'Spiele einen Ton: Der Zeiger zeigt, ob er stimmt.', ton: 'Tippe auf einen Ton. Er klingt, bis du ihn wieder antippst.', verlauf: 'Spiele beliebige Töne. Danach siehst du den Verlauf.' };
   const go = (k) => { if (k === tab) return; if (rec) endRec(); tab = k; sessionStorage.setItem('stimmTab', k); if (k !== 'ein') stop(); if (k !== 'ton') refStop(); draw(); listen(); };
   const main = h('div.tmain');
   const draw = () => {

@@ -49,7 +49,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 
 ## PDF als Quelle
 
-1. **Stücke → Foto oder PDF → PDF**, oder **Datei öffnen** und das PDF wählen.
+1. **Stücke → Foto oder PDF → PDF**, oder **Datei** und das PDF wählen.
 2. Hat das PDF mehrere Seiten, tippst du die Notenseiten deines Stücks an oder schreibst sie, zum Beispiel `3-5, 8`. Bis 8 Seiten sind alle vorgewählt.
 3. PDF-Seiten und Fotos lassen sich mischen und umordnen. Danach geht es weiter wie beim Foto.
 4. Digital erzeugte PDFs sind scharf und gerade, das hilft der Erkennung. Alles bleibt auf dem Gerät und geht auch ohne Internet. Geschützte PDFs fragen nach dem Kennwort.
@@ -89,7 +89,7 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 1. **Start** (Haus-Symbol) ist auf jeder Seite in der Leiste, daneben **Stücke**, **Metronom**, **Stimmgerät**, **Instrumente** und **Mehr**. Handy und Tablet hochkant: unten. Tablet quer und PC: am linken Rand.
 2. **Weiterüben** öffnet das zuletzt benutzte Stück.
-3. Kacheln **Noten**: Foto oder PDF, Meine Stücke, Datei öffnen, Weitere Wege. **Werkzeuge**: Einstimmen, Referenzton, Intonation prüfen, Metronom, Instrumente, Übetagebuch. **Optionen**: Lautstärke, Sicherung, Ohne Internet, Update, Installieren, Alle Einstellungen.
+3. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übetagebuch. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
 
 ## Stimmgerät
 
@@ -97,7 +97,7 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 
 1. **Einstimmen**: **Mikrofon einschalten**, einen Ton spielen. Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**. **a′ anhören** spielt den Kammerton. Ist das Mikrofon schon erlaubt, hört das Stimmgerät nach dem Antippen der Kachel gleich zu.
 2. **Referenzton**: Ton antippen, er klingt bis zum nächsten Antippen. **♭** und **♯** ändern die ganze Zeile um einen Halbton, **Tiefer** und **Höher** um eine Oktave.
-3. **Intonation prüfen**: Voreingestellt sind 60 Sekunden, änderbar von 30 Sekunden bis 10 Minuten oder bis du beendest (höchstens 60 Minuten), **Aufzeichnung starten** und spielen. Die Töne dürfen beliebig wechseln. Jeder erscheint mit Namen als Linie: grün stimmt, rot zu hoch, blau zu tief. Danach stehen da: Anteil im grünen Bereich, durchschnittliche Abweichung, Tendenz vom Anfang zum Ende (ab 30 Sekunden) und der Durchschnitt je Ton. Längere Aufzeichnungen stehen in mehreren hohen Zeilen untereinander. Der letzte Verlauf bleibt stehen, bis du neu aufzeichnest. Ton wird nicht gespeichert.
+3. **Intonation**: Voreingestellt sind 60 Sekunden, änderbar von 30 Sekunden bis 10 Minuten oder bis du beendest (höchstens 60 Minuten), **Aufzeichnung starten** und spielen. Die Töne dürfen beliebig wechseln. Jeder erscheint mit Namen als Linie: grün stimmt, rot zu hoch, blau zu tief. Danach stehen da: Anteil im grünen Bereich, durchschnittliche Abweichung, Tendenz vom Anfang zum Ende (ab 30 Sekunden) und der Durchschnitt je Ton. Längere Aufzeichnungen stehen in mehreren hohen Zeilen untereinander. Der letzte Verlauf bleibt stehen, bis du neu aufzeichnest. Ton wird nicht gespeichert.
 4. **Ursachen finden**: Bei gewähltem **Instrument** stehen unter der Aufzeichnung Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern.
 5. **Kammerton** a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
 
@@ -136,7 +136,7 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 
 1. In **Üben** die Takte und das Tempo einstellen, **Abschnitt merken**, Namen eingeben.
 2. Der Abschnitt steht danach auf der Startseite. Ein Tipp stellt Takte, Tempo, Modus und Instrument wieder her. Änderungen am gewählten Abschnitt werden mitgespeichert.
-3. Herunterladen: beim Stück **⋯ → Stück herunterladen (mit allem)**. Wieder einlesen: **Datei öffnen**. Alles auf einmal: **Mehr → Sicherung speichern**.
+3. Herunterladen: beim Stück **⋯ → Stück herunterladen (mit allem)**. Wieder einlesen: **Datei**. Alles auf einmal: **Mehr → Sicherung speichern**.
 
 ## Android-Tablet
 
@@ -153,13 +153,13 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 
 ## Android-Handy
 
-Wie am Tablet. Das Bedienfeld liegt unter den Noten und lässt sich scrollen. Zum Schreiben mit dem Finger im Reiter **Noten** auf den Stift und dann auf **Auch Finger** tippen. Stücke vom Tablet übernehmen: Am Tablet beim Stück **⋯ → Stück herunterladen (mit allem)** oder unter **Mehr** eine Sicherung speichern, Datei zum Beispiel über OneDrive aufs Handy bringen, dort **Datei öffnen**.
+Wie am Tablet. Das Bedienfeld liegt unter den Noten und lässt sich scrollen. Zum Schreiben mit dem Finger im Reiter **Noten** auf den Stift und dann auf **Auch Finger** tippen. Stücke vom Tablet übernehmen: Am Tablet beim Stück **⋯ → Stück herunterladen (mit allem)** oder unter **Mehr** eine Sicherung speichern, Datei zum Beispiel über OneDrive aufs Handy bringen, dort **Datei**.
 
 ## PC
 
 1. Adresse in Chrome oder Edge öffnen. Rechts in der Adresszeile auf das Installationssymbol klicken.
 2. Tasten: Bild auf/ab und Pfeile blättern im Notenpult. Im Editor verschieben Pfeil hoch/runter die gewählte Note, **Strg+Z** macht rückgängig, **Entf** löscht.
-3. MusicXML-Dateien (MuseScore, Sibelius, Finale) über **Datei öffnen**.
+3. MusicXML-Dateien (MuseScore, Sibelius, Finale) über **Datei**.
 
 ## Gut zu wissen
 

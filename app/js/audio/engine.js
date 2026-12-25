@@ -10,8 +10,9 @@ export async function audio() {
   }
   if (A.ctx.state !== 'running') await A.ctx.resume(); return A.ctx;
 }
+const refLevel = () => 0.86 * (A.level / 100) ** 2;
 /** Gesamtlautstärke 0 bis 100 */
-export const setMaster = (v) => { A.level = v; if (A.out) A.out.gain.setTargetAtTime(0.86 * (v / 100) ** 2, A.ctx.currentTime, 0.015); };
+export const setMaster = (v) => { A.level = v; if (R.out) R.out.gain.setTargetAtTime(refLevel(), R.ctx.currentTime, 0.015); if (A.out) A.out.gain.setTargetAtTime(0.86 * (v / 100) ** 2, A.ctx.currentTime, 0.015); };
 /** Eigener Regler je Stimme des Mischpults, mündet in den Instrumentenweg. pan: −1 links bis 1 rechts */
 export function channel(id, pan = 0) { const k = 'stimme:' + id; if (!A.bus[k]) { const g = A.ctx.createGain(); const p = A.ctx.createStereoPanner(); g.connect(p).connect(A.bus.voice); A.bus[k] = g; g.pan = p; } A.bus[k].pan.pan.value = pan; return k; }
 export const setVolume = (bus, v) => { if (A.bus[bus]) A.bus[bus].gain.setTargetAtTime(v * v, A.ctx.currentTime, 0.015); };
@@ -67,20 +68,26 @@ export function playNote(set, midi, t, end, { vel = 1, bus = 'voice', legato = f
   v.setEnd(end); return v;
 }
 /** Obertonspektrum eines Einzeltons aus der Mitte der Aufnahme (Anteile der ersten Teiltöne) */
-export function harmonics(x, sr, f, max = 40) {
-  const n = Math.min(x.length, Math.round(sr * 0.5)); const a = Math.max(0, Math.round(x.length * 0.4 - n / 2)); const K = Math.min(max, Math.floor(Math.min(sr * 0.45, 9000) / f)); const amp = new Float32Array(K + 1);
+export function harmonics(x, sr, f, max = 40, mid = null) {
+  const n = Math.min(x.length, Math.round(sr * 0.5)); const a = Math.max(0, Math.min(x.length - n, Math.round((mid === null ? x.length * 0.4 : mid * sr) - n / 2))); const K = Math.min(max, Math.floor(Math.min(sr * 0.45, 9000) / f)); const amp = new Float32Array(K + 1);
   const mag = (w) => { let re = 0; let im = 0; const c = 2 * Math.cos(w); let s1 = 0; let s2 = 0; for (let i = 0; i < n; i++) { const s = x[a + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1))) + c * s1 - s2; s2 = s1; s1 = s; } re = s1 - s2 * Math.cos(w); im = s2 * Math.sin(w); return Math.hypot(re, im); };
   for (let k = 1; k <= K; k++) { let best = 0; for (const d of [-0.004, -0.002, 0, 0.002, 0.004]) best = Math.max(best, mag((2 * Math.PI * f * k * (1 + d)) / sr)); amp[k] = best; }
   const e = Math.sqrt(amp.reduce((s, v) => s + v * v, 0)) || 1; return amp.map((v) => v / e);
 }
-/** Gleichmäßiger Dauerton mit der Klangfarbe des Instruments: keine Aufnahmeschleife, daher ohne Pulsieren und Schwebung */
+/**
+ * Referenzton: gerader Dauerton mit der Klangfarbe des Instruments. Keine Aufnahme und keine Schleife, sondern eine feste Schwingung;
+ * eigener Weg ohne Begrenzer und mit großem Puffer, damit auch ein ausgelastetes Handy ihn ohne Aussetzer spielt.
+ * Es klingt immer höchstens einer: Zwei fast gleiche Töne würden miteinander schweben, also pulsieren.
+ */
+const R = { ctx: null, out: null, now: null };
 export function steadyTone(set, midi) {
-  const { ctx } = A; const s = set.notes.length ? pickSample(set.notes, midi, 0.6) : null; const f = A.a4 * 2 ** ((midi - 69) / 12); let amp = Float32Array.from([0, 1, 0.55, 0.32, 0.2, 0.1, 0.05, 0.03]);
-  if (s) { s.harm ||= harmonics(s.buf.getChannelData(0), s.buf.sampleRate, 440 * 2 ** ((s.m + s.c / 100 - 69) / 12)); amp = s.harm; } const e = Math.sqrt(amp.reduce((a, v) => a + v * v, 0));
+  R.now?.stop(); if (!R.ctx) { R.ctx = new AudioContext({ latencyHint: 'playback' }); R.out = R.ctx.createGain(); R.out.gain.value = refLevel(); R.out.connect(R.ctx.destination); } const { ctx } = R; clearTimeout(R.sleep); if (ctx.state !== 'running') ctx.resume();
+  const s = set.notes.length ? pickSample(set.notes, midi, 0.6) : null; const f = A.a4 * 2 ** ((midi - 69) / 12); let amp = Float32Array.from([0, 1, 0.55, 0.32, 0.2, 0.1, 0.05, 0.03]);
+  if (s) { s.harm ||= harmonics(s.buf.getChannelData(0), s.buf.sampleRate, 440 * 2 ** ((s.m + s.c / 100 - 69) / 12), 40, set.decay ? (s.on || 0) + 0.35 : null); amp = s.harm; } const e = Math.sqrt(amp.reduce((a, v) => a + v * v, 0));
   // Verschiedene Phasen halten die Spitzen niedrig; so klingt der Ton voll, ohne zu übersteuern
   const re = new Float32Array(amp.length); const im = new Float32Array(amp.length); for (let k = 1; k < amp.length; k++) { const ph = (Math.PI * k * (k - 1)) / amp.length; re[k] = (amp[k] / e) * Math.sin(ph); im[k] = (amp[k] / e) * Math.cos(ph); }
-  const osc = ctx.createOscillator(); osc.setPeriodicWave(ctx.createPeriodicWave(re, im, { disableNormalization: true })); osc.frequency.value = f; const g = ctx.createGain(); const t = ctx.currentTime + 0.02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2 * (set.gain || 1), t + 0.08); osc.connect(g).connect(A.bus.voice); osc.start(t);
-  return { stop() { const c = ctx.currentTime; g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.03); osc.stop(c + 0.25); } };
+  const osc = ctx.createOscillator(); osc.setPeriodicWave(ctx.createPeriodicWave(re, im, { disableNormalization: true })); osc.frequency.value = f; const g = ctx.createGain(); const t = ctx.currentTime + 0.02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.29, t + 0.08); osc.connect(g).connect(R.out); osc.start(t);
+  const v = { stop() { if (R.now !== v) return; R.now = null; const c = ctx.currentTime; g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.03); osc.stop(c + 0.25); R.sleep = setTimeout(() => { if (!R.now) ctx.suspend(); }, 1500); } }; R.now = v; return v;
 }
 const hits = new Map();
 /** kind: holz | signal | weich | schlag; strong: betonter Schlag */

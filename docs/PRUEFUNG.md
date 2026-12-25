@@ -1,4 +1,4 @@
-# Prüfstand Version 0.7.1 (25.12.2026)
+# Prüfstand Version 0.7.2 (25.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,11 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.7.2 (gerade Referenztöne)
+
+- Fehler behoben: Mehrfaches Tippen, während ein Klang noch lud, ließ einen zweiten Referenzton weiterlaufen. Nach einer Änderung von Kammerton oder Ton schwebten beide, der Ton pulsierte. Nachgestellt und geprüft mit `tests/e2e/doppelton.mjs`.
+- Alle 14 Klänge mit je 21 Tonhöhen vom Kontra-E bis e‴ gemessen (`tests/e2e/referenz.mjs alle`): Lautstärke schwankt um weniger als 0,01 dB, keine fremden Frequenzen. Auch das Klavier ist als Referenz jetzt ein Dauerton. Der Lautsprecher eines echten Handys ist nicht gemessen.
 
 ## Neu in 0.7.1
 

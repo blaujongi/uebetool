@@ -91,20 +91,30 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 1. **Start** (Haus-Symbol) ist auf jeder Seite in der Leiste, daneben **Stücke**, **Metronom**, **Stimmgerät**, **Instrumente** und **Mehr**. Handy und Tablet hochkant: unten. Tablet quer und PC: am linken Rand.
 2. **Weiterüben** öffnet das zuletzt benutzte Stück.
-3. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übeplan, Übetagebuch. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
+3. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übeplan, Übetagebuch, Ziele. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
 
 ## Übeplan und Übetagebuch
 
 Startseite, Kachel **Übeplan**. Oben wechselst du zwischen **Tag**, **Woche** und **Übetagebuch**.
 
 1. **Übesession festlegen**: Beginn (freiwillig) und Dauer wählen, die Zeit mit **−** und **+** auf die Kategorien verteilen, Wochentage antippen, **Übernehmen**. Ohne Übesession geht es auch, dann planst du nur einzelne Übungen. **Weitere Übesession** legt eine zweite am selben Tag an, etwa morgens und abends; im Eintrag wählst du, zu welcher die Übung gehört.
-2. **Übung eintragen**: **+** neben der Kategorie, Text frei schreiben oder diktieren, Minuten wählen. **Weitere** speichert und öffnet den nächsten Eintrag, **Eintragen** speichert und schließt.
+2. **Übung eintragen**: **+** neben der Kategorie, Text frei schreiben oder diktieren, Instrument und Minuten wählen. **Weitere** speichert und öffnet den nächsten Eintrag, **Eintragen** speichert und schließt.
 3. **Noten hinterlegen**: im Eintrag unter **Noten aus dem Übetool** ein Stück wählen, danach ganz oder einen Übeabschnitt. Umgekehrt im Stück: Menü ⋮, **In den Übeplan**.
 4. **Üben**: **Start** lässt die Zeit laufen und öffnet hinterlegte Noten. Danach im Übeplan **Fertig**. Oder nur das Kästchen abhaken, dann zählt die geplante Zeit. Das Buchsymbol öffnet nur die Noten.
 5. **Ändern oder löschen**: den Eintrag antippen.
 6. **Woche**: **Vorwoche übernehmen** kopiert Übesessions und Übungen der letzten Woche.
 7. **Übetagebuch**: zeigt Abgehaktes und bewertete Durchläufe, oben nach Kategorie wählbar.
 8. **Kategorien ändern**: umbenennen, sortieren, entfernen, hinzufügen. Einträge einer entfernten Kategorie bleiben unter „Weiteres“.
+
+## Belohnungen und eigene Ziele
+
+Freiwillig. Startseite, Kachel **Ziele**, dann **Einschalten**. Ausschalten geht dort ganz unten oder unter **Mehr → Belohnungen**; Punkte und Ziele bleiben gespeichert.
+
+1. **Punkte**: 1 je geübter Minute, 5 je Übung, 10 je Tempostufe, 20 je vollständiger Übesession, dazu Extrapunkte ab 3 Übetagen in Folge. Punkte werden nie abgezogen. Mit ihnen steigst du von „Einspielen“ bis „Meisterklasse“ auf.
+2. **Eigenes Ziel**: **+** neben **Meine Ziele**. Minuten, Tage oder Übungen zählen von selbst mit, auf Wunsch nur für ein Instrument. Ein freies Ziel wie „Wettbewerbsprogramm auswendig“ bestätigst du mit **Geschafft**. Termin und eigene Belohnung sind freiwillig.
+3. **Größe**: Klein 25, mittel 100, groß 300 Punkte. Bei Minuten richtet sie sich nach deinem Tagespensum, das du unten auf der Seite wählst.
+4. **Instrumente diese Woche**: Übezeit je Instrument und wann es zuletzt dran war. **Doppelt zählen** gibt für ein Instrument doppelte Minutenpunkte. Dafür im Übeplan bei der Übung das Instrument angeben; bewertete Durchläufe kennen es schon.
+5. **Stil der Feier**: „Bunt mit Karikaturen“ oder „Sportlich mit Wochenbilanz“. Gefeiert wird immer erst nach dem Üben.
 
 ## Stimmgerät
 

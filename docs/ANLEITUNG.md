@@ -243,8 +243,14 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 **Einzeln merken:**
 
 1. In **Üben** die Takte und das Tempo einstellen, **Abschnitt merken**, Namen eingeben.
-2. Der Abschnitt steht danach auf der Startseite. Ein Tipp stellt Takte, Tempo, Modus und Instrument wieder her. Änderungen am gewählten Abschnitt werden mitgespeichert.
+2. Der Abschnitt steht danach unter **Stücke → Meine Übeabschnitte**. Ein Tipp stellt Takte, Tempo, Modus und Instrument wieder her. Änderungen am gewählten Abschnitt werden mitgespeichert.
 3. Herunterladen: beim Stück **⋯ → Stück herunterladen (mit allem)**. Wieder einlesen: **Datei**. Alles auf einmal: **Mehr → Sicherung speichern**.
+
+**Löschen:**
+
+1. **Stücke → Meine Übeabschnitte**: an der Kachel auf **⋯** tippen oder die Kachel lange drücken (PC: Rechtsklick).
+2. **Abschnitt löschen**. Das Stück und die Noten bleiben erhalten.
+3. Vertippt? **Rückgängig** steht neun Sekunden lang unten.
 
 ## Android-Tablet
 

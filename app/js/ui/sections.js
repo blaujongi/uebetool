@@ -1,5 +1,5 @@
 // Mehrere Übeabschnitte auf einmal anlegen: Texteingabe mit Beispielen und sofortiger Vorschau
-import { h, fill, dialog, icon } from './dom.js'; import { parseSections, outline } from '../core/sections.js'; import { barRange, pieceName, rangeName } from '../core/naming.js'; import { uid } from '../core/model.js'; import { editCount } from './naming.js';
+import { h, fill, dialog, icon, undoToast } from './dom.js'; import { parseSections, outline } from '../core/sections.js'; import { barRange, pieceName, rangeName, sectionLabel } from '../core/naming.js'; import { uid } from '../core/model.js'; import { editCount } from './naming.js';
 const EXAMPLES = 'z. B. 3-13, 22-29, 18-32\nStart bis Doppelstrich, 7/8-Takt\nA bis 4. Takt in B\nZeile 3 und Takte 1-2 in Zeile 4';
 const HELP = [['Takte', '3-13 · Takt 7 · ab Takt 20 · 8 Takte ab Takt 5 · letzte 4 Takte'], ['Anfang und Ende', 'Start bis Takt 8 · Auftakt bis Takt 4 · Takt 20 bis Ende'], ['Doppelstrich', 'Start bis Doppelstrich · 1. Doppelstrich bis 2. Doppelstrich'], ['Taktart', '7/8-Takt · 3/4-Takt bis Ende'], ['Abschnitte', 'A · A bis C · A bis 4. Takt in B'], ['Zeilen und Seiten', 'Zeile 3 · 3. bis 4. Zeile · Takte 1-2 in Zeile 4 · Seite 2']];
 const span = (score, r) => { const [a, b] = barRange(score, r.lo, r.hi); return a === b ? `${a}` : `${a}-${b}`; };
@@ -20,3 +20,9 @@ export const askSections = (score, rows, oncount = () => {}) => dialog('Übeabsc
   let ok = []; const go = h('button.pri', { disabled: true, onclick: () => c(ok) }, icon('plus'), h('span', 'Anlegen')); const f = sectionInput({ score: () => score, rows, onchange: (l) => { ok = l; go.disabled = !l.length; go.lastChild.textContent = l.length > 1 ? `${l.length} Abschnitte anlegen` : 'Anlegen'; } }); setTimeout(() => f.input.focus(), 60);
   return [f, h('button', { style: 'margin-top:8px', onclick: async () => { if (await editCount(score)) { oncount(); f.refresh(); } } }, icon('list'), 'Taktzahlen ändern'), h('div.act', h('button', { onclick: () => c() }, 'Abbrechen'), go)];
 });
+/** Übeabschnitt löschen, mit „Rückgängig“. save: Stück speichern, after: Ansicht neu zeichnen */
+export async function dropSection(piece, s, save, after) {
+  const at = piece.sections.indexOf(s); if (at < 0) return; piece.sections.splice(at, 1); await save(); after(); undoToast(`Gelöscht: ${sectionLabel(piece.score, s).main}`, async () => { piece.sections.splice(at, 0, s); await save(); after(); });
+}
+/** Menü zu einem Übeabschnitt (⋯ oder langes Drücken) */
+export const sectionMenu = (piece, s, save, after, go) => { const l = sectionLabel(piece.score, s); return dialog(l.main, (c) => h('div.col', h('p.small.mut', { style: 'margin:0' }, l.sub), go ? h('button', { onclick: () => { c(); go(); } }, icon('play'), 'Üben') : null, h('button.danger', { onclick: () => { c(); dropSection(piece, s, save, after); } }, icon('trash'), 'Abschnitt löschen'), h('div.act', h('button', { onclick: () => c() }, 'Abbrechen')))); };

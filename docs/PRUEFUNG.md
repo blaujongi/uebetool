@@ -1,4 +1,4 @@
-# Prüfstand Version 0.17.0 (26.12.2026)
+# Prüfstand Version 0.18.0 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,11 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.18.0
+
+- **Übeabschnitt löschen** direkt an der Kachel über **⋯** oder langes Drücken, ebenso am Knopf unter **Üben → Takte**. Danach neun Sekunden lang **Rückgängig**, auch unter **Verwalten**; der Abschnitt kommt an dieselbe Stelle zurück. Verlässt man die Ansicht, bleibt er gelöscht. Geprüft bei 384×780 und 1096×1752 mit nachgestelltem Finger (`tests/e2e/loeschen.mjs`), nicht auf echten Geräten.
+- **Kurze Kachelnamen**: Takte groß, darunter Untertitel oder Titel und Tempo. Eigene Namen bleiben. Mehr als sechs Abschnitte über **Alle … zeigen**.
 
 ## Neu in 0.17.0
 

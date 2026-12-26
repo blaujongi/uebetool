@@ -21,6 +21,10 @@ export function baseName(s) {
 export function barRange(s, from = 0, to = s.measures.length - 1) { const n = (i) => s.measures[i]?.n || s.measures[i + 1]?.n || s.firstNumber || 1; return [n(from), Math.max(n(from), s.measures[to]?.n || n(from))]; }
 export const rangeName = (s, from, to) => { const [a, b] = barRange(s, from, to); return a === b ? `Takt ${a}` : `Takt ${a} - ${b}`; };
 export const pieceName = (s, from, to) => `${baseName(s)}, ${rangeName(s, from, to)}`;
+/** Kurze Beschriftung eines Übeabschnitts: eigener Name oder die Takte groß, darunter das Stück (Untertitel vor Titel) */
+export function sectionLabel(s, sec) {
+  const last = s.measures.length - 1; const range = rangeName(s, Math.min(sec.from, last), Math.min(sec.to, last)); const own = !/(^|, )Takt \d+( - \d+)?$/.test(tidy(sec.name)); return { main: own ? tidy(sec.name) : range, sub: [own ? range : '', tidy(s.subtitle) || tidy(s.title) || 'Ohne Titel'].filter(Boolean).join(' · ') };
+}
 /** Welche Angaben noch offen sind. `score.none` merkt sich, was es bei diesem Stück ausdrücklich nicht gibt. */
 export const missing = (s) => ['title', 'subtitle', 'composer'].filter((k) => (k === 'title' && !s.none?.title && /^(ohne titel|neues stück)$/i.test(tidy(s.title))) || (!tidy(s[k]) && !s.none?.[k]));
 /** Dateiname: nur Zeichen entfernen, die auf Windows oder Android verboten sind */

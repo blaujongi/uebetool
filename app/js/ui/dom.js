@@ -10,6 +10,18 @@ export function h(sel, attrs, ...kids) {
 /** Inhalt ersetzen; leere Angaben (null, false) werden ausgelassen */
 export const fill = (e, ...kids) => e.replaceChildren(...kids.flat(9).filter((k) => k !== null && k !== undefined && k !== false && k !== ''));
 export function toast(msg, err = false, ms = 3800) { const t = h('div.toast' + (err ? '.err' : ''), msg); document.getElementById('toasts').append(t); setTimeout(() => t.remove(), err ? 7000 : ms); }
+/** Meldung mit „Rückgängig“; verschwindet beim Verlassen der Ansicht, damit nichts in ein inzwischen geändertes Stück zurückgeschrieben wird */
+export function undoToast(msg, undo, ms = 9000) {
+  const off = () => { clearTimeout(timer); removeEventListener('hashchange', off); t.remove(); }; const t = h('div.toast.undo', { role: 'status' }, h('span', msg), h('button', { onclick: () => { off(); undo(); } }, 'Rückgängig'));
+  const timer = setTimeout(off, ms); addEventListener('hashchange', off); document.querySelectorAll('.toast.undo').forEach((x) => x.remove()); document.getElementById('toasts').append(t);
+}
+/** Langes Drücken (Finger, Stift) oder Rechtsklick. Der Klick beim Loslassen gilt nicht: er träfe das eben geöffnete Menü und schlösse es */
+export function onHold(el, f) {
+  let at = 0; let timer = 0; let p = null; const stop = () => { clearTimeout(timer); p = null; };
+  const eat = (e) => { e.preventDefault(); e.stopImmediatePropagation(); }; const fire = (touch) => { stop(); if (Date.now() - at < 1000) return; at = Date.now(); if (touch) { addEventListener('click', eat, true); const end = () => { for (const k of ['pointerup', 'pointercancel']) removeEventListener(k, end, true); setTimeout(() => removeEventListener('click', eat, true), 80); }; for (const k of ['pointerup', 'pointercancel']) addEventListener(k, end, true); } f(); };
+  el.addEventListener('pointerdown', (e) => { stop(); if (e.pointerType === 'mouse') return; p = [e.clientX, e.clientY]; timer = setTimeout(() => fire(true), 550); }); el.addEventListener('pointermove', (e) => { if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 10) stop(); }); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(k, stop);
+  el.addEventListener('contextmenu', (e) => { e.preventDefault(); fire(!!p); }); el.classList.add('halten'); return el;
+}
 /**
  * Dialog; build(close) liefert Inhalt. Ergebnis über close(wert). Tippen daneben schließt nur reine Auswahldialoge, nie solche mit
  * Eingaben. back: Zurück-Taste und Esc; liefert back true, bleibt der Dialog offen.

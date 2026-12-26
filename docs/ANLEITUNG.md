@@ -27,6 +27,15 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 4. Das Diktat macht der Browser. Je nach Gerät braucht es Internet, und die Sprache wird dann online ausgewertet. Die Tastatur geht immer.
 5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Angaben**.
 
+## Screenshots und Dateien ins Übetool teilen
+
+1. **Einmal installieren**: Nur als App steht das Übetool im Android-Menü „Teilen“. Auf der Startseite **Installieren** antippen, oder in Chrome ⋮ → **Zum Startbildschirm hinzufügen** → **Installieren**. Deine Stücke bleiben dabei erhalten.
+2. **Teilen**: im Screenshot, in der Galerie, in MobileSheets oder in der Dateien-App **Teilen → Übetool**. Es gehen Bilder (auch mehrere auf einmal), PDF, MusicXML (.musicxml, .xml, .mxl) und Übetool-Stücke (.uebetool).
+3. Bilder und PDF landen gleich in der Fotoerkennung: **Fertig: … erkennen**. Notendateien und Übetool-Stücke öffnen sich direkt.
+4. **Fehlt es im Menü?** War das Übetool schon vor dem 26.12.2026 installiert, übernimmt Android neue Dateiarten erst nach einiger Zeit. Schneller geht es so: unter **Mehr → Sicherung** eine Sicherung speichern, das Übetool deinstallieren und neu installieren.
+5. **PC**: Dateien auf die Startseite ziehen oder einen Screenshot mit **Strg+V** einfügen.
+6. **Ohne Installieren**: **Foto oder PDF → Galerie**.
+
 ## Fotografierte Seiten gehen nicht verloren
 
 1. Jede Seite wird sofort gespeichert. Nach Zurück-Taste, Schließen oder Neustart steht unter **Stücke**: „2 aufgenommene Seiten warten noch“. **Weitermachen** bringt sie zurück.

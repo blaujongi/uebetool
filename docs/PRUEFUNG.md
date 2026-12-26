@@ -1,4 +1,4 @@
-# Prüfstand Version 0.14.0 (26.12.2026)
+# Prüfstand Version 0.14.1 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.14.1
+
+- **Teilen**: Android ordnet geteilte Dateien nur nach dem Dateityp zu, nicht nach der Endung. Das Manifest nennt deshalb jetzt auch die allgemeinen Typen, unter denen MusicXML und Übetool-Stücke ankommen. Die Art wird am Inhalt erkannt (`js/shared.js`), mehrere und gemischte Dateien gehen.
+- **Installieren**: Das Angebot des Browsers wurde meist verpasst, weil erst die Seite „Mehr“ darauf hörte. Jetzt ab dem Start (`js/install.js`), mit Hinweis auf der Startseite.
+- Am PC Hineinziehen und Strg+V. Geprüft mit `tests/e2e/teilen.mjs` (384 und 1560 Pixel) mit einem nachgestellten Teilen-Vorgang. **Nicht geprüft: das Teilen-Menü auf einem echten Android-Gerät.**
 
 ## Neu in 0.14.0
 

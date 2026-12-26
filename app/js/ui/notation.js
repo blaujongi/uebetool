@@ -1,5 +1,5 @@
 // Zeichnet das Notenmodell mit VexFlow (globales Skript vendor/vexflow-bravura.js) als SVG.
-import { contexts, eventTicks, timeTicks, stepIndex, fromStepIndex, keyAlter, PPQ, measureTicks } from '../core/model.js';
+import { contexts, eventTicks, timeTicks, stepIndex, fromStepIndex, keyAlter, openSlurs, PPQ, measureTicks } from '../core/model.js';
 import { tiedFrom } from '../core/musicxml.js'; import { staffNames, shortVoice } from '../core/choir.js';
 
 const MAJ = { '-7': 'Cb', '-6': 'Gb', '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#', 7: 'C#' };
@@ -47,7 +47,7 @@ export function drawScore(host, score, o = {}) {
     const fits = (limit) => { const out = []; let cur = null; let used = 0; for (const it of G) { if (!cur || used + it.w > limit) { cur = []; out.push(cur); used = head(it.mi, it.mi === from) + lead(it.mi === from); } cur.push(it); used += it.w; } return out; };
     let best = fits(room); if (best.length > 1) { let lo = W * 0.35; let hi = room; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; const t = fits(mid); if (t.length <= best.length) { best = t; hi = mid; } else lo = mid; } } systems.push(...best);
   }
-  const res = { host, box, notes: new Map(), bars: new Map(), systems: [], items: [], scale, part, score, pi };
+  const res = { host, box, notes: new Map(), bars: new Map(), systems: [], items: [], scale, part, score, pi, width: W + L, edit: !!o.headEdit };
   /** Merkt sich ein Zeichen, damit es im Editor eingekreist werden kann. ref: Takt- oder Ereignisnummer */
   const reg = (kind, ref, e, at) => { if (e) { (Array.isArray(e) ? e : [e]).forEach((x) => { x.dataset.el = kind + ':' + ref; }); } res.items.push({ kind, ref, els: Array.isArray(e) ? e : e ? [e] : [], ...at }); return e; }; res.reg = reg;
   const ties = []; let y = o.top ?? 0; if (from === 0 && (o.head || o.headEdit)) y += drawHead(box, score, W + 16, y, reg, o.headEdit);
@@ -89,7 +89,7 @@ export function drawScore(host, score, o = {}) {
         const beams = makeBeams(VF, v, { groups: beamGroups(VF, ctx[mi].time), ...(v.dir ? { stemDirection: v.dir } : {}), flatBeams: false });
         v.vf.draw(g, v.stave); beams.forEach((bm) => bm.setContext(g).draw());
         // Beim Balkensetzen dreht VexFlow die Ziffer auf die Balkenseite; hier gilt wieder die gewählte Seite, sonst rutscht sie in die Zeile darunter
-        v.tuplets.forEach(({ vf, id, loc }) => { vf.setTupletLocation(loc); const bs = vf.getNotes().map((n) => n.getBeam?.()); vf.setBracketed(!bs[0] || bs.some((x) => x !== bs[0])); const el = g.openGroup('tup'); vf.setContext(g).draw(); g.closeGroup(); const tx = [...el.querySelectorAll('text')]; const bb = tx[0]?.getBBox(); reg('tup', id, tx, { below: loc < 0, x: bb ? bb.x + bb.width / 2 : 0, y: +(tx[0]?.getAttribute('y') || 0) - 5 }); });
+        v.tuplets.forEach(({ vf, id, loc }) => { vf.setTupletLocation(loc); const bs = vf.getNotes().map((n) => n.getBeam?.()); vf.setBracketed(!bs[0] || bs.some((x) => x !== bs[0]) || bs[0].getNotes().length !== bs.length); const el = g.openGroup('tup'); vf.setContext(g).draw(); g.closeGroup(); const tx = [...el.querySelectorAll('text')]; const bb = tx[0]?.getBBox(); reg('tup', id, tx, { below: loc < 0, x: bb ? bb.x + bb.width / 2 : 0, y: +(tx[0]?.getAttribute('y') || 0) - 5 }); });
         for (const n of v.notes) {
           if (n.ghost) continue;
           const el = n.vf.getSVGElement?.(); if (el) { el.dataset.id = n.ev.id; if (n.ev.uns) el.classList.add('uns'); if (n.ev.hid) el.classList.add('hid'); }
@@ -225,14 +225,22 @@ function drawSpans(VF, g, box, score, part, res, from, to) {
       const o = e.k === 'n' ? e.ott || 0 : ott?.o || 0;
       if (ott && (o !== ott.o || ott.sys !== n.sys)) { oct(ott); ott = null; } if (o) { if (!ott) ott = { o, a: n, b: n, sys: n.sys }; ott.b = n; ott.y = Math.min(ott.y ?? 1e9, o > 0 ? Math.min(n.stave.getYForLine(0), ...n.ys) - 14 : -Math.max(n.stave.getYForLine(4), ...n.ys) - 20); }
     });
-    if (ott) oct(ott); while (open.length) { const s = open.pop(); slur(s, { x: s.x + 30, ys: s.ys, sys: s.sys, ev: s.ev, vf: s.vf, stave: s.stave }); }
+    if (ott) oct(ott); // Bogen läuft über den gezeigten Bereich hinaus: bis zum Rand. Fehlt sein Ende ganz, steht er nur im Editor.
+    const loose = openSlurs(part, vi); while (open.length) { const s = open.pop(); const k = loose.get(s.ev) || 0; if (k) loose.set(s.ev, k - 1); if (!k || res.edit) slur(s, { ...s, x: k ? s.x + 30 : res.width - 8 }, k ? ' offen' : ''); }
   }
-  function slur(a, b) {
+  function slur(a, b, cls = '') {
     // Seite: gewählt, sonst gegenüber den Hälsen; bei gemischten Hälsen darüber. Hals und Balken auf der Bogenseite werden umgangen.
     const form = a.ev.sp?.[b.ev.id] || {}; const span = [...res.notes.values()].filter((n) => n.vi === a.vi && n.ev.k === 'n' && !n.ev.gr && (n.sys > a.sys || (n.sys === a.sys && n.x >= a.x)) && (n.sys < b.sys || (n.sys === b.sys && n.x <= b.x))); const up = form.u ? form.u > 0 : span.some((n) => n.vf.getStemDirection?.() === -1) || (a.vf.getStemDirection?.() ?? 1) === -1; const s = up ? -1 : 1; const made = [];
     const edge = (n) => { const head = up ? Math.min(...n.ys) : Math.max(...n.ys); if (n.ev.k !== 'n' || !n.vf.hasStem?.() || (n.vf.getStemDirection() === 1) !== up) return head; const t = n.vf.getStemExtents().topY; return up ? Math.min(head, t) : Math.max(head, t); }; const Y = (n) => edge(n) + s * 9; let mid = null;
-    const arc = (x1, y1, x2, y2) => { const h = s * Math.min(24, 7 + Math.abs(x2 - x1) * 0.09); const inner = [...res.notes.values()].filter((n) => n.sys === a.sys && n.stave && n.x > x1 && n.x < x2 && n.vi === a.vi).map(edge); const lim = inner.length ? (up ? Math.min(...inner) - 6 : Math.max(...inner) + 6) : (y1 + y2) / 2; const peak = (y1 + y2) / 2 + h * 0.75; const k = (up ? Math.min(0, lim - peak) : Math.max(0, lim - peak)) * 1.3 + h + s * Math.max(form.h || 0, -Math.abs(h)); mid ||= { x: (x1 + x2) / 2, y: (y1 + y2) / 2 + k * 0.75 }; const c1 = x1 + (x2 - x1) * 0.25; const c2 = x1 + (x2 - x1) * 0.75; made.push(svgPath(box, `M${x1} ${y1} C${c1} ${y1 + k} ${c2} ${y2 + k} ${x2} ${y2} C${c2} ${y2 + k + s * 2.6} ${c1} ${y1 + k + s * 2.6} ${x1} ${y1}Z`, 'slur')); };
-    if (a.sys === b.sys) arc(a.x + 6, Y(a), b.x + 6, Y(b)); else { const S = res.systems; arc(a.x + 6, Y(a), res.width - 12, Y(a)); arc(S[b.sys].bars[0].x0 - 6, Y(b), b.x + 6, Y(b)); }
+    // Die Wölbung richtet sich nach den Noten unter dem Bogen, und zwar nur nach denen der eigenen Zeile
+    const arc = (sys, x1, y1, x2, y2) => {
+      const w = Math.max(1, x2 - x1); const at = (t) => y1 + (y2 - y1) * t; let k = 0;
+      for (const n of span) { if (n.sys !== sys || n.x <= x1 || n.x >= x2 - 6) continue; const t = (n.x + 6 - x1) / w; k = Math.max(k, s * (edge(n) + s * 6 - at(t)) / Math.max(0.5, 3 * t * (1 - t))); }
+      const h = Math.min(24, 7 + w * 0.09); k = s * (Math.max(k, h) + Math.max(form.h || 0, -h)); mid ||= { x: (x1 + x2) / 2, y: at(0.5) + k * 0.75 };
+      const c1 = x1 + w * 0.25; const c2 = x1 + w * 0.75; const u = at(0.25) + k; const v = at(0.75) + k; made.push(svgPath(box, `M${x1} ${y1} C${c1} ${u} ${c2} ${v} ${x2} ${y2} C${c2} ${v + s * 2.6} ${c1} ${u + s * 2.6} ${x1} ${y1}Z`, 'slur' + cls));
+    };
+    if (a.sys === b.sys) arc(a.sys, a.x + 6, Y(a), b.x + 6, Y(b));
+    else for (let q = a.sys; q <= b.sys; q++) { const bars = res.systems[q].bars; const free = (n) => n && Y(n); const row = span.filter((n) => n.sys === q); const l = q === a.sys; const r = q === b.sys; arc(q, l ? a.x + 6 : bars[0].x0 - 6, l ? Y(a) : free(row[0]) ?? Y(b), r ? b.x + 6 : Math.max(res.width - 2, (l ? a.x : 0) + 18), r ? Y(b) : l ? Y(a) : free(row[row.length - 1]) ?? Y(a)); }
     reg('slur', a.ev.id + '|' + b.ev.id, made, { below: !up, ends: [{ x: a.x + 6, y: Y(a) }, { x: b.x + 6, y: Y(b) }], mid, vi: a.vi, s, form });
   }
   function hair(h, n, dy) { const x1 = h.n.x + (h.n.ev.dyn ? 20 : 0); const x2 = n.sys === h.n.sys ? n.x - 2 : res.width - 14; const y = h.dy - 5; reg('hp', h.n.ev.id, svgPath(box, h.t === '<' ? `M${x2} ${y - 5} L${x1} ${y} L${x2} ${y + 5}` : `M${x1} ${y - 5} L${x2} ${y} L${x1} ${y + 5}`), { ends: [{ x: x1, y }, { x: x2, y }], vi: h.n.vi, to: n.ev.id }); void dy; }

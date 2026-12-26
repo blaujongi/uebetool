@@ -22,6 +22,6 @@ export function barRange(s, from = 0, to = s.measures.length - 1) { const n = (i
 export const rangeName = (s, from, to) => { const [a, b] = barRange(s, from, to); return a === b ? `Takt ${a}` : `Takt ${a} - ${b}`; };
 export const pieceName = (s, from, to) => `${baseName(s)}, ${rangeName(s, from, to)}`;
 /** Welche Angaben noch offen sind. `score.none` merkt sich, was es bei diesem Stück ausdrücklich nicht gibt. */
-export const missing = (s) => ['title', 'subtitle', 'composer'].filter((k) => (k === 'title' && /^(ohne titel|neues stück)$/i.test(tidy(s.title))) || (!tidy(s[k]) && !s.none?.[k]));
+export const missing = (s) => ['title', 'subtitle', 'composer'].filter((k) => (k === 'title' && !s.none?.title && /^(ohne titel|neues stück)$/i.test(tidy(s.title))) || (!tidy(s[k]) && !s.none?.[k]));
 /** Dateiname: nur Zeichen entfernen, die auf Windows oder Android verboten sind */
 export const fileName = (t) => tidy(String(t).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')).slice(0, 140).replace(/[. ]+$/, '') || 'Stueck';

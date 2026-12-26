@@ -1,5 +1,5 @@
 // Eine gemeinsame Zeitachse für Wiedergabe, Rhythmus, Metronom, Anzeige und Bewertung.
-import { accentGroups, accentLevels, groupings } from './metro.js'; import { eventTicks, measureTicks, soundingMidi, contexts, PPQ } from './model.js';
+import { accentGroups, accentLevels, groupings } from './metro.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ } from './model.js';
 
 /** Abspielreihenfolge der Takte innerhalb eines Bereichs. */
 export function playOrder(score, from = 0, to = score.measures.length - 1, repeats = false) {
@@ -65,7 +65,7 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
   const groups = new Map(); // Einsatzzeit → Gruppe (Akkorde über Stimmen hinweg)
   const nv = Math.max(...part.m.map((m) => m.v.length));
   for (let vi = 0; vi < nv; vi++) {
-    let open = []; let slur = 0; let grace = [];
+    let open = []; let slur = 0; let grace = []; const loose = openSlurs(part, vi); const starts = (ev) => (ev.sl || 0) - (loose.get(ev) || 0);
     bars.forEach((bar, bi) => {
       const v = part.m[bar.mi].v[vi]; let pos = bar.start;
       if (!v || (voices && !voices.includes(vi))) { open = []; return; }
@@ -73,7 +73,7 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
         const d = Math.round(eventTicks(ev, bar.len));
         if (ev.gr) { if (ev.k === 'n') grace.push(ev); continue; }
         if (ev.k !== 'n' || !ev.p.length) { open = []; pos += d; grace = []; continue; }
-        if (ev.sl) slur += ev.sl;
+        slur += starts(ev);
         const willSlur = slur - (ev.se || 0) > 0;
         const nextOpen = [];
         let g = null;
@@ -95,7 +95,7 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
               groups.set(pos, g);
             }
             if (!g.vs.includes(vi)) g.vs.push(vi);
-            g.ids.push(ev.id); g.ev0 ||= ev; g.toNext = willSlur; g.fromPrev = slur > 0 && !ev.sl;
+            g.ids.push(ev.id); g.ev0 ||= ev; g.toNext = willSlur; g.fromPrev = slur > 0 && !starts(ev);
             const a = articulation(ev, willSlur); if (g.art === 'plain') g.art = a;
             g.accent ||= (ev.art || []).some((x) => x === 'accent' || x === 'marcato');
             if (grace.length) g.grace.push(...grace.map((e) => ({ id: e.id, midi: soundingMidi(e.p[0], part, e) })));

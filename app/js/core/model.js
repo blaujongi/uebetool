@@ -56,6 +56,8 @@ export function baseTicks(d) {
   if (d.t) t = (t * d.t.m) / d.t.n;
   return t;
 }
+/** Bindebögen, deren Ende fehlt (vom Foto oft halb gelesen): Note → Zahl der offenen Bögen. Sie klingen nicht und stehen nur im Editor. */
+export function openSlurs(part, vi) { const open = []; for (const m of part.m) for (const e of m.v[vi]?.ev || []) { for (let k = 0; k < (e.se || 0); k++) open.pop(); for (let k = 0; k < (e.sl || 0); k++) open.push(e); } const out = new Map(); for (const e of open) out.set(e, (out.get(e) || 0) + 1); return out; }
 export const eventTicks = (ev, barTicks) => (ev.gr ? 0 : ev.full ? barTicks : baseTicks(ev.dur));
 export const timeTicks = (t) => (PPQ * 4 * t.b) / t.bt;
 

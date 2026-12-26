@@ -1,4 +1,4 @@
-import { PPQ, newEvent, newPart, uid, renumber, eventTicks, timeTicks, checkMeasures, SCHEMA, contexts, keyAlter, ottavaSemis, fromStepIndex, stepIndex } from './model.js';
+import { PPQ, openSlurs, newEvent, newPart, uid, renumber, eventTicks, timeTicks, checkMeasures, SCHEMA, contexts, keyAlter, ottavaSemis, fromStepIndex, stepIndex } from './model.js';
 import { parseXml, esc } from './xml.js';
 
 const TYPES = { breve: 0.5, whole: 1, half: 2, quarter: 4, eighth: 8, '16th': 16, '32nd': 32, '64th': 64 };
@@ -220,7 +220,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
     `<work><work-title>${esc(score.title || '')}</work-title></work>`, score.subtitle ? `<movement-title>${esc(score.subtitle)}</movement-title>` : '', `<identification>${score.composer ? `<creator type="composer">${esc(score.composer)}</creator>` : ''}<encoding><software>Uebetool</software></encoding></identification>`, '<part-list>'];
   score.parts.forEach((p, i) => out.push(`<score-part id="P${i + 1}"><part-name>${esc(p.name)}</part-name></score-part>`)); out.push('</part-list>');
   score.parts.forEach((p, pi) => {
-    out.push(`<part id="P${pi + 1}">`); const ctx = contexts(score, p); const ott = {}; let slurNo = 0;
+    out.push(`<part id="P${pi + 1}">`); const ctx = contexts(score, p); const ott = {}; let slurNo = 0; const loose = Array.from({ length: Math.max(...p.m.map((m) => m.v.length)) }, (_, i) => openSlurs(p, i));
     score.measures.forEach((m, mi) => {
       const pm = p.m[mi]; const bar = timeTicks(ctx[mi].time);
       out.push(`<measure number="${m.n}"${m.pickup || m.irr ? ' implicit="yes"' : ''}>`);
@@ -262,7 +262,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
             if (e.x) n.push('<notehead>x</notehead>'); n.push(st); const bm = !k && beams.get(e.id); if (bm) n.push(`<beam number="1">${bm}</beam>`);
             const N = []; if (prevTie) N.push('<tied type="stop"/>'); if (pp && e.tie) N.push('<tied type="start"/>');
             if (!k) {
-              for (let q = 0; q < (e.se || 0); q++) { N.push(`<slur type="stop" number="${Math.max(1, slurNo)}"/>`); slurNo = Math.max(0, slurNo - 1); } for (let q = 0; q < (e.sl || 0); q++) N.push(`<slur type="start" number="${++slurNo}"${e.sp && Object.values(e.sp)[0]?.u ? ` placement="${Object.values(e.sp)[0].u > 0 ? 'above' : 'below'}"` : ''}/>`);
+              for (let q = 0; q < (e.se || 0); q++) { N.push(`<slur type="stop" number="${Math.max(1, slurNo)}"/>`); slurNo = Math.max(0, slurNo - 1); } for (let q = 0; q < (e.sl || 0) - (loose[vi].get(e) || 0); q++) N.push(`<slur type="start" number="${++slurNo}"${e.sp && Object.values(e.sp)[0]?.u ? ` placement="${Object.values(e.sp)[0].u > 0 ? 'above' : 'below'}"` : ''}/>`);
               const g = e.dur.t?.g; if (g && !e.gr) { if (v.ev[ei - 1]?.dur.t?.g !== g) N.push(`<tuplet type="start" bracket="yes"${e.dur.t.pos ? ` placement="${e.dur.t.pos > 0 ? 'above' : 'below'}"` : ''}/>`); if (v.ev[ei + 1]?.dur.t?.g !== g) N.push('<tuplet type="stop"/>'); }
               const ar = (e.art || []).map((x) => ({ staccato: 'staccato', staccatissimo: 'staccatissimo', tenuto: 'tenuto', accent: 'accent', marcato: 'strong-accent', portato: 'detached-legato' }[x])).filter(Boolean).map((x) => `<${x}/>`); if (e.br) ar.push('<breath-mark/>');
               if (e.orn) N.push(`<ornaments><${{ trill: 'trill-mark', turn: 'turn', mordent: 'mordent', prall: 'inverted-mordent' }[e.orn]}/></ornaments>`);

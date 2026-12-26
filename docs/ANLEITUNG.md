@@ -23,7 +23,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 
 1. Jedes Stück heißt einheitlich: `Titel. Untertitel (Vorname NACHNAME), Takt x - y`. Fehlende Teile entfallen. Übeabschnitte bekommen denselben Namen mit ihrem Taktbereich.
 2. Titel, Untertitel und Komponist werden vom Foto gelesen oder vorab eingegeben: bei **Foto oder PDF** unter **Weitere Angaben**. Deine Eingabe hat Vorrang vor dem Foto.
-3. Was fehlt, fragt das Übetool vor dem Speichern einzeln ab. Tippe auf das **Mikrofon** im Feld und sprich, oder schreibe. Gibt es zum Beispiel keinen Untertitel, tippe auf **Kein Untertitel**, dann wird nicht mehr gefragt.
+3. **Instrument** steht oben und ist die einzige Pflichtangabe. Zuletzt benutzte Instrumente wählst du mit einem Tipp. Titel, Untertitel und Komponist schreibst oder diktierst du (Mikrofon). Gibt es eine Angabe nicht, tippe direkt am Feld auf **Ohne Titel**, **Kein Untertitel** oder **Unbekannt**. Nur was ganz leer bleibt, wird beim Speichern erfragt.
 4. Das Diktat macht der Browser. Je nach Gerät braucht es Internet, und die Sprache wird dann online ausgewertet. Die Tastatur geht immer.
 5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Angaben**.
 

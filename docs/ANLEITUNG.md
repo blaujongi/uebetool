@@ -91,7 +91,20 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 1. **Start** (Haus-Symbol) ist auf jeder Seite in der Leiste, daneben **Stücke**, **Metronom**, **Stimmgerät**, **Instrumente** und **Mehr**. Handy und Tablet hochkant: unten. Tablet quer und PC: am linken Rand.
 2. **Weiterüben** öffnet das zuletzt benutzte Stück.
-3. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übetagebuch. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
+3. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übeplan, Übetagebuch. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
+
+## Übeplan und Übetagebuch
+
+Startseite, Kachel **Übeplan**. Oben wechselst du zwischen **Tag**, **Woche** und **Übetagebuch**.
+
+1. **Übesession festlegen**: Beginn (freiwillig) und Dauer wählen, die Zeit mit **−** und **+** auf die Kategorien verteilen, Wochentage antippen, **Übernehmen**. Ohne Übesession geht es auch, dann planst du nur einzelne Übungen.
+2. **Übung eintragen**: **+** neben der Kategorie, Text frei schreiben oder diktieren, Minuten wählen. **Weitere** speichert und öffnet den nächsten Eintrag, **Eintragen** speichert und schließt.
+3. **Noten hinterlegen**: im Eintrag unter **Noten aus dem Übetool** ein Stück wählen, danach ganz oder einen Übeabschnitt. Umgekehrt im Stück: Menü ⋮, **In den Übeplan**.
+4. **Üben**: **Start** lässt die Zeit laufen und öffnet hinterlegte Noten. Danach im Übeplan **Fertig**. Oder nur das Kästchen abhaken, dann zählt die geplante Zeit. Das Buchsymbol öffnet nur die Noten.
+5. **Ändern oder löschen**: den Eintrag antippen.
+6. **Woche**: **Vorwoche übernehmen** kopiert Übesessions und Übungen der letzten Woche.
+7. **Übetagebuch**: zeigt Abgehaktes und bewertete Durchläufe, oben nach Kategorie wählbar.
+8. **Kategorien ändern**: umbenennen, sortieren, entfernen, hinzufügen. Einträge einer entfernten Kategorie bleiben unter „Weiteres“.
 
 ## Stimmgerät
 

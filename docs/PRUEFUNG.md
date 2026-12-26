@@ -1,4 +1,4 @@
-# Prüfstand Version 0.16.0 (26.12.2026)
+# Prüfstand Version 0.17.0 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -47,13 +47,19 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
 
+## Neu in 0.17.0
+
+- **Taktwechsel**: Jede Notenzeile wird nach gedruckten Taktangaben abgesucht (`js/erkennung/systems.py`, `scan_numbers`). Das dafür vorgesehene Modell von homr lief in der App bisher nicht, weil es im Browser nicht gefunden wurde. Geprüft an einer echten Seite mit acht Wechseln zwischen 5/4, 6/4 und C (alle richtig, keine Taktlänge mehr falsch), an einem vierstimmigen Chorsatz mit 3/4 und C und an drei weiteren Seiten ohne falsche Funde.
+- **Mehrtaktpausen** bekommen die darüber gedruckte Zahl vom selben Modell.
+- **6/8 statt 3/4**, wenn am Seitenanfang keine Taktart steht und punktierte Viertel den Schlag bilden (`guessCompound`).
+- **Gespeicherte Stücke**: „Taktzahlen von der Seite lesen“ berichtigt auch die Taktarten. Von Hand passend gestellte Takte bleiben (`takeTimes`, `tests/unit/taktwechsel.test.mjs`).
+
 ## Neu in 0.16.0
 
 - **Abschnittszeichen** (Studierziffern, Buchstaben) werden vom Bild gelesen (`js/marks.js`): im Rahmen, im Kreis, frei stehend nur als fortlaufende Reihe. Geprüft an einer echten Notenseite (alle 7 Zeichen am richtigen Takt) und an gemalten Seiten (`tests/e2e/abschnittszeichen.mjs`). Handschriftliche Zeichen und schlechte Fotos sind nicht geprüft.
 - **Zählung je Satz**: Ein Schlussstrich am Zeilenende beginnt einen neuen Satz. Ein Fehler in einem Satz verschiebt andere Sätze mit bekannter Zählung nicht.
 - **Taktzahlen nachträglich lesen** für gespeicherte Stücke mit Originalseite (`js/ui/reread.js`). Auf dem Prüfrechner rund 100 Sekunden je Seite, auf dem Tablet nicht gemessen.
 - **Einkreisen beim Üben** (`js/ui/encircle.js`): Rechteck, freihand, Antippen, zwei Finger verschieben; danach nur Start und Abschnitt speichern (`tests/e2e/umkreis.mjs`). Nur mit nachgestellten Berührungen geprüft.
-- Bekannte Grenze: Taktwechsel mitten in der Zeile, etwa 5/4 und 6/4 im Wechsel, werden nicht zuverlässig erkannt.
 
 ## Neu in 0.15.0
 

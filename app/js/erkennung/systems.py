@@ -11,6 +11,7 @@ from collections import Counter
 import numpy as np
 
 import homr.main as hm
+import homr.number_recognition as nr
 import homr.staff_parsing as sp
 from homr.model import MultiStaff
 from homr.music_xml_generator import XmlGeneratorArguments
@@ -208,12 +209,109 @@ def _box(staff, to_image):
     return [round(float(x)), round(float(y)), round(float(low - y) / 4, 1)]
 
 
+SCAN = 1.5  # Schrittweite der Suche nach Taktangaben in Linienabständen
+_numbers = []
+
+
+def number_reader():
+    """Das Zahlenmodell. nr._get_reader sucht eine Datei, die es im Browser nicht gibt; dort lädt der Ersatz für onnxruntime das Modell nach Namen."""
+    if not _numbers:
+        _numbers.append(nr.NumberReader(nr.model_path))
+    return _numbers[0]
+
+
+def scan_numbers(gray, lines):
+    """Zahlen einer Notenzeile: Taktangaben [(x, (Zähler, Nenner))] und Zahlen über Mehrtaktpausen [(x, Takte)].
+    Das Zahlenmodell sieht eine Zahl über mehrere Linienabstände hinweg, einzelne Treffer gelten nicht."""
+    left, right = nr._staff_extent(gray, lines)
+    xs = np.arange(left + 2 * lines.unit, right, SCAN * lines.unit)
+    readings = number_reader().read([nr.crop_at(gray, x, lines) for x in xs])
+    times = [(r.numerator, r.denominator) if r.numerator and r.denominator in nr.READ_DENOMINATORS and r.probability_time_signature >= 0.9 else None for r in readings]
+    counts = [r.count if r.count and r.probability_count >= 0.95 else None for r in readings]
+
+    def runs(values):
+        out = []
+        for value, group in itertools.groupby(zip(values, xs), key=lambda q: q[0]):
+            at = [x for _, x in group]
+            if value and len(at) > 1:
+                out.append((float(np.mean(at)), value))
+        return out
+
+    return runs(times), runs(counts)
+
+
+def fix_rests(symbols, counts, unit):
+    """Mehrtaktpausen bekommen die Zahl, die über ihnen gedruckt ist."""
+    for s in symbols:
+        x = nr._symbol_x(s)
+        if x is None or not nr._is_multirest(s.rhythm):
+            continue
+        near = min(counts, key=lambda c: abs(c[0] - x), default=None)
+        if near and abs(near[0] - x) < 10 * unit and near[1] > 1:
+            s.rhythm = f"rest_{near[1]}m"
+    return symbols
+
+
+def add_times(symbols, times, unit):
+    """Vom Transformer übersehene Taktangaben an ihrem Taktstrich einfügen, vorhandene berichtigen."""
+    symbols = list(symbols)
+    for x, (beats, kind) in times:
+        rhythm = f"timeSignature{beats}/{kind}"
+        at = [(i, nr._symbol_x(s)) for i, s in enumerate(symbols)]
+        old = [i for i, sx in at if sx is not None and symbols[i].rhythm.startswith("timeSignature") and abs(sx - x) < 3 * unit]
+        if old:
+            symbols[old[0]].rhythm = rhythm
+            continue
+        first = next((i for i, s in enumerate(symbols) if nr._is_timed(s)), len(symbols))
+        bars = [(i, sx) for i, sx in at if sx is not None and nr._is_barline(symbols[i]) and i > first and sx < x + unit]
+        if bars:
+            i, sx = max(bars, key=lambda b: b[1])
+            if x - sx > 6 * unit:
+                continue
+            i += 1
+        else:
+            # Am Zeilenanfang hinter Schlüssel und Vorzeichen
+            i = 0
+            while i < first and symbols[i].rhythm.startswith(("clef", "keySignature", "chord")):
+                i += 1
+        # Ankündigung der nächsten Zeile am Zeilenende: Danach steht kein Ton mehr
+        if not any(nr._is_timed(s) for s in symbols[i:]):
+            continue
+        # Im selben Takt steht schon eine Taktangabe, deren Ort ungenau gelesen ist
+        j = i
+        while j < len(symbols) and not nr._is_timed(symbols[j]) and not symbols[j].rhythm.startswith("timeSignature"):
+            j += 1
+        if j < len(symbols) and symbols[j].rhythm.startswith("timeSignature"):
+            symbols[j].rhythm = rhythm
+            continue
+        symbols.insert(i, EncodedSymbol(rhythm, coordinates=(x, lines_middle(symbols, x))))
+    return symbols
+
+
+def lines_middle(symbols, x):
+    """Höhe eines benachbarten Zeichens, damit die Taktangabe einen Ort im Bild hat"""
+    near = [(abs(nr._symbol_x(s) - x), float(np.asarray(s.coordinates).reshape(-1)[1])) for s in symbols if nr._symbol_x(s) is not None]
+    return min(near)[1] if near else 0.0
+
+
+def read_numbers(gray, symbols, staff):
+    """Ersetzt die Fassung von homr: Die ganze Zeile wird nach Taktangaben und Pausenzahlen abgesucht, unabhängig davon,
+    was der Transformer gesehen hat und wie gut die Taktstriche gefunden sind."""
+    if gray.ndim == 3:
+        gray = nr.cv2.cvtColor(gray, nr.cv2.COLOR_BGR2GRAY)
+    lines = nr.staff_lines(staff, gray.shape[0])
+    if lines is None:
+        return symbols
+    times, counts = scan_numbers(gray, lines)
+    return add_times(fix_rests(symbols, counts, lines.unit), times, lines.unit)
+
+
 def read(path, config, voices=0):
     """Liest eine Seite. alt: Fassungen mit anderer Zeilenzahl je System."""
     seen = []
     boxes = {}
     state = {"k": 0}
-    original = hm.repair_systems, sp.parse_staff_image
+    original = hm.repair_systems, sp.parse_staff_image, sp.read_numbers
 
     def repair(debug, rows):
         rows = original[0](debug, rows)
@@ -230,11 +328,11 @@ def read(path, config, voices=0):
         boxes[id(staff)] = _box(staff, kw.get("page_to_input_image") or (a[3] if len(a) > 3 else None))
         return symbols
 
-    hm.repair_systems, sp.parse_staff_image = repair, parse
+    hm.repair_systems, sp.parse_staff_image, sp.read_numbers = repair, parse, read_numbers
     try:
         staffs, title = hm.read_page(path, config)
     finally:
-        hm.repair_systems, sp.parse_staff_image = original
+        hm.repair_systems, sp.parse_staff_image, sp.read_numbers = original
     single = [(s, x) for s, x in sorted(seen, key=lambda q: q[0].min_y) if len(x) > 0]
     plain = len(single) > 0 and not any(s.is_grandstaff for s, _ in single)
     k = max(len(r.staffs) for r in state["rows"])

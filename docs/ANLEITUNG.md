@@ -58,7 +58,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 
 **Die Taktzahlen stimmen nicht**
 
-1. Schon gespeichertes Stück mit Originalseite: beim Stück **… → Taktzahlen von der Seite lesen**. Das dauert je Seite einige Minuten, Noten und Änderungen bleiben unberührt.
+1. Schon gespeichertes Stück mit Originalseite: beim Stück **… → Taktzahlen von der Seite lesen**. Das dauert je Seite einige Minuten und berichtigt auch die Taktarten, etwa 5/4 und 6/4 im Wechsel. Noten und eigene Änderungen bleiben.
 2. Im Notfall von Hand: **… → Taktzahlen wie gedruckt**. Eine gedruckte Zahl an einer Zeile genügt. Gezählt wird innerhalb des Satzes, in dem sie steht. Sätze mit bekannter Zählung bleiben, wie sie sind.
 
 ## Fotografierte Seiten gehen nicht verloren

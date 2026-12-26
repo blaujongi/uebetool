@@ -39,3 +39,20 @@ export function agreeKeys(score) {
     for (const st of new Set(m.v.map((v) => v.st))) { const own = new Set(); for (const v of m.v) if (v.st === st) for (const e of v.ev) if (e.k === 'n') for (const q of e.p) { const id = q.s + q.o; if (q.a !== keyAlter(old, q.s)) own.add(id); else if (!own.has(id)) q.a = keyAlter(k, q.s); } }
   })); return n;
 }
+
+/** Auf der Seite steht am Anfang keine Taktart und die Erkennung hat 3/4 gezählt: Punktierte Viertel als Schläge (Einsatz auf der Mitte, keiner auf der 3) sprechen für 6/8. */
+export function guessCompound(score) {
+  const M = score.measures; const t = M[0].time; if (t?.b !== 3 || t.bt !== 4) return false; let end = 1; while (end < M.length && !M[end].time) end++; let six = 0; let three = 0;
+  for (let mi = 0; mi < end; mi++) for (const p of score.parts) for (const v of p.m[mi].v) { const on = new Set(); let at = 0; for (const e of v.ev) { if (!e.gr) on.add(Math.round((at / PPQ) * 4) / 4); at += eventTicks(e, timeTicks(t)); } if (on.has(1.5) && !on.has(2)) six++; else if (on.has(2) && !on.has(1.5)) three++; }
+  if (six < 2 || six <= 2 * three) return false; M[0].time = { ...t, b: 6, bt: 8 }; return true;
+}
+
+/**
+ * Taktarten einer neuen Lesung in ein schon gespeichertes Stück übernehmen. Passt der Inhalt eines Takts zur bisherigen Taktart und nicht zur neuen,
+ * bleibt dort die bisherige: Sie ist dann von Hand richtiggestellt. Liefert die Zahl der Takte mit neuer Taktart.
+ */
+export function takeTimes(score, fresh) {
+  const M = score.measures; if (fresh.measures.length !== M.length) return 0; const near = (a, b) => Math.abs(a - b) <= 2; const alone = (v) => v.ev.length === 1 && v.ev[0].k === 'r' && (v.ev[0].full || (v.ev[0].dur.b === 1 && !v.ev[0].dur.d)); const old = contexts(score, score.parts[0]).map((c) => c.time); const now = contexts(fresh, fresh.parts[0]).map((c) => c.time); const same = (a, b) => a.b === b.b && a.bt === b.bt; let n = 0;
+  const pick = M.map((_, i) => { const lens = score.parts.flatMap((p) => p.m[i].v.filter((v) => v.ev.length && !alone(v)).map((v) => v.ev.reduce((a, e) => a + eventTicks(e, 0), 0))); const fits = (t) => lens.every((l) => near(l, timeTicks(t))); return same(old[i], now[i]) || (lens.length && fits(old[i]) && !fits(now[i])) ? old[i] : now[i]; });
+  pick.forEach((t, i) => { if (!same(t, old[i])) { n++; for (const p of score.parts) for (const v of p.m[i].v) if (alone(v)) v.ev[0].full = true; } if (!i || !same(t, pick[i - 1])) M[i].time = same(t, old[i]) && M[i].time ? M[i].time : clone(t); else if (M[i].time && !same(old[i], t)) delete M[i].time; else if (M[i].time && i && same(t, pick[i - 1]) && !same(old[i], old[i - 1])) delete M[i].time; }); return n;
+}

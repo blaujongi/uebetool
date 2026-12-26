@@ -1,11 +1,11 @@
 // Übeplan (Tag, Woche) und Übetagebuch mit denselben Kategorien
-import { h, fill, icon, head, toast, dialog, confirmBox, fmtTime, num, select } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { showResult } from './result.js';
+import { h, fill, icon, head, toast, dialog, confirmBox, fmtTime, num, select } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { celebrate, goalsView, rewardState } from './reward.js'; import { showResult } from './result.js';
 import { all, del, setting, saveSetting } from '../store.js'; import { uid } from '../core/model.js';
 import { rangeName, baseName } from '../core/naming.js'; import { CATS, dayKey, dayDate, addDays, weekOf, planned, practised, inOrder, byCategory, copyItems, diary, spread, timeline, clockAdd, sessionsOf, itemsIn } from '../core/plan.js';
 
 const KEY = 'plan:'; const SES = 'planSession:'; const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const short = (k) => dayDate(k).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }); const weekday = (k) => DAYS[(dayDate(k).getDay() + 6) % 7];
-const TITLE = { tag: 'Übeplan', woche: 'Übeplan', tagebuch: 'Übetagebuch' };
+const TITLE = { tag: 'Übeplan', woche: 'Übeplan', tagebuch: 'Übetagebuch', ziele: 'Ziele' };
 
 export async function mount(root, tab = 'tag') {
   const days = {}; const frames = {}; for (const s of await all('settings')) if (s.id.startsWith(KEY)) days[s.id.slice(KEY.length)] = s.v; else if (s.id.startsWith(SES)) frames[s.id.slice(SES.length)] = sessionsOf(s.v);
@@ -79,8 +79,8 @@ export async function mount(root, tab = 'tag') {
 
   /* ---------- Üben ---------- */
   const setRun = async (v) => { run = v; told = false; if (v) await saveSetting('planLauf', v); else await del('settings', 'planLauf'); };
-  const finish = async (k, id, secs) => { if (run?.id === id) await setRun(null); await save(k, items(k).map((x) => (x.id === id ? { ...x, done: { at: Date.now(), secs } } : x))); draw(); };
-  const begin = async (k, x) => { if (run) { const r = run; await finish(r.day, r.id, (Date.now() - r.at) / 1000); } await setRun({ day: k, id: x.id, at: Date.now() }); if (pieceOf(x)) { openNotes(x, 'ueben'); return; } draw(); };
+  const finish = async (k, id, secs, quiet = false) => { if (run?.id === id) await setRun(null); await save(k, items(k).map((x) => (x.id === id ? { ...x, done: { at: Date.now(), secs } } : x))); draw(); if (!quiet) await celebrate(); };
+  const begin = async (k, x) => { if (run) { const r = run; await finish(r.day, r.id, (Date.now() - r.at) / 1000, true); } await setRun({ day: k, id: x.id, at: Date.now() }); if (pieceOf(x)) { openNotes(x, 'ueben'); return; } draw(); };
   const undone = async (k, id) => { await save(k, items(k).map((x) => { if (x.id !== id) return x; const { done, ...y } = x; return y; })); draw(); };
   const clock = h('b.uhr'); const tick = () => { const x = run && items(run.day).find((y) => y.id === run.id); if (!x) return; const s = Math.max(0, (Date.now() - run.at) / 1000); clock.textContent = `${fmtTime(s)} von ${x.min} min`; clock.classList.toggle('um', s >= x.min * 60); if (s >= x.min * 60 && !told) { told = true; if (s < x.min * 60 + 5) { navigator.vibrate?.(300); toast(`${x.min} Minuten sind um: ${x.text}`); } } };
   const running = () => { const x = run && items(run.day).find((y) => y.id === run.id); if (!x) return null; tick(); return h('div.lauf', h('span.grow', h('b', x.text), clock), pieceOf(x) ? h('button', { onclick: () => openNotes(x, 'ueben') }, icon('book'), 'Noten') : null, h('button', { onclick: async () => { await setRun(null); draw(); } }, 'Abbrechen'), h('button.pri', { onclick: () => { const r = run; finish(r.day, r.id, (Date.now() - r.at) / 1000); } }, icon('check'), 'Fertig')); };
@@ -118,8 +118,10 @@ export async function mount(root, tab = 'tag') {
     return [h('div.chips.filter', [['', 'Alle'], ...cats.map((c) => [c.id, c.name])].map(([v, l]) => h('button.tog' + (only === v ? '.on' : ''), { 'aria-pressed': String(only === v), onclick: () => { only = v; draw(); } }, l))),
       shown.length ? shown.map((d) => h('section.katbox', h('h2', h('span.grow', dayDate(d.day).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })), only ? null : h('span.small.mut', `${Math.max(1, Math.round(d.secs / 60))} min`)), h('ul', d.entries.map((e) => row(e, d))))) : h('p.empty', only ? 'In dieser Kategorie steht noch nichts.' : 'Noch nichts geübt. Was du im Übeplan abhakst und jeder bewertete Durchlauf erscheint hier.'), h('div.row.unten', h('button.ghost', { onclick: editCats }, icon('pen'), 'Kategorien ändern'))];
   };
-  const draw = () => fill(body, h('div.ttabs', [['tag', 'Tag'], ['woche', 'Woche'], ['tagebuch', 'Übetagebuch']].map(([k, l]) => h('button' + (tab === k ? '.on' : ''), { 'aria-pressed': String(tab === k), onclick: () => { location.hash = '#/plan/' + k; } }, l))), { tag: dayView, woche: weekView, tagebuch: diaryView }[tab]());
-  root.append(h('div.page.plan', title, body)); draw(); const t = setInterval(tick, 1000);
+  const prize = await rewardState(); let goals = [];
+  const redraw = async () => { goals = await goalsView(redraw); draw(); };
+  const draw = () => fill(body, h('div.ttabs', [['tag', 'Tag'], ['woche', 'Woche'], ['tagebuch', 'Übetagebuch'], prize?.on === false && tab !== 'ziele' ? null : ['ziele', 'Ziele']].filter(Boolean).map(([k, l]) => h('button' + (tab === k ? '.on' : ''), { 'aria-pressed': String(tab === k), onclick: () => { location.hash = '#/plan/' + k; } }, l))), { tag: dayView, woche: weekView, tagebuch: diaryView, ziele: () => goals }[tab]());
+  root.append(h('div.page.plan', title, body)); if (tab === 'ziele') await redraw(); else draw(); const t = setInterval(tick, 1000);
   const from = sessionStorage.getItem('planNoten'); sessionStorage.removeItem('planNoten'); if (from && pieces.some((p) => p.id === from)) edit(null, day, (cats.find((c) => c.id === 'solo') || cats[0]).id, from);
   return () => { clearInterval(t); stopDictation(); };
 }

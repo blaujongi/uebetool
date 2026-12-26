@@ -106,7 +106,7 @@ export async function practice(ctx) {
   const stop = async (quiet) => {
     if (player?.running) player.stop(); player = null; if (session) { const s = session; session = null; const r = s.stop(); fill(H.streak, ); H.meter.firstChild.style.width = 0;
       const rec = { id: uid('ses'), piece: piece.id, title: baseName(score()), part: LN.length ? mine().name : part().name, at: Date.now(), secs: r.secs, inst: prof().id, instName: prof().name, from: label(st.from), to: label(st.to), program: s.o.program, rules: s.rules || s.o.rules, input: st.input, beat: st.beat, click: st.click, latency: s.lat, source: SOURCE_NAME[activeSource(prof())], ok: r.ok, bad: r.bad, unsure: r.unsure, extra: r.extra, notes: r.notes, passes: r.passes, bars: r.bars, best: Math.max(0, ...r.passes.filter((q) => q.result === 'erfolg').map((q) => q.bpm)), detail: s.lastDetail || null };
-      if (r.passes.length) { await put('sessions', rec); await saveSetting('lastSession', rec.id); } if (!quiet) { if (r.passes.length) showResult(rec); else toast(`Beendet nach ${fmtTime(r.secs)} Minuten. Kein vollständiger Durchlauf, daher keine Auswertung.`); } }
+      if (r.passes.length) { await put('sessions', rec); await saveSetting('lastSession', rec.id); } if (!quiet) { if (r.passes.length) showResult(rec).then(async () => (await import('./reward.js')).celebrate()); else toast(`Beendet nach ${fmtTime(r.secs)} Minuten. Kein vollständiger Durchlauf, daher keine Auswertung.`); } }
     cancelAnimationFrame(raf); H.bar.textContent = '–'; H.pulse.className = 'pulse'; cursor.setAttribute('height', 0); if (!quiet) side();
   };
 

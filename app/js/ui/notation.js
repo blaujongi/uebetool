@@ -127,8 +127,10 @@ export function drawScore(host, score, o = {}) {
     const [t0, x0] = A[i]; const [t1, x1] = A[i + 1] || [b.len, b.x + b.w - 4]; return { x: x0 + (x1 - x0) * Math.min(1, Math.max(0, (tick - t0) / Math.max(1, t1 - t0))), bar: b };
   };
   res.toLocal = (e) => { const r = svg.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * (W + 16), y: ((e.clientY - r.top) / r.height) * (y + 10) }; };
-  res.hit = (p) => {
-    let best = null; for (const [id, n] of res.notes) { const b = res.bars.get(n.mi); if (p.y < b.y - 4 || p.y > b.y + b.h + 4) continue; const dy = Math.min(...n.ys.map((v) => Math.abs(v - p.y))); const d = Math.hypot((n.x + 6 - p.x) * 1.3, dy * 0.6); if (d < Math.max(20, 24 / scale) && (!best || d < best.d)) best = { d, id, n, pk: n.ys.map((v, i) => [Math.abs(v - p.y), i]).sort((a, c) => a[0] - c[0])[0][1] }; }
+  /** Nächste Note am Finger; wide = großzügig, wenn nur Noten gemeint sein können */
+  res.hit = (p, wide = false) => {
+    const far = wide ? 38 / scale : Math.max(20, 24 / scale); const over = wide ? 12 : 4;
+    let best = null; for (const [id, n] of res.notes) { const b = res.bars.get(n.mi); if (p.y < b.y - over || p.y > b.y + b.h + over) continue; const dy = Math.min(...n.ys.map((v) => Math.abs(v - p.y))); const d = Math.hypot((n.x + 6 - p.x) * 1.3, dy * 0.6); if (d < far && (!best || d < best.d)) best = { d, id, n, pk: n.ys.map((v, i) => [Math.abs(v - p.y), i]).sort((a, c) => a[0] - c[0])[0][1] }; }
     return best;
   };
   res.barAt = (p) => { for (const b of res.bars.values()) if (p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h) return b; return null; };

@@ -124,6 +124,11 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 2. **Dazwischen auch** füllt die Lücken zwischen erster und letzter Note.
 3. Änderung wählen, zum Beispiel **Sextole**. Der nächste Tipp beginnt eine neue Auswahl. **Mehrere** noch einmal antippen beendet das Wählen.
 
+## Note oder ganzer Takt
+
+- **Noten** oder **Zeichen**: Ein Tipp wählt die nächste Note.
+- **Takt**: Ein Tipp wählt den ganzen Takt, etwa für Taktart oder Doppelstrich. Zurück geht es mit **Noten**.
+
 ## Einkreisen, löschen, ändern
 
 1. Reiter **Bearbeiten**. Mit dem **Stift** direkt einkreisen, mit dem **Finger** vorher auf **Einkreisen** tippen.

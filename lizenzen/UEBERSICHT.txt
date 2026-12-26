@@ -1,0 +1,72 @@
+ÜBETOOL – LIZENZÜBERSICHT (Stand 24.12.2026)
+
+Eigener Code des Übetools
+  Für den eigenen Code ist noch keine Lizenz festgelegt. Das entscheidet der Betreiber.
+
+Notenerkennung (app/omr)
+  homr, unveränderter Quellcode in homr-src.zip
+  Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0
+  Mit zusätzlicher Erlaubnis für Apps: homr-app-ausnahme.txt. Volltext: homr-AGPL-3.0.txt
+  Erkennungsmodelle: homr model weights by the homr contributors,
+  https://github.com/liebharc/homr, licensed under CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/). Die Dateien wurden nur in Teile
+  unter 20 MB zerlegt, inhaltlich nicht verändert. Siehe homr-modelle.txt
+
+Laufzeit der Notenerkennung
+  Pyodide 314.0.8            MPL 2.0        https://github.com/pyodide/pyodide
+  CPython-Standardbibliothek PSF License    https://docs.python.org/3/license.html
+  NumPy 2.4.6                BSD-3-Clause   https://numpy.org
+  OpenCV / opencv-python     Apache 2.0/MIT https://github.com/opencv/opencv-python
+  Pillow 12.2.0              MIT-CMU (HPND) https://python-pillow.github.io
+  typing_extensions 4.15.0   PSF License    https://github.com/python/typing_extensions
+  ONNX Runtime Web 1.31.1    MIT            https://github.com/microsoft/onnxruntime
+  Die vollständigen Lizenztexte der Python-Pakete liegen in den .whl-Dateien.
+
+Texterkennung für Überschrift, Komponist und Tempo (app/omr/tess)
+  Tesseract.js 7.0.0, tesseract.js-core 7.0.0, Sprachdaten Deutsch (tessdata)
+                             Apache 2.0     https://github.com/naptha/tesseract.js
+  Volltext: tesseract-Apache-2.0.txt
+
+Notensatz
+  VexFlow 5.12               MIT            https://github.com/vexflow/vexflow
+  Schrift Bravura            SIL OFL 1.1    Steinberg Media Technologies GmbH
+  Schrift Academico          SIL OFL 1.1    Steinberg Media Technologies GmbH
+  (OFL-Volltext: https://openfontlicense.org)
+
+PDF lesen (app/vendor/pdf)
+  PDF.js 6.5.438             Apache 2.0     https://github.com/mozilla/pdf.js
+  mit OpenJPEG, JBIG2 (PDFium), qcms sowie den Schriften Foxit und Liberation
+  Volltexte: pdfjs.txt
+
+Sonstiges
+  fflate 0.8.4               MIT            https://github.com/101arrowz/fflate
+
+Gesangsklänge (app/samples/chor-*)
+  VocalSet: A Singing Voice Dataset, Version 1.2, von Julia Wilkins, Prem Seetharaman,
+  Alison Wahl und Bryan Pardo (Northwestern University)
+  https://doi.org/10.5281/zenodo.1442513, CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/)
+  Geändert: Einzeltöne geschnitten, umgestimmt, gestreckt und je Stimmlage zu Gruppen
+  aus bis zu vier Stimmen gemischt, mit etwas Raumklang (tools/build-samples-chor.py)
+
+Instrumentenklänge (app/samples)
+  Musical Instrument Samples (MIS), University of Iowa Electronic Music Studios, Lawrence Fritts
+    Tuba, Horn, Klarinette, Oboe, Querflöte, Trompete, Posaune, Fagott
+    Angabe des Anbieters: "freely available on this website and may be downloaded and used
+    for any projects, without restrictions" (abgerufen am 24.12.2026)
+    https://theremin.music.uiowa.edu/MIS.html
+  Unter CC0 1.0 (gemeinfrei, Weitergabe ohne Bedingungen):
+  VSCO 2 Community Edition, Versilian Studios
+    einzelne ergänzende Töne für Tuba, Horn, Querflöte, Posaune und Fagott
+    https://github.com/sgossner/VSCO-2-CE
+  Versilian Community Sample Library (VCSL), Versilian Studios
+    Saxophon, Klavier (Steinway B), Holzblock, kleine Trommel
+    https://github.com/sgossner/VCSL
+  Die Töne wurden gekürzt, gestimmt, in der Lautstärke angeglichen und in MP3 umgewandelt.
+  Signalton und weicher Klick werden in der App berechnet.
+
+Noten
+  Das Beispielstück und alle Übungsstücke der Prüfungen wurden für das Übetool geschrieben.
+
+YouTube
+  Videos laufen im eingebetteten YouTube-Player. Es gelten die Bedingungen von YouTube.

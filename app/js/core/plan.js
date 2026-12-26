@@ -2,10 +2,10 @@
 
 /** Vorgaben; Namen und Reihenfolge lassen sich ändern, die Kennung bleibt */
 export const CATS = [
-  { id: 'grund', name: 'Grundlagen', sub: 'Klang und Intonation' },
-  { id: 'technik', name: 'Technik', sub: 'Bindungen, Tonleitern' },
-  { id: 'etuede', name: 'Etüden', sub: '' },
-  { id: 'stueck', name: 'Stücke', sub: '' },
+  { id: 'grund', name: 'Grundlagen (Klang und Intonation)' },
+  { id: 'technik', name: 'Grundlagen (Technik)' },
+  { id: 'solo', name: 'Solostücke' },
+  { id: 'etuede', name: 'Etüden' },
 ];
 const two = (n) => String(n).padStart(2, '0');
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
@@ -24,8 +24,29 @@ export function byCategory(items, cats) {
   const known = new Set(cats.map((c) => c.id));
   const groups = cats.map((cat) => ({ cat, items: inOrder(items.filter((x) => x.cat === cat.id)) }));
   const rest = items.filter((x) => !known.has(x.cat));
-  return rest.length ? [...groups, { cat: { id: '', name: 'Weiteres', sub: '' }, items: inOrder(rest) }] : groups;
+  return rest.length ? [...groups, { cat: { id: '', name: 'Weiteres' }, items: inOrder(rest) }] : groups;
 }
+/* ---------- Übesession: Beginn (freiwillig), Dauer und Minuten je Kategorie ---------- */
+/** Uhrzeit „17:00“ plus Minuten */
+export const clockAdd = (time, min) => { const [a, b] = time.split(':').map(Number); const t = (a * 60 + b + min + 1440) % 1440; return `${two(Math.floor(t / 60))}:${two(t % 60)}`; };
+/** Dauer nach Gewichten in Fünf-Minuten-Schritten verteilen; die Summe stimmt immer genau */
+export function spread(total, weights) {
+  const ids = Object.keys(weights).filter((k) => weights[k] > 0); const sum = ids.reduce((s, k) => s + weights[k], 0); const out = Object.fromEntries(Object.keys(weights).map((k) => [k, 0]));
+  if (!sum) return out;
+  const units = Math.floor(total / 5); const want = ids.map((k) => [k, (units * weights[k]) / sum]); let left = units;
+  for (const [k, w] of want) { out[k] = Math.floor(w) * 5; left -= Math.floor(w); }
+  for (const [k] of want.sort((a, b) => (b[1] % 1) - (a[1] % 1)).slice(0, left)) out[k] += 5;
+  out[ids[0]] += total % 5; return out;
+}
+/** Zeitlicher Ablauf: je Kategorie ein Block, darin die Übungen nacheinander; rest = noch freie (oder fehlende) Minuten */
+export function timeline(ses, items, cats) {
+  let at = 0; const time = (m) => (ses.start ? clockAdd(ses.start, m) : '');
+  return byCategory(items, cats).map(({ cat, items: list }) => {
+    const min = ses.share[cat.id] || 0; const from = at; at += min; let t = from;
+    return { cat, min, from: time(from), to: time(at), rest: min - planned(list), items: list.map((item) => { const x = { item, from: min ? time(t) : '' }; t += item.min; return x; }) };
+  });
+}
+
 /** Kopien für andere Tage oder Wochen: ohne Erledigt-Vermerk und ohne das, was dort schon steht */
 export function copyItems(from, to, uid) {
   const same = (a, b) => a.cat === b.cat && a.text === b.text && a.min === b.min && (a.time || '') === (b.time || '');
@@ -33,9 +54,9 @@ export function copyItems(from, to, uid) {
 }
 /**
  * Übetagebuch: Erledigtes aus dem Plan und bewertete Durchläufe, neueste Tage zuerst. Ein Durchlauf bekommt die Kategorie, unter der
- * das Stück an dem Tag geplant war, sonst „Stücke“. Die Zeit eines Stücks, das als erledigt eingetragen ist, zählt nicht doppelt.
+ * das Stück an dem Tag geplant war, sonst „Solostücke“. Die Zeit eines Stücks, das als erledigt eingetragen ist, zählt nicht doppelt.
  */
-export function diary(days, sessions, fallback = 'stueck') {
+export function diary(days, sessions, fallback = 'solo') {
   const out = new Map(); const at = (k) => { if (!out.has(k)) out.set(k, { day: k, secs: 0, entries: [] }); return out.get(k); };
   for (const [k, items] of Object.entries(days)) for (const x of items) if (x.done) { const d = at(k); d.secs += x.done.secs; d.entries.push({ kind: 'plan', at: x.done.at, cat: x.cat, text: x.text, secs: x.done.secs, item: x }); }
   for (const s of sessions) {

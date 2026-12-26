@@ -166,7 +166,12 @@ svg .grip{fill:#fff;stroke:#0b62c4;stroke-width:2.5;cursor:grab}svg .aim{fill:no
 
 /* Übeplan und Übetagebuch */
 .kat { width: 11px; height: 11px; border-radius: 50%; flex: none; background: #8b8a82; display: inline-block; }
-.k1 { background: #17713c; } .k2 { background: #b0460a; } .k3 { background: #75399c; } .k4 { background: #1c5fa6; } .k5 { background: #a8850c; } .k6 { background: #0d7c86; }
+.plan .k1, dialog .k1 { background: #17713c; }
+.plan .k2, dialog .k2 { background: #b0460a; }
+.plan .k3, dialog .k3 { background: #75399c; }
+.plan .k4, dialog .k4 { background: #1c5fa6; }
+.plan .k5, dialog .k5 { background: #a8850c; }
+.plan .k6, dialog .k6 { background: #0d7c86; }
 .blaettern { display: flex; align-items: center; gap: 4px; min-height: 52px; }
 .blaettern > div { flex: 1; min-width: 0; text-align: center; line-height: 1.25; }
 .blaettern > div > * { display: block; }
@@ -176,7 +181,25 @@ svg .grip{fill:#fff;stroke:#0b62c4;stroke-width:2.5;cursor:grab}svg .aim{fill:no
 .katbox + .katbox { margin-top: 8px; }
 .kats .katbox + .katbox { margin-top: 0; }
 .katbox h2 { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; font-size: 16px; }
-.katbox h2 small { font-weight: 400; color: var(--mut); margin-left: 8px; font-size: 13.5px; }
+.katbox h2 small { display: block; font-weight: 400; color: var(--mut); font-size: 13.5px; }
+.katbox h2 { line-height: 1.25; }
+.plan .offen, .planform .offen { color: var(--warn); font-weight: 600; }
+.anteile { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; margin: 4px 0; }
+.session { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 8px 12px; }
+.session .row span { display: inline-flex; gap: 8px; align-items: center; }
+.oben { margin: 0 0 8px; }
+.anteil { display: flex; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--line); }
+.anteil .grow { line-height: 1.2; font-size: 15px; }
+.anteil small { display: block; font-size: 13px; }
+.anteil button { width: 44px; padding: 0; font-size: 22px; }
+.anteil b { min-width: 26px; text-align: center; }
+.woche .anteile { margin-right: 8px; }
+.planform + .act { gap: 6px; }
+.planform + .act button { padding: 8px 11px; }
+.summe { min-height: 52px; border-top: 1px solid var(--line); }
+.planform .voice + .chips { margin-top: 6px; }
+.planform .kat2 { display: grid; grid-template-columns: 1fr 1fr; }
+.planform .kat2 .tog { min-width: 0; line-height: 1.15; font-size: 14.5px; }
 .katbox ul { list-style: none; margin: 0; padding: 0; }
 .plan .add { min-width: 44px; padding: 0; color: var(--pri); }
 .eintrag { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); min-height: 52px; }
@@ -187,6 +210,8 @@ svg .grip{fill:#fff;stroke:#0b62c4;stroke-width:2.5;cursor:grab}svg .aim{fill:no
 .haken::before { content: ''; width: 24px; height: 24px; border: 2px solid var(--mut); border-radius: 7px; }
 .haken[aria-pressed=true]::before { display: none; }
 .haken[aria-pressed=true] svg { width: 24px; height: 24px; padding: 3px; border-radius: 7px; background: var(--ok); color: #fff; }
+.eintrag .hinterlegt { color: var(--pri); }
+.notenauf { min-width: 44px; padding: 0; color: var(--pri); }
 .los { padding: 0 12px; font-size: 14.5px; }
 .lauf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: 14px; background: var(--pri2); }
 .lauf .grow { flex: 1 1 180px; display: flex; flex-direction: column; line-height: 1.3; }

@@ -8,6 +8,11 @@ export function upgradePiece(p) { p.ink ||= { score: [], pages: {} }; p.ink.scor
 /** Einmal je Start: ältere Stücke auf die einheitliche Bezeichnung bringen. Nur der Anzeigename ändert sich. */
 /** Zuletzt benutzte Instrumente der eigenen Stücke, neueste zuerst */
 export async function recentInsts(n = 3) { const l = (await all('pieces')).sort((a, b) => (b.updated || 0) - (a.updated || 0)); return [...new Set(l.flatMap((p) => p.score.parts.map((q) => q.inst)).filter(Boolean))].slice(0, n); }
+/** Eigene Instrumente aus Stücken, Übeplan und Übungen als [Kennung, Name] */
+export async function myInsts() {
+  const ids = new Set(await recentInsts(8)); for (const s of await all('settings')) if (s.id.startsWith('plan:')) for (const x of s.v) if (x.inst) ids.add(x.inst); for (const s of await all('sessions')) if (s.inst) ids.add(s.inst);
+  return (await profiles()).filter((p) => ids.has(p.id)).map((p) => [p.id, p.name]);
+}
 export async function renamePieces() { for (const p of await all('pieces')) { const t = pieceName(p.score); if (t !== p.title) { p.title = t; await put('pieces', p); } } }
 export const loadPiece = async (id) => { const p = await get('pieces', id); return p && upgradePiece(p); };
 export async function copyPiece(p, title) { const c = structuredClone(p); c.id = uid('st'); c.score.id = uid('s'); c.score.title = title || (p.score.title || 'Ohne Titel') + ' (Kopie)'; c.title = pieceName(c.score); c.created = c.updated = Date.now(); c.copyOf = p.title; const map = {}; for (const b of blobIds(p)) { const x = await getBlob(b); if (x) map[b] = await putBlob(x); } remap(c, map); await put('pieces', c); return c; }

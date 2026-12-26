@@ -1,6 +1,6 @@
 // Übeplan (Tag, Woche) und Übetagebuch mit denselben Kategorien
 import { h, fill, icon, head, toast, dialog, confirmBox, fmtTime, num, select } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { celebrate, goalsView, rewardState } from './reward.js'; import { showResult } from './result.js';
-import { all, del, setting, saveSetting } from '../store.js'; import { uid } from '../core/model.js';
+import { all, del, setting, saveSetting } from '../store.js'; import { myInsts, profiles } from '../data.js'; import { uid } from '../core/model.js';
 import { rangeName, baseName } from '../core/naming.js'; import { CATS, dayKey, dayDate, addDays, weekOf, planned, practised, inOrder, byCategory, copyItems, diary, spread, timeline, clockAdd, sessionsOf, itemsIn } from '../core/plan.js';
 
 const KEY = 'plan:'; const SES = 'planSession:'; const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -11,6 +11,7 @@ export async function mount(root, tab = 'tag') {
   const days = {}; const frames = {}; for (const s of await all('settings')) if (s.id.startsWith(KEY)) days[s.id.slice(KEY.length)] = s.v; else if (s.id.startsWith(SES)) frames[s.id.slice(SES.length)] = sessionsOf(s.v);
   let cats = await setting('planKategorien', CATS); let run = await setting('planLauf', null); let told = false; let day = sessionStorage.getItem('planTag') || dayKey(); let only = '';
   const pieces = (await all('pieces')).sort((a, b) => b.updated - a.updated); const sessions = await all('sessions');
+  let insts = await myInsts(); const profs = (await profiles()).map((p) => [p.id, p.name]); const instName = (id) => profs.find(([k]) => k === id)?.[1] || ''; let lastInst = await setting('planInstrument', insts[0]?.[0] || '');
   const body = h('div'); const title = head(TITLE[tab], 'list'); const items = (k = day) => days[k] || []; const hue = (id) => 'i.kat.k' + (cats.findIndex((c) => c.id === id) + 1);
   const save = async (k, list) => { days[k] = list; if (list.length) await saveSetting(KEY + k, list); else { delete days[k]; await del('settings', KEY + k); } };
   const ses = (k = day) => frames[k] || [];
@@ -26,24 +27,27 @@ export async function mount(root, tab = 'tag') {
   /** Zuletzt in dieser Kategorie Geplantes als Vorschlag */
   const recent = (cat) => [...new Set(Object.keys(days).sort().reverse().flatMap((k) => days[k]).filter((x) => x.cat === cat && !x.piece).map((x) => x.text))].slice(0, 4);
   async function edit(x, k = day, cat = cats[0].id, notes = '', inSes = '') {
-    const fresh = !x; const list = ses(k); const e = x ? { ...x } : { id: uid('pl'), cat, text: '', min: 10, ...(notes ? { piece: notes } : {}) }; if (list.length && !list.some((s) => s.id === e.ses)) e.ses = inSes || list[0].id; const frame = () => list.find((s) => s.id === e.ses);
+    const fresh = !x; const list = ses(k); const e = x ? { ...x } : { id: uid('pl'), cat, text: '', min: 10, ...(lastInst ? { inst: lastInst } : {}), ...(notes ? { piece: notes } : {}) }; if (list.length && !list.some((s) => s.id === e.ses)) e.ses = inSes || list[0].id; const frame = () => list.find((s) => s.id === e.ses);
     const propose = () => { const f = frame(); if (!f) return e.min; const free = (f.share[e.cat] || 0) - planned(itemsIn(list, f, items(k)).filter((y) => y.cat === e.cat)); return free > 0 ? Math.min(free, 10) : 5; }; if (fresh) e.min = propose(); const week = weekOf(k); const on = new Set([k]);
     await dialog(fresh ? 'Übung planen' : 'Übung ändern', (close) => {
       const chips = (opts, get, set) => { const c = h('div.chips'); const d = () => fill(c, opts().map(([v, l]) => h('button.tog' + (get(v) ? '.on' : ''), { 'aria-pressed': String(!!get(v)), onclick: () => { set(v); d(); } }, l))); d(); c.redraw = d; return c; };
       const what = voiceInput({ value: e.text, label: 'Was übst du?', placeholder: 'Übung oder Stück frei eintragen', oninput: (v) => { e.text = v; } });
       const hints = h('div.chips'); const drawHints = () => fill(hints, recent(e.cat).map((t) => h('button', { onclick: () => { what.input.value = e.text = t; } }, t)));
+      const known = new Set(insts.map(([k]) => k)); const inst = select('', [['', 'Kein Instrument angegeben'], ...insts, ...profs.filter(([k]) => !known.has(k))], e.inst || '', (v) => { if (v) e.inst = v; else delete e.inst; }); inst.setAttribute('aria-label', 'Instrument');
+      /** Steht im Stück genau ein Instrument, gilt es auch hier */
+      const ownInst = () => { const l = [...new Set((pieceOf(e)?.score.parts || []).map((q) => q.inst).filter(Boolean))]; if (l.length === 1) inst.value = e.inst = l[0]; }; if (notes) ownInst();
       const secBox = h('div'); const drawSec = () => { const l = (pieceOf(e)?.sections || []).filter((s) => s.id); if (!l.length) { fill(secBox); return; } const q = select('', [['', 'Ganzes Stück'], ...l.map((s) => [s.id, rangeName(pieceOf(e).score, s.from, s.to)])], e.sec || '', (v) => { if (v) e.sec = v; else delete e.sec; }); q.setAttribute('aria-label', 'Übeabschnitt'); fill(secBox, q); };
-      const sel = pieces.length ? select('', [['', 'Keine Noten hinterlegt'], ...pieces.map((p) => [p.id, p.title])], e.piece || '', (v) => { delete e.sec; if (v) e.piece = v; else delete e.piece; drawSec(); }) : null; sel?.setAttribute('aria-label', 'Noten aus dem Übetool'); drawSec();
+      const sel = pieces.length ? select('', [['', 'Keine Noten hinterlegt'], ...pieces.map((p) => [p.id, p.title])], e.piece || '', (v) => { delete e.sec; if (v) e.piece = v; else delete e.piece; ownInst(); drawSec(); }) : null; sel?.setAttribute('aria-label', 'Noten aus dem Übetool'); drawSec();
       const min = num('Minuten', e.min, (v) => { e.min = v; mins.redraw(); }, { min: 1, max: 240 }); const mins = chips(() => [5, 10, 15, 20, 30].map((n) => [n, n]), (v) => v === e.min, (v) => { e.min = v; min.set(v); });
       const renew = () => { if (fresh && frame()) { e.min = propose(); min.set(e.min); mins.redraw(); } };
       const which = list.length > 1 ? chips(() => list.map((s, i) => [s.id, sesName(s, i)]), (v) => v === e.ses, (v) => { e.ses = v; renew(); }) : null;
       const kat = chips(() => cats.map((c) => [c.id, c.name]), (v) => v === e.cat, (v) => { e.cat = v; renew(); drawHints(); }); kat.classList.add('kat2'); drawHints();
       const done = e.done ? num('Geübte Minuten', Math.max(1, Math.round(e.done.secs / 60)), (v) => { e.done = { ...e.done, secs: v * 60 }; }, { min: 1, max: 600 }) : null;
       const ok = async (next) => {
-        e.text = what.input.value.trim() || noteName(e); if (!e.text) { toast('Trage etwas ein oder hinterlege Noten.', true); what.input.focus(); return; } close();
-        if (fresh) for (const d of [...on].sort()) await save(d, [...items(d), { ...e, id: uid('pl') }]); else await save(k, items(k).map((y) => (y.id === e.id ? e : y))); draw(); if (next) edit(null, k, e.cat, '', e.ses);
+        e.text = what.input.value.trim() || noteName(e); if (!e.text) { toast('Trage etwas ein oder hinterlege Noten.', true); what.input.focus(); return; } close(); if ((e.inst || '') !== lastInst) { lastInst = e.inst || ''; await saveSetting('planInstrument', lastInst); }
+        if (fresh) for (const d of [...on].sort()) await save(d, [...items(d), { ...e, id: uid('pl') }]); else await save(k, items(k).map((y) => (y.id === e.id ? e : y))); insts = await myInsts(); draw(); if (next) edit(null, k, e.cat, '', e.ses);
       };
-      return [h('div.planform', which ? h('div', h('h3', 'Übesession'), which) : null, h('div', h('h3', 'Kategorie'), kat), h('div', h('h3', 'Was?'), what, hints), sel ? h('div', h('h3', 'Noten aus dem Übetool'), sel, secBox) : null, h('div', h('h3', 'Wie lange?'), h('div.row.nw.dauer', mins, min)),
+      return [h('div.planform', which ? h('div', h('h3', 'Übesession'), which) : null, h('div', h('h3', 'Kategorie'), kat), h('div', h('h3', 'Was?'), what, hints), h('div', h('h3', 'Instrument'), inst), sel ? h('div', h('h3', 'Noten aus dem Übetool'), sel, secBox) : null, h('div', h('h3', 'Wie lange?'), h('div.row.nw.dauer', mins, min)),
         h('div.row', list.some((s) => s.start) ? null : h('label.f', 'Uhrzeit (freiwillig)', h('input', { type: 'time', value: e.time || '', onchange: (q) => { if (q.target.value) e.time = q.target.value; else delete e.time; } })), done),
         fresh ? h('div', h('h3', 'An welchen Tagen?'), chips(() => week.map((d) => [d, weekday(d)]), (v) => on.has(v), (v) => { if (!on.delete(v)) on.add(v); if (!on.size) on.add(k); })) : null),
       h('div.act', fresh ? null : h('button.danger', { onclick: async () => { close(); if (run?.id === e.id) await setRun(null); await save(k, items(k).filter((y) => y.id !== e.id)); draw(); } }, icon('trash'), 'Löschen'), h('button', { onclick: () => close() }, 'Abbrechen'), fresh ? h('button', { title: 'Eintragen und gleich die nächste Übung', onclick: () => ok(true) }, 'Weitere') : null, h('button.pri', { onclick: () => ok(false) }, fresh ? 'Eintragen' : 'Übernehmen'))];
@@ -88,7 +92,7 @@ export async function mount(root, tab = 'tag') {
   /* ---------- Ansichten ---------- */
   const line = (x, from = x.time) => h('li.eintrag' + (x.done ? '.done' : ''),
     h('button.haken', { 'aria-label': x.done ? `${x.text}: doch nicht geübt` : `${x.text}: geübt`, 'aria-pressed': String(!!x.done), onclick: () => (x.done ? undone(day, x.id) : finish(day, x.id, x.min * 60)) }, x.done ? icon('check') : null),
-    h('button.main', { onclick: () => edit(x) }, h('b', x.text), h('span.small.mut', [from && `${from} Uhr`, x.done ? `${Math.max(1, Math.round(x.done.secs / 60))} von ${x.min} min geübt` : `${x.min} min`].filter(Boolean).join(' · ')), pieceOf(x) && noteName(x) !== x.text ? h('span.small.hinterlegt', noteName(x)) : null),
+    h('button.main', { onclick: () => edit(x) }, h('b', x.text), h('span.small.mut', [from && `${from} Uhr`, x.done ? `${Math.max(1, Math.round(x.done.secs / 60))} von ${x.min} min geübt` : `${x.min} min`, insts.length > 1 && instName(x.inst)].filter(Boolean).join(' · ')), pieceOf(x) && noteName(x) !== x.text ? h('span.small.hinterlegt', noteName(x)) : null),
     pieceOf(x) ? h('button.ghost.notenauf', { 'aria-label': `${x.text}: Noten öffnen`, title: 'Noten öffnen', onclick: () => openNotes(x, 'noten') }, icon('book')) : null,
     x.done || run?.id === x.id ? null : h('button.los', { 'aria-label': `${x.text} starten`, onclick: () => begin(day, x) }, icon('play'), 'Start'));
   const stepper = (label, sub, step, home) => h('div.blaettern', h('button.ghost', { 'aria-label': 'Zurück', onclick: () => goDay(addDays(day, -step)) }, icon('back')), h('div', h('b', label), h('span.small.mut', sub)), h('button.ghost.vor', { 'aria-label': 'Weiter', onclick: () => goDay(addDays(day, step)) }, icon('back')), home ? null : h('button', { onclick: () => goDay(dayKey()) }, 'Heute'));

@@ -273,6 +273,11 @@ svg .grip{fill:#fff;stroke:#0b62c4;stroke-width:2.5;cursor:grab}svg .aim{fill:no
 .ziel .main { cursor: default; }
 .anreiz { display: flex; gap: 12px; align-items: center; border-radius: 14px; padding: 9px 14px; background: var(--pri2); }
 .anreiz small, .anreiz b { display: block; }
+.bilanz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--pri2); border-radius: 14px; padding: 12px 8px; }
+.bilanz b, .bilanz span { display: block; }
+.bilanz b { font-size: 26px; line-height: 1.15; }
+.bilanz span { font-size: 13px; }
+.katbox.stil { display: grid; gap: 10px; padding-bottom: 12px; }
 .anreiz.gross { background: #fff3c9; }
 .sammlung { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 6px 10px 0; }
 .bild { padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 320 / 220; display: flex; align-items: center; justify-content: center; }

@@ -131,7 +131,7 @@ export function removeMark(s, pi, kind, ref) {
 }
 /** Trennt eine Partitur vor Takt mi. Der hintere Teil wird zurückgegeben, `s` behält den vorderen. */
 export function splitScore(s, mi, title) {
-  if (mi <= 0 || mi >= s.measures.length) return null; const c = s.parts.map((p) => contexts(s, p)[mi]); const n = clone(s); n.id = uid('s'); n.title = title; n.subtitle = ''; n.composer = ''; delete n.none; n.firstNumber = 1;
-  n.measures.splice(0, mi); n.measures[0].time ||= clone(c[0].time); delete n.measures[0].sys; delete n.measures[0].page; if (n.measures[0].irr) { n.measures[0].pickup = true; delete n.measures[0].irr; }
+  if (mi <= 0 || mi >= s.measures.length) return null; const c = s.parts.map((p) => contexts(s, p)[mi]); const n = clone(s); n.id = uid('s'); n.title = title; n.subtitle = ''; n.composer = ''; delete n.none; n.firstNumber = (s.firstNumber || 1) > 1 ? s.measures[mi].n : 1;
+  n.measures.splice(0, mi); if (n.firstNumber === 1) for (const m of n.measures) delete m.no; n.measures[0].time ||= clone(c[0].time); delete n.measures[0].sys; delete n.measures[0].page; if (n.measures[0].irr) { n.measures[0].pickup = true; delete n.measures[0].irr; }
   n.parts.forEach((p, i) => { p.id = uid('p'); p.m.splice(0, mi); p.m[0].key = c[i].key; p.clefs = clone(c[i].clefs); delete p.m[0].clef; }); s.measures.splice(mi); s.parts.forEach((p) => p.m.splice(mi)); renumber(s); renumber(n); closeOpen(s); closeOpen(n); return n;
 }

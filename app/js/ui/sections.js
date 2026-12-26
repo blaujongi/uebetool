@@ -18,5 +18,5 @@ export const makeSection = (score, { from, to }, extra = {}) => ({ id: uid('a'),
 /** Dialog; liefert die Taktbereiche oder undefined */
 export const askSections = (score, rows, oncount = () => {}) => dialog('Übeabschnitte eingeben', (c) => {
   let ok = []; const go = h('button.pri', { disabled: true, onclick: () => c(ok) }, icon('plus'), h('span', 'Anlegen')); const f = sectionInput({ score: () => score, rows, onchange: (l) => { ok = l; go.disabled = !l.length; go.lastChild.textContent = l.length > 1 ? `${l.length} Abschnitte anlegen` : 'Anlegen'; } }); setTimeout(() => f.input.focus(), 60);
-  return [f, h('button', { style: 'margin-top:8px', onclick: async () => { if (await editCount(score)) { oncount(); f.refresh(); } } }, icon('list'), `Taktzählung ändern`), h('div.act', h('button', { onclick: () => c() }, 'Abbrechen'), go)];
+  return [f, h('button', { style: 'margin-top:8px', onclick: async () => { if (await editCount(score)) { oncount(); f.refresh(); } } }, icon('list'), 'Taktzahlen ändern'), h('div.act', h('button', { onclick: () => c() }, 'Abbrechen'), go)];
 });

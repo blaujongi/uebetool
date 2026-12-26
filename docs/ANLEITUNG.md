@@ -25,7 +25,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 2. Titel, Untertitel und Komponist werden vom Foto gelesen oder vorab eingegeben: bei **Foto oder PDF** unter **Weitere Angaben**. Deine Eingabe hat Vorrang vor dem Foto.
 3. **Instrument** steht oben und ist die einzige Pflichtangabe. Zuletzt benutzte Instrumente wählst du mit einem Tipp. Titel, Untertitel und Komponist schreibst oder diktierst du (Mikrofon). Gibt es eine Angabe nicht, tippe direkt am Feld auf **Ohne Titel**, **Kein Untertitel** oder **Unbekannt**. Nur was ganz leer bleibt, wird beim Speichern erfragt.
 4. Das Diktat macht der Browser. Je nach Gerät braucht es Internet, und die Sprache wird dann online ausgewertet. Die Tastatur geht immer.
-5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Angaben**.
+5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Komponist**.
 
 ## Screenshots und Dateien ins Übetool teilen
 
@@ -35,6 +35,13 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 4. **Fehlt es im Menü?** War das Übetool schon vor dem 26.12.2026 installiert, übernimmt Android neue Dateiarten erst nach einiger Zeit. Schneller geht es so: unter **Mehr → Sicherung** eine Sicherung speichern, das Übetool deinstallieren und neu installieren.
 5. **PC**: Dateien auf die Startseite ziehen oder einen Screenshot mit **Strg+V** einfügen.
 6. **Ohne Installieren**: **Foto oder PDF → Galerie**.
+
+## Bestimmte Takte üben, zum Beispiel 287 bis 288
+
+1. **Stücke**, beim Stück auf **Takte** tippen.
+2. Die Zahlen eintippen, wie sie auf dem Blatt stehen: **287-288**. Dann **Üben**.
+3. Kennt die App die Zahl nicht, zeigt sie ein Feld je Notenzeile. Trage dort eine gedruckte Taktzahl ein, etwa 287 bei Zeile 9. Den Rest rechnet sie aus.
+4. Nur die Zahlen ändern: beim Stück **… → Taktzahlen wie gedruckt**.
 
 ## Fotografierte Seiten gehen nicht verloren
 
@@ -198,7 +205,7 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 2. Gewünschte Seite antippen, dann **Seite … lesen**. Die Nummer lässt sich auch oben eintippen.
 3. Unter **Taktzählung** steht, mit welchem Takt die Seite beginnt. Waren die Zahlen nicht lesbar, trage sie ein. Dazu den ersten Abschnitt, zum Beispiel C.
 4. Bei **Übeabschnitte** gilt ab jetzt die Zählung des ganzen Stücks: `267-288`, `C`, `D bis E`.
-5. Später ändern: **Üben → Mehrere eingeben → Taktzählung ändern** oder in der Stückeliste **… → Name und Angaben**.
+5. Später ändern: in der Stückeliste **… → Taktzahlen wie gedruckt**.
 
 ## Übeabschnitte eingeben und speichern
 

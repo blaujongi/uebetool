@@ -10,7 +10,9 @@ export function decide(starts, reads, pickup = false) {
   const best = [...votes].sort((a, b) => b[1].length - a[1].length || a[1][0] - b[1][0]); let [f, v] = best[0]; const up = best.find(([g, w]) => w[0] < v[0] && w.length >= 2 && g > 1 && Math.abs(g - f) <= 3); if (up) [f, v] = up;
   const sure = v.length >= 2; if (!sure && (starts.length > 2 || f + starts[v[0]] < 2)) return null;
   const off = []; reads.forEach((l, i) => { if (l.length && !v.includes(i) && l.some((n) => n - starts[i] !== f && Math.abs(n - starts[i] - f) <= 4)) off.push({ line: i + 1, printed: l.find((n) => Math.abs(n - starts[i] - f) <= 4), counted: starts[i] + f }); });
-  return { first: pickup && f === 0 ? 1 : f, pickup: pickup && f === 0, sure, lines: v.map((i) => ({ line: i + 1, printed: starts[i] + f })), off };
+  // Stimmen mehrere Zeilen in derselben Abweichung überein, gilt ab dort die gedruckte Zahl
+  const fix = off.filter((o, i) => { const d = o.printed - o.counted; const e = i && off[i - 1].printed - off[i - 1].counted === d; return !e && off[i + 1] && off[i + 1].printed - off[i + 1].counted === d; }).map((o) => ({ mi: starts[o.line - 1], no: o.printed }));
+  return { fix, first: pickup && f === 0 ? 1 : f, pickup: pickup && f === 0, sure, lines: v.map((i) => ({ line: i + 1, printed: starts[i] + f })), off };
 }
 /** Streifen links über einer Notenzeile, vergrößert; was von unten hineinragt (Schlüssel, Hälse), wird entfernt */
 function strip(bmp, [x, y, unit]) {
@@ -22,10 +24,11 @@ function strip(bmp, [x, y, unit]) {
 }
 /** Oberste Notenzeile jedes Systems aus dem Erkennungsergebnis */
 export function tops(r, k) { const s = r.staffs || []; const rows = k === r.k && r.rows?.reduce((a, b) => a + b, 0) === s.length ? r.rows : s.length % k ? null : Array(s.length / k).fill(k); if (!rows) return []; let i = 0; return rows.map((n) => { const t = s[i]; i += n; return t; }); }
-/** results: Erkennung je Seite, k: Zeilen je System, blobs: Seitenbilder */
-export async function readBarNumbers(score, results, k, blobs) {
+/** results: Erkennung je Seite, k: Zeilen je System, blobs: Seitenbilder. Auf langsamen Geräten zählt nach `ms`, was bis dahin gelesen ist. */
+export async function readBarNumbers(score, results, k, blobs, { ms = 90000, say = () => {} } = {}) {
+  const t0 = Date.now(); const late = () => Date.now() - t0 > ms && (decide(S, R, !!score.measures[0].pickup)?.sure || Date.now() - t0 > 2 * ms);
   const starts = [[]]; score.measures.forEach((m, i) => { if (i && m.page) starts.push([]); if (!i || m.page || m.sys) starts[starts.length - 1].push(i); }); if (starts.length !== results.length) return null; const t = await textReader(); const S = []; const R = [];
   try {
-    for (const [p, r] of results.entries()) { const T = tops(r, r.alt?.[k] && r.k !== k ? k : r.k || 1); if (T.length !== starts[p].length) continue; const bmp = await createImageBitmap(blobs[p]); for (const [i, box] of T.entries()) { S.push(starts[p][i]); const c = strip(bmp, box); const words = c ? await t.words(c, '0123456789') : []; R.push(words.filter((w) => w.conf >= 40 && /^\d{1,4}$/.test(w.text) && w.h > 9).map((w) => +w.text)); } bmp.close(); }
+    for (const [p, r] of results.entries()) { const T = tops(r, r.alt?.[k] && r.k !== k ? k : r.k || 1); if (T.length !== starts[p].length) continue; const bmp = await createImageBitmap(blobs[p]); for (const [i, box] of T.entries()) { if (late()) break; say(S.length + 1); S.push(starts[p][i]); const c = strip(bmp, box); const words = c ? await t.words(c, '0123456789') : []; R.push(words.filter((w) => w.conf >= 40 && /^\d{1,4}$/.test(w.text) && w.h > 9).map((w) => +w.text)); } bmp.close(); }
   } finally { await t.end(); } return decide(S, R, !!score.measures[0].pickup);
 }

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.14.1 (26.12.2026)
+# Prüfstand Version 0.15.0 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.15.0
+
+- **Takte üben direkt aus der Liste**: Knopf „Takte“ am Stück, Zahlen wie gedruckt eintippen (`js/ui/bars.js`).
+- **Taktzahlen je Notenzeile** statt „Erster Takt“: Eine gedruckte Zahl an einer beliebigen Zeile genügt (`numberAt` in `core/model.js`). Fehlt der Erkennung ein Takt, gilt ab dieser Zeile die gedruckte Zahl.
+- Das Lesen der gedruckten Taktzahlen brach nach 40 Sekunden ohne Ergebnis ab. Jetzt hat es mehr Zeit und behält, was gelesen ist. Vermutete Ursache für „Takt 1 - 54“ auf einem Tablet, dort nicht nachgemessen.
+- Geprüft: `tests/unit/zaehlung.test.mjs`, `tests/e2e/zaehlung.mjs`.
 
 ## Neu in 0.14.1
 

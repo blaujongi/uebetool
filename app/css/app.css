@@ -287,3 +287,9 @@ svg .grip{fill:#fff;stroke:#0b62c4;stroke-width:2.5;cursor:grab}svg .aim{fill:no
   .einladung { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
   .sammlung { grid-template-columns: repeat(9, 1fr); }
 }
+
+/* Taktzahlen je Notenzeile */
+.zeilen { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px 8px; max-height: 236px; overflow-y: auto; padding: 3px; }
+.zeilen input { width: 100%; min-width: 0; padding-left: 8px; padding-right: 4px; appearance: textfield; -moz-appearance: textfield; }
+.zeilen input::-webkit-inner-spin-button { display: none; }
+input.gross { width: 100%; font-size: 24px; font-weight: 700; min-height: 56px; }

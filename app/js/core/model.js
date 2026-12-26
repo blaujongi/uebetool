@@ -80,7 +80,22 @@ export function addMeasures(s, n, first = {}, at = s.measures.length) {
 /** Auftakte zählen als Takt 0; die Nummern gelten für Auswahl und Anzeige. */
 export function renumber(s) {
   let n = s.firstNumber ?? 1;
-  s.measures.forEach((m, i) => { if (i === 0 && m.pickup) m.n = 0; else m.n = n++; });
+  // m.no: an dieser Stelle gedruckte Taktzahl; sie gilt auch dann, wenn davor ein Takt fehlt oder zu viel erkannt ist
+  s.measures.forEach((m, i) => { if (i === 0 && m.pickup) m.n = 0; else { if (i && m.no) n = m.no; m.n = n++; } });
+}
+/** Index des ersten Takts jeder Notenzeile, wie auf der Seite */
+export const lineStarts = (s) => s.measures.flatMap((m, i) => (!i || m.sys || m.page ? [i] : []));
+/** Zählung ohne eingetragene Zeilenzahlen dazwischen: Welche Nummer hätte Takt mi von der vorigen festen Zahl aus? */
+export function countedAt(s, mi) { let j = mi - 1; while (j > 0 && !s.measures[j].no) j--; return j < 0 ? s.firstNumber ?? 1 : (s.measures[j].n || 0) + mi - j; }
+/**
+ * Gedruckte Taktzahl v an Takt mi eintragen (leer: Eintrag entfernen). Weicht sie weit ab, verschiebt sich das ganze Stück;
+ * weicht sie wenig ab, hat die Erkennung davor Takte verschluckt oder erfunden, dann gilt sie ab hier.
+ */
+export function numberAt(s, mi, v) {
+  const M = s.measures; const up = M[0].pickup ? 1 : 0; const known = (s.firstNumber || 1) > 1 || M.some((m) => m.no);
+  if (!mi) s.firstNumber = v || 1; else if (!v) delete M[mi].no; else { const f = v - mi + up; if (Math.abs(v - M[mi].n) > (known ? 12 : 4) && f >= 1) s.firstNumber = f; M[mi].no = v; }
+  if (s.firstNumber > 1 && up) { delete M[0].pickup; M[0].irr = true; if (mi && M[mi].no) s.firstNumber = Math.max(1, s.firstNumber - 1); }
+  M.forEach((m, i) => { if (m.no && i !== mi && Math.abs(m.no - ((s.firstNumber || 1) + i)) > 12) delete m.no; }); renumber(s);
 }
 
 /** Geltende Taktart, Tonart und Schlüssel je Takt. */

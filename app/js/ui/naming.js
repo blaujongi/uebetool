@@ -1,5 +1,5 @@
 // Angaben zum Stück: offene Angaben einzeln erfragen oder alle auf einmal bearbeiten
-import { h, dialog, num } from './dom.js'; import { voiceInput, canDictate, stopDictation } from './voice.js'; import { pieceName, composerName, missing } from '../core/naming.js'; import { renumber } from '../core/model.js';
+import { h, fill, dialog } from './dom.js'; import { voiceInput, canDictate, stopDictation } from './voice.js'; import { pieceName, composerName, missing } from '../core/naming.js'; import { renumber, lineStarts, countedAt, numberAt } from '../core/model.js';
 const Q = {
   title: ['Titel', 'Wie heißt das Stück?', 'z. B. Sonate Nr. 1', 'Ohne Titel'], subtitle: ['Untertitel', 'Gibt es einen Untertitel oder einen Satz?', 'z. B. 2. Satz, Andante', 'Kein Untertitel'], composer: ['Komponist', 'Wer hat das Stück komponiert?', 'Vorname Nachname', 'Unbekannt'],
 };
@@ -25,15 +25,24 @@ export function nameFields(o, onchange = () => {}) {
     return h('div.angabe', h('div.kopf', h('span', name), b), f);
   });
 }
-/** Zählung des ganzen Stücks: Nummer des ersten Takts und Abschnitt am Anfang */
-export function countFields(first, sec, on) { const letter = h('input', { type: 'text', value: sec || '', maxLength: 1, placeholder: 'z. B. C', autocapitalize: 'characters', autocomplete: 'off', style: 'width:92px', oninput: (e) => { sec = /^[a-z]$/i.test(e.target.value.trim()) ? e.target.value.trim().toUpperCase() : ''; on(first, sec); } }); const f = num('Erster Takt', first, (v) => { first = Math.max(1, Math.round(v) || 1); on(first, sec); }, { min: 1 }); return h('div.row.zaehlung', f, h('label.f', 'Erster Abschnitt', letter)); }
-/** Zählung übernehmen. Mitten im Stück gibt es keinen Auftakt: Ein kurzer erster Takt zählt dann mit. */
-export function setCount(s, first, sec) { s.firstNumber = first; if (sec) s.firstSection = sec; else delete s.firstSection; const m = s.measures[0]; if (first > 1 && m?.pickup) { delete m.pickup; m.irr = true; } renumber(s); }
+/** Arbeitskopie, an der sich die Zählung ausprobieren lässt, und das Übernehmen ins Stück */
+export const trial = (s) => { const t = { ...s, measures: s.measures.map((m) => ({ ...m })) }; renumber(t); return t; };
+export function takeCount(s, t) { s.firstNumber = t.firstNumber || 1; if (t.firstSection) s.firstSection = t.firstSection; else delete s.firstSection; s.measures.forEach((m, i) => { for (const k of ['no', 'pickup', 'irr']) if (t.measures[i][k] === undefined) delete m[k]; else m[k] = t.measures[i][k]; }); renumber(s); }
+/** Taktzahlen wie gedruckt: je Notenzeile ein Feld. Eine einzige Zahl genügt, der Rest rechnet sich aus. Ändert `s` unmittelbar. */
+export function countFields(s, on = () => {}) {
+  const starts = lineStarts(s); const hint = h('div', { 'aria-live': 'polite' }); const M = s.measures;
+  // Jede Eingabe in dasselbe Feld gilt vom Stand davor aus: „2“, „28“, „287“ und spätere Verbesserungen verschieben nichts doppelt
+  let at = null; let was = null; const enter = (mi, v) => { if (at !== mi) { at = mi; was = [s.firstNumber, M.map((m) => m.no), M[0].pickup, M[0].irr]; } else { s.firstNumber = was[0]; M.forEach((m, i) => { if (was[1][i]) m.no = was[1][i]; else delete m.no; }); for (const [k, x] of [['pickup', was[2]], ['irr', was[3]]]) if (x === undefined) delete M[0][k]; else M[0][k] = x; renumber(s); } numberAt(s, mi, v); };
+  const inputs = starts.map((mi, i) => h('input', { type: 'number', inputMode: 'numeric', min: 1, max: 9999, 'aria-label': starts.length > 1 ? `Zeile ${i + 1}: Taktzahl` : 'Erster Takt', onfocus: (e) => e.target.select(), oninput: (e) => { const v = Math.round(+e.target.value); if (v > 0) { enter(mi, v); show(e.target); on(); } }, onchange: (e) => { if (!(+e.target.value > 0)) enter(mi, 0); show(); on(); } }));
+  const show = (skip) => { inputs.forEach((f, i) => { if (f !== skip) f.value = M[starts[i]].n || 1; }); const odd = starts.map((mi, i) => ({ i, d: mi ? M[mi].n - countedAt(s, mi) : 0 })).filter((x) => x.d); fill(hint, h('p.small', { style: 'margin:6px 0 0' }, 'Das Stück geht von ', h('b', `Takt ${M[0].n || M[1]?.n || 1} bis ${M[M.length - 1].n}`), '.'), odd.map((x) => h('p.small.note', { style: 'margin:6px 0 0' }, `Vor Zeile ${x.i + 1} ${x.d > 0 ? `${x.d === 1 ? 'fehlt ein Takt' : `fehlen ${x.d} Takte`}` : `${x.d === -1 ? 'ist ein Takt' : `sind ${-x.d} Takte`} zu viel`}: dort ist die Erkennung ungenau. Die Taktzahlen stimmen trotzdem.`))); };
+  const letter = h('input', { type: 'text', value: s.firstSection || '', maxLength: 1, placeholder: 'z. B. C', autocapitalize: 'characters', autocomplete: 'off', style: 'width:92px', oninput: (e) => { const c = e.target.value.trim(); if (/^[a-z]$/i.test(c)) s.firstSection = c.toUpperCase(); else delete s.firstSection; on(); } });
+  show(); const many = starts.length > 1; return h('div.zaehlung', many ? h('p.small', { style: 'margin:2px 0 6px' }, 'Trage eine Zahl ein, wie sie am Anfang einer Zeile gedruckt ist. Eine genügt.') : null, many ? h('div.zeilen', inputs.map((f, i) => h('label.f', `Zeile ${i + 1}`, f))) : h('label.f', { style: 'width:110px' }, 'Erster Takt', inputs[0]), hint, h('label.f', { style: 'margin-top:8px' }, many ? 'Abschnitt am Anfang (freiwillig)' : 'Erster Abschnitt', letter));
+}
 /** Nur die Zählung ändern */
-export async function editCount(s) { let first = s.firstNumber || 1; let sec = s.firstSection || ''; const r = await dialog('Taktzählung', (c) => [h('p.small', { style: 'margin:0 0 8px' }, 'So zählt das ganze Stück. Beginnt deine Seite zum Beispiel mit Takt 267, trage 267 ein.'), countFields(first, sec, (a, b) => { first = a; sec = b; }), h('div.act', h('button', { onclick: () => c(false) }, 'Abbrechen'), h('button.pri', { onclick: () => c(true) }, 'Übernehmen'))]); if (r) setCount(s, first, sec); return !!r; }
-/** Alle Angaben bearbeiten; s.measures vorhanden: mit Taktnummer und Vorschau */
+export async function editCount(s) { const t = trial(s); const r = await dialog('Taktzahlen', (c) => [countFields(t), h('div.act', h('button', { onclick: () => c(false) }, 'Abbrechen'), h('button.pri', { onclick: () => c(true) }, 'Übernehmen'))]); if (r) takeCount(s, t); return !!r; }
+/** Titel, Untertitel und Komponist bearbeiten, mit Vorschau der Bezeichnung. Taktzahlen: editCount */
 export async function editNames(s, heading = 'Name und Angaben') {
-  const o = { title: s.title, subtitle: s.subtitle, composer: s.composer, none: s.none }; let first = s.firstNumber || 1; let sec = s.firstSection || ''; const pre = h('b'); const full = () => { if (!s.measures) return ''; const t = { ...s, ...o, firstNumber: first, measures: s.measures.map((m) => ({ ...m })) }; renumber(t); return pieceName(t); }; const show = () => { pre.textContent = full(); }; show();
-  const r = await dialog(heading, (c) => [nameFields(o, show), s.measures ? countFields(first, sec, (a, b) => { first = a; sec = b; show(); }) : null, note(), s.measures ? h('p.small', 'Bezeichnung: ', pre) : null, h('div.act', h('button', { onclick: () => c(false) }, 'Abbrechen'), h('button.pri', { onclick: () => c(true) }, 'Übernehmen'))]); stopDictation(); if (!r) return false; if (o.none) s.none = { ...o.none };
-  for (const k of ['title', 'subtitle', 'composer']) put(s, k, o[k] || ''); if (s.measures) setCount(s, first, sec); return true;
+  const o = { title: s.title, subtitle: s.subtitle, composer: s.composer, none: s.none }; const t = s.measures; const pre = h('b'); const show = () => { pre.textContent = t ? pieceName({ ...s, ...o }) : ''; }; show();
+  const r = await dialog(heading, (c) => [nameFields(o, show), note(), t ? h('p.small', 'Bezeichnung: ', pre) : null, h('div.act', h('button', { onclick: () => c(false) }, 'Abbrechen'), h('button.pri', { onclick: () => c(true) }, 'Übernehmen'))]); stopDictation(); if (!r) return false; if (o.none) s.none = { ...o.none };
+  for (const k of ['title', 'subtitle', 'composer']) put(s, k, o[k] || ''); return true;
 }

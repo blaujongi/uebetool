@@ -1,4 +1,4 @@
-# Prüfstand Version 0.7.4 (26.12.2026)
+# Prüfstand Version 0.8.0 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,14 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.8.0 (Balken und Bögen)
+
+- Balken von Hand trennen, verbinden, wieder automatisch; auch Sechzehntel mit Achteln und über den Schlag hinweg. Pausen und Viertel unterbrechen einen Balken.
+- Bindebogen, Haltebogen, Gabel, Dynamik, Text und Silbe antippen und verschieben: mit dem Finger ziehen oder mit Knöpfen Note für Note. Bindebögen lassen sich wölben und auf die andere Seite legen. Bögen weichen jetzt Hälsen und Balken aus.
+- Geprüft mit nachgebildeter Berührung (`tests/e2e/boegen.mjs`) bei 384×780 und 1560×780: Ziehen scrollt die Seite nicht, jeder Schritt lässt sich zurücknehmen.
+- MusicXML: von Hand gesetzte Balken sowie die Seite von Bindebogen und Triolenziffer werden mitgegeben, die eigene Wölbung nicht. In MuseScore selbst nicht geprüft.
+- Grenze: Bindebögen dürfen ineinander liegen, sich aber nicht kreuzen.
 
 ## Neu in 0.7.4 (Triolen und Sextolen)
 

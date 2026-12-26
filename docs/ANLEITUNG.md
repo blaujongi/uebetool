@@ -126,6 +126,14 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 3. Kurzer Weg für drei Noten: erste Note antippen, **3**, dann **Diese und die nächsten zwei zusammenfassen**.
 4. **Die Ziffer steht falsch:** Ziffer antippen. **Nach oben** oder **Nach unten** verschiebt sie, **Auf andere Noten setzen** nimmt sie von den alten Noten weg, **Triole auflösen** entfernt sie; die Töne bleiben immer.
 
+## Balken und Bögen
+
+1. **Balken:** Noten markieren (erste Note, **Mehrere**, letzte Note, oder einkreisen). **Balken verbinden** setzt sie unter einen Balken, **Balken trennen** macht einzelne Noten mit Fähnchen, **Balken automatisch** stellt die übliche Gruppierung wieder her.
+2. **Bogen anpassen:** Bogen antippen. Es erscheinen drei Punkte. Die äußeren auf eine andere Note ziehen, den mittleren hoch oder runter ziehen, um den Bogen zu wölben.
+3. **Ohne Ziehen:** Mit ◀ ▶ bei **Anfang** und **Ende** Note für Note verschieben. **Nach oben** und **Nach unten** legt den Bogen auf die andere Seite.
+4. **Gabel, Dynamik, Text, Liedsilbe:** genauso antippen und an eine andere Note ziehen.
+5. **Bindebogen oder Haltebogen:** Der Haltebogen verbindet zwei gleiche Töne zu einem langen. Der Bindebogen fasst verschiedene Töne zusammen. Beim Antippen steht unten, welcher es ist.
+
 ## Übeabschnitte eingeben und speichern
 
 **Mehrere auf einmal:** gleich nach dem Fotografieren im Feld **Übeabschnitte** oder später unter **Üben → Mehrere eingeben**. Mit Komma oder neuer Zeile trennen. Darunter siehst du sofort, welche Takte gemeint sind. Anfang und Ende zählen mit.

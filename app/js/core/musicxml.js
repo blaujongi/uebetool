@@ -208,6 +208,12 @@ function detectPickup(score) {
   }
 }
 
+/** Balkenangaben für Takte, in denen von Hand getrennt oder verbunden wurde; sonst setzt sie das andere Programm selbst */
+function handBeams(v, time, bar) {
+  const out = new Map(); if (!v.ev.some((e) => e.bm)) return out; const unit = time.bt >= 8 && time.b % 3 === 0 ? (PPQ * 12) / time.bt : PPQ; const runs = []; let at = 0; let prev = null;
+  for (const e of v.ev) { if (e.gr) continue; const can = e.k === 'n' && !e.full && e.dur.b >= 8; const beat = Math.floor((at + 1) / unit); if (!can) prev = null; else { if (prev && (e.bm === 'j' || (e.bm !== 's' && beat === prev.beat))) runs[runs.length - 1].push(e); else runs.push([e]); prev = { beat }; } at += eventTicks(e, bar); }
+  for (const r of runs) if (r.length > 1) r.forEach((e, i) => out.set(e.id, i ? (i === r.length - 1 ? 'end' : 'continue') : 'begin')); return out;
+}
 /** Notenmodell → MusicXML 4.0 */
 export function exportMusicXml(score, { sounding = false } = {}) {
   void sounding; const D = PPQ; const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">', '<score-partwise version="4.0">',
@@ -233,7 +239,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
       if (m.segno) out.push('<direction placement="above"><direction-type><segno/></direction-type><sound segno="1"/></direction>');
       if (m.coda) out.push('<direction placement="above"><direction-type><coda/></direction-type><sound coda="1"/></direction>');
       pm.v.forEach((v, vi) => {
-        let len = 0; const vn = vi + 1; const alt = {};
+        let len = 0; const vn = vi + 1; const alt = {}; const beams = handBeams(v, ctx[mi].time, bar);
         v.ev.forEach((e, ei) => {
           if (e.clef) out.push(`<attributes>${clefXml(e.clef, v.st)}</attributes>`);
           const st = p.staves > 1 ? `<staff>${v.st + 1}</staff>` : ''; const dir = (x) => out.push(`<direction placement="below"><direction-type>${x}</direction-type>${st}</direction>`);
@@ -253,11 +259,11 @@ export function exportMusicXml(score, { sounding = false } = {}) {
             n.push(`<voice>${vn}</voice>`); if (!e.full) { n.push(`<type>${TYPE_OF[e.dur.b]}</type>`, '<dot/>'.repeat(e.dur.d || 0)); }
             if (pp && !e.x) { const key = pp.s + pp.o; const cur = alt[key] ?? keyAlter(ctx[mi].key, pp.s); if (cur !== pp.a && !prevTie) { n.push(`<accidental>${{ '-2': 'flat-flat', '-1': 'flat', 0: 'natural', 1: 'sharp', 2: 'double-sharp' }[pp.a]}</accidental>`); alt[key] = pp.a; } }
             if (e.dur.t && !e.full) n.push(`<time-modification><actual-notes>${e.dur.t.n}</actual-notes><normal-notes>${e.dur.t.m}</normal-notes></time-modification>`);
-            if (e.x) n.push('<notehead>x</notehead>'); n.push(st);
+            if (e.x) n.push('<notehead>x</notehead>'); n.push(st); const bm = !k && beams.get(e.id); if (bm) n.push(`<beam number="1">${bm}</beam>`);
             const N = []; if (prevTie) N.push('<tied type="stop"/>'); if (pp && e.tie) N.push('<tied type="start"/>');
             if (!k) {
-              for (let q = 0; q < (e.se || 0); q++) { N.push(`<slur type="stop" number="${Math.max(1, slurNo)}"/>`); slurNo = Math.max(0, slurNo - 1); } for (let q = 0; q < (e.sl || 0); q++) N.push(`<slur type="start" number="${++slurNo}"/>`);
-              const g = e.dur.t?.g; if (g && !e.gr) { if (v.ev[ei - 1]?.dur.t?.g !== g) N.push('<tuplet type="start" bracket="yes"/>'); if (v.ev[ei + 1]?.dur.t?.g !== g) N.push('<tuplet type="stop"/>'); }
+              for (let q = 0; q < (e.se || 0); q++) { N.push(`<slur type="stop" number="${Math.max(1, slurNo)}"/>`); slurNo = Math.max(0, slurNo - 1); } for (let q = 0; q < (e.sl || 0); q++) N.push(`<slur type="start" number="${++slurNo}"${e.sp && Object.values(e.sp)[0]?.u ? ` placement="${Object.values(e.sp)[0].u > 0 ? 'above' : 'below'}"` : ''}/>`);
+              const g = e.dur.t?.g; if (g && !e.gr) { if (v.ev[ei - 1]?.dur.t?.g !== g) N.push(`<tuplet type="start" bracket="yes"${e.dur.t.pos ? ` placement="${e.dur.t.pos > 0 ? 'above' : 'below'}"` : ''}/>`); if (v.ev[ei + 1]?.dur.t?.g !== g) N.push('<tuplet type="stop"/>'); }
               const ar = (e.art || []).map((x) => ({ staccato: 'staccato', staccatissimo: 'staccatissimo', tenuto: 'tenuto', accent: 'accent', marcato: 'strong-accent', portato: 'detached-legato' }[x])).filter(Boolean).map((x) => `<${x}/>`); if (e.br) ar.push('<breath-mark/>');
               if (e.orn) N.push(`<ornaments><${{ trill: 'trill-mark', turn: 'turn', mordent: 'mordent', prall: 'inverted-mordent' }[e.orn]}/></ornaments>`);
               if (ar.length) N.push(`<articulations>${ar.join('')}</articulations>`); if (e.ferm) N.push('<fermata/>');

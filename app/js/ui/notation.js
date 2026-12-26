@@ -86,10 +86,10 @@ export function drawScore(host, score, o = {}) {
       }
       const anchors = new Map([[0, x0 + 4]]);
       for (const v of b.voices) {
-        const beams = VF.Beam.generateBeams(v.notes.filter((n) => !n.ev.gr && !n.ghost).map((n) => n.vf), { groups: beamGroups(VF, ctx[mi].time), ...(v.dir ? { stemDirection: v.dir } : {}), flatBeams: false });
+        const beams = makeBeams(VF, v, { groups: beamGroups(VF, ctx[mi].time), ...(v.dir ? { stemDirection: v.dir } : {}), flatBeams: false });
         v.vf.draw(g, v.stave); beams.forEach((bm) => bm.setContext(g).draw());
         // Beim Balkensetzen dreht VexFlow die Ziffer auf die Balkenseite; hier gilt wieder die gewählte Seite, sonst rutscht sie in die Zeile darunter
-        v.tuplets.forEach(({ vf, id, loc }) => { vf.setTupletLocation(loc); const el = g.openGroup('tup'); vf.setContext(g).draw(); g.closeGroup(); const tx = [...el.querySelectorAll('text')]; const bb = tx[0]?.getBBox(); reg('tup', id, tx, { below: loc < 0, x: bb ? bb.x + bb.width / 2 : 0, y: +(tx[0]?.getAttribute('y') || 0) - 5 }); });
+        v.tuplets.forEach(({ vf, id, loc }) => { vf.setTupletLocation(loc); const bs = vf.getNotes().map((n) => n.getBeam?.()); vf.setBracketed(!bs[0] || bs.some((x) => x !== bs[0])); const el = g.openGroup('tup'); vf.setContext(g).draw(); g.closeGroup(); const tx = [...el.querySelectorAll('text')]; const bb = tx[0]?.getBBox(); reg('tup', id, tx, { below: loc < 0, x: bb ? bb.x + bb.width / 2 : 0, y: +(tx[0]?.getAttribute('y') || 0) - 5 }); });
         for (const n of v.notes) {
           if (n.ghost) continue;
           const el = n.vf.getSVGElement?.(); if (el) { el.dataset.id = n.ev.id; if (n.ev.uns) el.classList.add('uns'); if (n.ev.hid) el.classList.add('hid'); }
@@ -135,12 +135,21 @@ export function drawScore(host, score, o = {}) {
   return res;
 }
 const byStaff = (vs) => { const m = {}; vs.forEach((v) => (m[v.st] ||= []).push(v.vf)); return Object.values(m); };
+/** Balken nach Taktart; von Hand getrennte oder verbundene Noten (ev.bm) gehen vor */
+function makeBeams(VF, v, opt) {
+  const list = v.notes.filter((n) => !n.ev.gr && !n.ghost); const auto = VF.Beam.generateBeams(list.map((n) => n.vf), opt); if (!list.some((n) => n.ev.bm)) return auto;
+  const runs = []; list.forEach((n, i) => { const can = n.ev.k === 'n' && !n.ev.full && n.ev.dur.b >= 8; if (!can) { runs.push(null); return; } const p = i && list[i - 1].vf; const on = n.ev.bm === 'j' || (n.ev.bm !== 's' && p && n.vf.getBeam() && p.getBeam() === n.vf.getBeam()); const last = runs[runs.length - 1]; if (on && last) last.push(n); else runs.push([n]); });
+  for (const n of list) n.vf.beam = undefined; const out = [];
+  for (const r of runs) { if (!r) continue; const ds = r.flatMap((n) => n.vf.getKeyProps().map((k) => k.line - 3)); const far = ds.reduce((a, d) => (Math.abs(d) > Math.abs(a) ? d : a), 0); const dir = opt.stemDirection || (far >= 0 ? -1 : 1); r.forEach((n) => n.vf.setStemDirection(dir)); if (r.length > 1) out.push(new VF.Beam(r.map((n) => n.vf))); }
+  return out;
+}
 function beamGroups(VF, t) { if (t.bt >= 8 && t.b % 3 === 0) return [new VF.Fraction(3, t.bt)]; return [new VF.Fraction(1, 4)]; }
 function extent(part, sys, st, ctx, voices) {
   let up = 0; let down = 0; let dyn = false; let lyr = false;
+  const open = {};
   for (const { mi } of sys) { const mine = part.m[mi].v.filter((v, vi) => v.st === st && (!voices || voices.includes(vi))); mine.forEach((v, li) => {
     const dir = mine.length > 1 ? (li % 2 ? -1 : 1) : 0; const mid = midLine(ctx[mi].clefs[st] || { s: 'G', l: 2 });
-    for (const e of v.ev) { if (e.dyn || e.hp) dyn = true; if (e.lyr) lyr = true; for (const p of e.p) { const d = stepIndex(p) - mid; const stem = d < 0 ? 7 : 0; up = Math.max(up, d + stem - 4 + (e.art || e.sl || e.orn || e.ferm ? 3 : 0)); down = Math.max(down, -d + (d >= 0 ? 7 : 0) - 4 + (e.art ? 2 : 0)); }
+    for (const e of v.ev) { const key = v.st + '.' + li; const forms = Object.values(e.sp || {}); const inSlur = open[key] || e.sl || e.se; open[key] = Math.max(0, (open[key] || 0) + (e.sl || 0) - (e.se || 0)); const arch = Math.max(0, ...forms.map((f) => (f.h || 0) / 6)); if (forms.some((f) => f.u === -1)) down = Math.max(down, 9 + arch); else if (arch) up = Math.max(up, 6 + arch); if (e.dyn || e.hp) dyn = true; if (e.lyr) lyr = true; for (const p of e.p) { const d = stepIndex(p) - mid; const stem = d < 0 ? 7 : 0; up = Math.max(up, d + stem - 4 + (e.art || inSlur || e.orn || e.ferm ? 3 : 0)); down = Math.max(down, -d + (d >= 0 ? 7 : 0) - 4 + (e.art ? 2 : 0)); }
       // Platz für die Triolenziffer, sonst rutscht sie optisch in die Nachbarzeile
       if (e.dur.t && !e.full) { const ds = e.p.map((p) => stepIndex(p) - mid); if ((e.dur.t.pos || dir || 1) > 0) up = Math.max(up, 7, ...ds.map((d) => d + (dir > 0 || (!dir && d < 0) ? 7 : 0) + 1)); else down = Math.max(down, 8, ...ds.map((d) => -d + (dir < 0 || (!dir && d >= 0) ? 7 : 0) + 2)); } }
   }); }
@@ -201,10 +210,10 @@ function drawSpans(VF, g, box, score, part, res, from, to) {
       const e = n.ev; const next = seq[i + 1];
       if (e.tie && e.k === 'n') {
         const same = next && next.ev.k === 'n' ? e.p.map((p, k) => [k, next.ev.p.findIndex((q) => q.s === p.s && q.o === p.o && q.a === p.a)]).filter(([, b]) => b >= 0) : [];
-        const parts = []; const mk = (a) => { const gr = g.openGroup('tie'); new VF.StaveTie(a).setContext(g).draw(); g.closeGroup(); parts.push(gr); };
+        const parts = []; const mk = (a) => { const gr = g.openGroup('tie'); const st = new VF.StaveTie(a); if (e.tu) st.setDirection(-e.tu); st.setContext(g).draw(); g.closeGroup(); parts.push(gr); };
         if (same.length && next.sys === n.sys) mk({ firstNote: n.vf, lastNote: next.vf, firstIndexes: same.map((s) => s[0]), lastIndexes: same.map((s) => s[1]) });
         else if (same.length) { mk({ firstNote: n.vf, lastNote: undefined, firstIndexes: same.map((s) => s[0]), lastIndexes: same.map((s) => s[0]) }); mk({ firstNote: undefined, lastNote: next.vf, firstIndexes: same.map((s) => s[1]), lastIndexes: same.map((s) => s[1]) }); }
-        if (parts.length) reg('tie', e.id, parts);
+        if (parts.length) reg('tie', e.id, parts, { below: e.tu ? e.tu < 0 : n.vf.getStemDirection?.() === 1 });
       }
       for (let k = 0; k < (e.se || 0); k++) { const s = open.pop(); if (s) slur(s, n); }
       for (let k = 0; k < (e.sl || 0); k++) open.push(n);
@@ -219,12 +228,14 @@ function drawSpans(VF, g, box, score, part, res, from, to) {
     if (ott) oct(ott); while (open.length) { const s = open.pop(); slur(s, { x: s.x + 30, ys: s.ys, sys: s.sys, ev: s.ev, vf: s.vf, stave: s.stave }); }
   }
   function slur(a, b) {
-    const made = []; const up = (a.vf.getStemDirection?.() ?? 1) === -1; const s = up ? -1 : 1; const Y = (n) => (up ? Math.min(...n.ys) : Math.max(...n.ys)) + s * 9;
-    const arc = (x1, y1, x2, y2) => { const h = s * Math.min(24, 7 + Math.abs(x2 - x1) * 0.09); const inner = [...res.notes.values()].filter((n) => n.sys === a.sys && n.stave && n.x > x1 && n.x < x2 && n.vi === a.vi).map((n) => (up ? Math.min(...n.ys) : Math.max(...n.ys))); const lim = inner.length ? (up ? Math.min(...inner) - 6 : Math.max(...inner) + 6) : (y1 + y2) / 2; const peak = (y1 + y2) / 2 + h * 0.75; const k = (up ? Math.min(0, lim - peak) : Math.max(0, lim - peak)) * 1.3 + h; const c1 = x1 + (x2 - x1) * 0.25; const c2 = x1 + (x2 - x1) * 0.75; made.push(svgPath(box, `M${x1} ${y1} C${c1} ${y1 + k} ${c2} ${y2 + k} ${x2} ${y2} C${c2} ${y2 + k + s * 2.6} ${c1} ${y1 + k + s * 2.6} ${x1} ${y1}Z`, 'slur')); };
+    // Seite: gewählt, sonst gegenüber den Hälsen; bei gemischten Hälsen darüber. Hals und Balken auf der Bogenseite werden umgangen.
+    const form = a.ev.sp?.[b.ev.id] || {}; const span = [...res.notes.values()].filter((n) => n.vi === a.vi && n.ev.k === 'n' && !n.ev.gr && (n.sys > a.sys || (n.sys === a.sys && n.x >= a.x)) && (n.sys < b.sys || (n.sys === b.sys && n.x <= b.x))); const up = form.u ? form.u > 0 : span.some((n) => n.vf.getStemDirection?.() === -1) || (a.vf.getStemDirection?.() ?? 1) === -1; const s = up ? -1 : 1; const made = [];
+    const edge = (n) => { const head = up ? Math.min(...n.ys) : Math.max(...n.ys); if (n.ev.k !== 'n' || !n.vf.hasStem?.() || (n.vf.getStemDirection() === 1) !== up) return head; const t = n.vf.getStemExtents().topY; return up ? Math.min(head, t) : Math.max(head, t); }; const Y = (n) => edge(n) + s * 9; let mid = null;
+    const arc = (x1, y1, x2, y2) => { const h = s * Math.min(24, 7 + Math.abs(x2 - x1) * 0.09); const inner = [...res.notes.values()].filter((n) => n.sys === a.sys && n.stave && n.x > x1 && n.x < x2 && n.vi === a.vi).map(edge); const lim = inner.length ? (up ? Math.min(...inner) - 6 : Math.max(...inner) + 6) : (y1 + y2) / 2; const peak = (y1 + y2) / 2 + h * 0.75; const k = (up ? Math.min(0, lim - peak) : Math.max(0, lim - peak)) * 1.3 + h + s * Math.max(form.h || 0, -Math.abs(h)); mid ||= { x: (x1 + x2) / 2, y: (y1 + y2) / 2 + k * 0.75 }; const c1 = x1 + (x2 - x1) * 0.25; const c2 = x1 + (x2 - x1) * 0.75; made.push(svgPath(box, `M${x1} ${y1} C${c1} ${y1 + k} ${c2} ${y2 + k} ${x2} ${y2} C${c2} ${y2 + k + s * 2.6} ${c1} ${y1 + k + s * 2.6} ${x1} ${y1}Z`, 'slur')); };
     if (a.sys === b.sys) arc(a.x + 6, Y(a), b.x + 6, Y(b)); else { const S = res.systems; arc(a.x + 6, Y(a), res.width - 12, Y(a)); arc(S[b.sys].bars[0].x0 - 6, Y(b), b.x + 6, Y(b)); }
-    reg('slur', a.ev.id + '|' + b.ev.id, made);
+    reg('slur', a.ev.id + '|' + b.ev.id, made, { below: !up, ends: [{ x: a.x + 6, y: Y(a) }, { x: b.x + 6, y: Y(b) }], mid, vi: a.vi, s, form });
   }
-  function hair(h, n, dy) { const x1 = h.n.x + (h.n.ev.dyn ? 20 : 0); const x2 = n.sys === h.n.sys ? n.x - 2 : res.width - 14; const y = h.dy - 5; reg('hp', h.n.ev.id, svgPath(box, h.t === '<' ? `M${x2} ${y - 5} L${x1} ${y} L${x2} ${y + 5}` : `M${x1} ${y - 5} L${x2} ${y} L${x1} ${y + 5}`)); void dy; }
+  function hair(h, n, dy) { const x1 = h.n.x + (h.n.ev.dyn ? 20 : 0); const x2 = n.sys === h.n.sys ? n.x - 2 : res.width - 14; const y = h.dy - 5; reg('hp', h.n.ev.id, svgPath(box, h.t === '<' ? `M${x2} ${y - 5} L${x1} ${y} L${x2} ${y + 5}` : `M${x1} ${y - 5} L${x2} ${y} L${x1} ${y + 5}`), { ends: [{ x: x1, y }, { x: x2, y }], vi: h.n.vi, to: n.ev.id }); void dy; }
   function oct(o) { const y = Math.abs(o.y); reg('ott', o.a.ev.id + '|' + o.b.ev.id, [svgText(box, { 8: '8va', '-8': '8vb', 15: '15ma', '-15': '15mb' }[o.o], o.a.x - 2, y, 'italic', 11), svgPath(box, `M${o.a.x + 20} ${y - 4} H${Math.max(o.b.x + 16, o.a.x + 26)} v${o.o > 0 ? 7 : -7}`, 'dash')]); }
 }
 /** Kopf über dem ersten Takt: Überschrift in der Mitte, Komponist rechts. Liefert die Höhe. */

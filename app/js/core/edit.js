@@ -55,6 +55,38 @@ export function groupTuplet(s, ids, n = 0) {
   }
   return null;
 }
+/* ---------- Balken ---------- */
+// ev.bm: 'j' = mit der vorigen Note verbunden, 's' = von ihr getrennt, sonst automatisch nach Taktart
+const beamable = (e) => e?.k === 'n' && !e.gr && !e.full && e.dur.b >= 8;
+const nextNote = (v, i) => v.ev.slice(i + 1).find((e) => !e.gr);
+/** Noten unter einen gemeinsamen Balken setzen ('join'), einzeln mit Fähnchen ('split') oder wieder automatisch ('auto') */
+export function setBeams(s, ids, how) {
+  const f = ids.map((id) => findEvent(s, id)).filter((x) => x && !x.ev.gr).sort((a, b) => a.mi - b.mi || a.vi - b.vi || a.ei - b.ei); if (how === 'auto') { for (const { ev, voice, ei } of f) { delete ev.bm; const n = nextNote(voice, ei); if (n) delete n.bm; } return null; }
+  const notes = f.filter((x) => beamable(x.ev)); if (how === 'join' && notes.length !== f.length) return 'Balken verbinden nur Achtel und kürzere Noten ohne Pause dazwischen.'; if (how === 'join' && notes.length < 2) return 'Markiere mindestens zwei Noten für einen gemeinsamen Balken.';
+  if (how === 'join' && notes.some((x, i) => i && (x.voice !== notes[0].voice || nextNote(x.voice, notes[i - 1].ei) !== x.ev))) return 'Ein Balken verbindet nur Noten, die im selben Takt direkt aufeinander folgen.';
+  notes.forEach((x, i) => { x.ev.bm = how === 'join' && i ? 'j' : 's'; const n = nextNote(x.voice, x.ei); if (n && beamable(n) && !notes.some((y) => y.ev === n)) n.bm = 's'; }); return null;
+}
+/** Balken nur vor dieser Note trennen oder verbinden */
+export function beamBefore(s, id, join) { const { ev, voice, ei } = findEvent(s, id); const p = voice.ev.slice(0, ei).filter((e) => !e.gr).pop(); if (!beamable(ev) || !beamable(p)) return 'Davor steht keine Note, die einen Balken haben kann.'; ev.bm = join ? 'j' : 's'; return null; }
+
+/* ---------- Bögen und Gabeln verschieben ---------- */
+/** Bindebögen einer Stimme als Paare [Anfang, Ende]; ohne Ende steht null */
+export function slurPairs(part, vi) { const out = []; const open = []; for (const m of part.m) for (const e of m.v[vi]?.ev || []) { for (let k = 0; k < (e.se || 0); k++) { const a = open.pop(); if (a) out.push([a, e]); } for (let k = 0; k < (e.sl || 0); k++) open.push(e); } return [...out, ...open.map((a) => [a, null])]; }
+const less = (e, k) => { e[k] = (e[k] || 0) - 1; if (e[k] <= 0) delete e[k]; };
+/** Bindebogen auf andere Noten legen. ref ist „Anfang|Ende“; die Form bleibt erhalten. */
+export function moveSlur(s, ref, na, nb) {
+  const [a, b] = ref.split('|'); const ids = rangeIds(s, na, nb); if (!ids) return 'Ein Bindebogen bleibt innerhalb einer Stimme.'; if (ids.length < 2) return 'Ein Bindebogen braucht mindestens zwei Noten.'; [na, nb] = [ids[0], ids[ids.length - 1]];
+  const A = findEvent(s, a).ev; const B = b !== a && findEvent(s, b)?.ev; const form = A.sp?.[b]; if (A.sp) { delete A.sp[b]; if (!Object.keys(A.sp).length) delete A.sp; } less(A, 'sl'); if (B) less(B, 'se');
+  const f = findEvent(s, na); const N = f.ev; const E = findEvent(s, nb).ev; N.sl = (N.sl || 0) + 1; E.se = (E.se || 0) + 1; if (form) N.sp = { ...N.sp, [nb]: form };
+  if (!slurPairs(f.part, f.vi).some(([x, y]) => x === N && y === E)) return 'So würden sich zwei Bindebögen kreuzen. Verschiebe zuerst den anderen Bogen.'; return null;
+}
+/** Form eines Bindebogens: u = 1 über, -1 unter den Noten; h = zusätzliche Wölbung */
+export function shapeSlur(s, ref, form) { const [a, b] = ref.split('|'); const { ev } = findEvent(s, a); if (!form) { if (ev.sp) { delete ev.sp[b]; if (!Object.keys(ev.sp).length) delete ev.sp; } return; } ev.sp = { ...ev.sp, [b]: { ...ev.sp?.[b], ...form } }; }
+/** Dynamik, Text oder Silbe an eine andere Note hängen */
+export function moveSign(s, kind, from, to) { const A = findEvent(s, from).ev; const B = findEvent(s, to).ev; if (A === B) return null; if (B[kind]) return 'An dieser Note steht schon ein solches Zeichen. Lösche es zuerst.'; B[kind] = A[kind]; delete A[kind]; return null; }
+/** Gabel auf einen anderen Bereich legen */
+export function moveHair(s, from, na, nb) { const t = findEvent(s, from).ev.hp; const ids = rangeIds(s, na, nb); if (!ids || ids.length < 2) return 'Eine Gabel braucht mindestens zwei Noten einer Stimme.'; const f = findEvent(s, from); removeMark(s, f.pi, 'hp', from); const A = findEvent(s, ids[0]).ev; const inner = ids.slice(0, -1).some((id) => findEvent(s, id).ev.hp); if (inner) return 'Dort steht schon eine andere Gabel. Lösche oder verschiebe sie zuerst.'; ids.slice(0, -1).forEach((id, i) => { if (i) delete findEvent(s, id).ev.hpe; }); A.hp = t; findEvent(s, ids[ids.length - 1]).ev.hpe = true; return null; }
+
 export function toggleRest(s, id) { const { ev, mi, pi } = findEvent(s, id); if (ev.k === 'n') { ev.k = 'r'; ev.keep = ev.p; ev.p = []; for (const k of ['tie', 'art', 'orn', 'sl', 'se']) delete ev[k]; } else { ev.k = 'n'; if (ev.full) { delete ev.full; const L = barLen(s, pi, mi); ev.dur = ticksToDur(L) || { b: 4, d: 0 }; } const c = contexts(s, s.parts[pi])[mi]; ev.p = ev.keep || [defaultPitch(c, findEvent(s, id).voice.st)]; delete ev.keep; } delete ev.uns; }
 const MID = { G: 34, F: 22, C: 28, P: 34 };
 export const defaultPitch = (c, st) => { const p = fromStepIndex(MID[c.clefs[st]?.s] ?? 34); p.a = keyAlter(c.key, p.s); return p; };
@@ -92,7 +124,7 @@ export function removeMark(s, pi, kind, ref) {
   if (kind === 'jump') { delete m.jump; delete m.jumpText; return; } if (kind === 'key' || kind === 'clef') { if (pm) delete pm[kind]; return; }
   const [a, b] = String(ref).split('|'); const f = findEvent(s, a); if (!f) return; const ev = f.ev;
   if (['dyn', 'text', 'lyr', 'tie'].includes(kind)) { delete ev[kind]; return; }
-  if (kind === 'slur') { const z = findEvent(s, b)?.ev; if (ev.sl) { ev.sl--; if (!ev.sl) delete ev.sl; } if (z?.se) { z.se--; if (!z.se) delete z.se; } closeOpen(s); return; }
+  if (kind === 'slur') { const z = b !== a && findEvent(s, b)?.ev; if (ev.sp) { delete ev.sp[b]; if (!Object.keys(ev.sp).length) delete ev.sp; } if (ev.sl) { ev.sl--; if (!ev.sl) delete ev.sl; } if (z?.se) { z.se--; if (!z.se) delete z.se; } closeOpen(s); return; }
   const seq = s.parts[f.pi].m.flatMap((x) => x.v[f.vi]?.ev || []); const i = seq.indexOf(ev);
   if (kind === 'hp') { delete ev.hp; for (let k = i; k < seq.length; k++) { if (k > i && seq[k].hp) break; if (seq[k].hpe) { delete seq[k].hpe; break; } } return; }
   if (kind === 'ott') { const e = seq.findIndex((x) => x.id === b); for (let k = i; k <= e; k++) delete seq[k].ott; }

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.10.1 (26.12.2026)
+# Prüfstand Version 0.11.0 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.11.0 (Bearbeiten auf dem Handy, Sprechen)
+
+- **Mehrere**: Noten nacheinander antippen, ohne Wischen erreichbar. Nach einer Änderung bleibt die Ansicht an der Stelle. Nach dem Einkreisen mit dem Finger lässt sich sofort wieder schieben (`tests/e2e/auswahl.mjs`).
+- Falsch gelesene Triolen: Geht ein Takt nicht auf, mit genau einer anderen Gruppe aber schon, wird sie angeboten (`core/tupletfix.js`). Bei mehreren Möglichkeiten kein Vorschlag, nie eine Änderung ohne Tipp.
+- **Sprechen**: Änderungen diktieren oder schreiben (`core/command.js`), mit Anzeige und Rücknahme. Geprüft mit rund 60 Sätzen und nachgebildeter Spracherkennung (`tests/unit/befehl.test.mjs`, `tests/e2e/sprechen.mjs`), nicht mit echtem Mikrofon.
 
 ## Neu in 0.10.1 (Bögen, Pflichtangaben)
 

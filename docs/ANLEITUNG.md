@@ -111,6 +111,19 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 4. **Ganze Seite**: Sobald du beim Üben startest, bleiben nur eine schmale Leiste und die Noten. Der Knopf mit den Reglern rechts oben blendet Tempo, Bewertung und Lautstärke ein und wieder aus.
 5. **Mehrere Stücke auf einer Seite**: in **Noten** unter **Aa → Stück dazunehmen**. In einem Stückprogramm: **Alle auf einer Seite ansehen**. Stehen auf einem Foto mehrere Stücke, im Editor unter **Takt** den ersten Takt des zweiten Stücks wählen, **Neues Stück ab hier**.
 
+## Änderungen sprechen oder schreiben
+
+1. Reiter **Bearbeiten**, dann **Sprechen**. Das Diktat beginnt sofort, es braucht im Browser meist Internet. Ohne Mikrofon schreibst du den Satz und tippst auf **Ändern**.
+2. Nenne Takt, Note und Änderung: „Takt 11, die letzten fünf Noten als Sextole“, „Takt 12, Bogen von Note 2 bis Note 5“, „Takt 3, zweite Note auf Fis“, „Takt 8, Balken trennen“, „Takt 5, letzte Note löschen“.
+3. Ohne Taktangabe gilt, was gerade gewählt ist: Note antippen, dann „eine Oktave höher“.
+4. Darunter steht, was geändert wurde. **Zurück** nimmt es zurück. Wurde etwas nicht verstanden, ändert sich nichts.
+
+## Mehrere Noten wählen
+
+1. **Mehrere** antippen, dann die Noten nacheinander. Noch einmal antippen nimmt eine heraus.
+2. **Dazwischen auch** füllt die Lücken zwischen erster und letzter Note.
+3. Änderung wählen, zum Beispiel **Sextole**. Der nächste Tipp beginnt eine neue Auswahl. **Mehrere** noch einmal antippen beendet das Wählen.
+
 ## Einkreisen, löschen, ändern
 
 1. Reiter **Bearbeiten**. Mit dem **Stift** direkt einkreisen, mit dem **Finger** vorher auf **Einkreisen** tippen.

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.9.0 (26.12.2026)
+# Prüfstand Version 0.10.0 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,14 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.10.0 (eine Seite aus einem langen Stück)
+
+- „Teilen → Übetool“: PDF, Foto oder MusicXML aus einer anderen App übergeben. Geht nur mit installierter App auf Android. Geprüft mit nachgebildetem Teilen bis zum gelesenen Stück (`tests/e2e/seite.mjs`), nicht aus MobileSheets.
+- PDF-Auswahl: Seite antippen, **Seite 7 lesen**. Keine Seite ist vorgewählt.
+- Taktzählung des ganzen Stücks: Die gedruckten Nummern am Zeilenanfang werden gelesen und mit den erkannten Takten abgeglichen, erst zwei passende Zeilen gelten als sicher. Sonst fragt das Übetool nach. Laufen Druck und Zählung auseinander, nennt es die Zeile. Geprüft mit einem zwölfseitigen PDF, Seite 7 mit Takt 267 bis 288, sauberer Druck und nachgebildeter schiefer, verrauschter Scan mit 150 dpi (dort gelesen: 271, 275, 279). Beim schlechten Scan ging der Doppelstrich verloren, damit auch der Abschnitt D. Echte Scans ungeprüft.
+- Nachträglich ändern: `tests/e2e/zaehlung.mjs`; vorhandene Übeabschnitte bleiben an ihrer Stelle.
+- Abschnittsbuchstaben werden nicht gelesen: Den ersten Abschnitt der Seite einmal eintragen, danach zählt es nach Doppelstrichen weiter.
 
 ## Neu in 0.9.0 (Drucken und PDF)
 

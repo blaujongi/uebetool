@@ -20,10 +20,14 @@ export function interpret(segs, W) {
   const sub = mid && rest.filter((s) => s !== mid && s.y > mid.y + mid.h * 0.5 && s.h < mid.h && s.conf >= 70 && s.t.length > 3 && Math.abs(s.x + s.w / 2 - W / 2) < W * 0.12).sort((a, b) => a.y - b.y)[0]; if (sub) out.subtitle = sub.t;
   const who = rest.filter((s) => s !== mid && s !== sub && s.x + s.w / 2 > W * 0.66 && s.t.length > 3).sort((a, b) => a.y - b.y)[0]; if (who) out.composer = who.t.replace(/^(musik|komponist|composed by|music by|komp\.?|von|by)\s*:?\s+/i, ''); return out;
 }
+/** Texterkennung starten. words(Leinwand, erlaubte Zeichen) liefert Wörter mit Lage und Sicherheit */
+export async function textReader() {
+  const T = (await import(new URL('../omr/tess/tesseract.esm.min.js', import.meta.url).href)).default; const base = new URL('../omr/tess/', import.meta.url).href;
+  const w = await T.createWorker('deu', 1, { workerPath: base + 'worker.min.js', corePath: base + 'tesseract-core-simd-lstm.wasm.js', langPath: base.slice(0, -1), workerBlobURL: false, cacheMethod: 'none', gzip: true });
+  return { words: async (c, only = '') => { await w.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: only }); const { data } = await w.recognize(c, {}, { blocks: true }); return (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words))).map((q) => ({ text: q.text, conf: q.confidence, x: q.bbox.x0, y: q.bbox.y0, w: q.bbox.x1 - q.bbox.x0, h: q.bbox.y1 - q.bbox.y0 })); }, end: () => w.terminate() };
+}
 /** blob: Seitenbild; yMax: Oberkante der ersten Notenzeile in Bildpunkten */
 export async function readHeading(blob, yMax) {
   const bmp = await createImageBitmap(blob); const H = Math.round(Math.min(bmp.height, Math.max(80, yMax))); const k = Math.min(1.6, 2200 / bmp.width); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(H * k); const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.25)'; g.drawImage(bmp, 0, 0, bmp.width, H, 0, 0, c.width, c.height); bmp.close();
-  const T = (await import(new URL('../omr/tess/tesseract.esm.min.js', import.meta.url).href)).default; const base = new URL('../omr/tess/', import.meta.url).href;
-  const w = await T.createWorker('deu', 1, { workerPath: base + 'worker.min.js', corePath: base + 'tesseract-core-simd-lstm.wasm.js', langPath: base.slice(0, -1), workerBlobURL: false, cacheMethod: 'none', gzip: true });
-  try { await w.setParameters({ tessedit_pageseg_mode: '11' }); const { data } = await w.recognize(c, {}, { blocks: true }); const words = (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words))).map((q) => ({ text: q.text, conf: q.confidence, x: q.bbox.x0, y: q.bbox.y0, w: q.bbox.x1 - q.bbox.x0, h: q.bbox.y1 - q.bbox.y0 })); return interpret(segments(words), c.width); } finally { await w.terminate(); }
+  const t = await textReader(); try { return interpret(segments(await t.words(c)), c.width); } finally { await t.end(); }
 }

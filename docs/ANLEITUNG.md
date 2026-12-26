@@ -142,6 +142,14 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 4. **MobileSheets:** PDF speichern und dort importieren. Änderungen im Übetool kommen nicht von selbst an, dann ein neues PDF speichern.
 5. **MuseScore:** **Für MuseScore (MusicXML)** speichern und in MuseScore öffnen. Zurück geht es genauso: in MuseScore als MusicXML exportieren, im Übetool **Datei öffnen**.
 
+## Eine Seite aus einem langen Stück üben
+
+1. **Aus einer anderen App:** dort **Teilen**, dann **Übetool** wählen. Dafür muss das Übetool auf Android installiert sein. **Oder** im Übetool **Foto oder PDF → PDF** und die Datei wählen, auch direkt aus OneDrive.
+2. Gewünschte Seite antippen, dann **Seite … lesen**. Die Nummer lässt sich auch oben eintippen.
+3. Unter **Taktzählung** steht, mit welchem Takt die Seite beginnt. Waren die Zahlen nicht lesbar, trage sie ein. Dazu den ersten Abschnitt, zum Beispiel C.
+4. Bei **Übeabschnitte** gilt ab jetzt die Zählung des ganzen Stücks: `267-288`, `C`, `D bis E`.
+5. Später ändern: **Üben → Mehrere eingeben → Taktzählung ändern** oder in der Stückeliste **… → Name und Angaben**.
+
 ## Übeabschnitte eingeben und speichern
 
 **Mehrere auf einmal:** gleich nach dem Fotografieren im Feld **Übeabschnitte** oder später unter **Üben → Mehrere eingeben**. Mit Komma oder neuer Zeile trennen. Darunter siehst du sofort, welche Takte gemeint sind. Anfang und Ende zählen mit.

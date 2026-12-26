@@ -197,9 +197,21 @@ def _info(staffs):
     return out
 
 
+def _box(staff, to_image):
+    """Linke obere Ecke einer Notenzeile und Linienabstand im Seitenbild, etwa um die Taktnummer darüber zu finden."""
+    to_image = to_image or (lambda p: p)
+    first = staff.grid[0]
+    lines = sorted(first.y)[:5]
+    top, bottom = lines[0], lines[-1]
+    x, y = to_image((first.x, top))
+    _, low = to_image((first.x, bottom))
+    return [round(float(x)), round(float(y)), round(float(low - y) / 4, 1)]
+
+
 def read(path, config, voices=0):
     """Liest eine Seite. alt: Fassungen mit anderer Zeilenzahl je System."""
     seen = []
+    boxes = {}
     state = {"k": 0}
     original = hm.repair_systems, sp.parse_staff_image
 
@@ -215,6 +227,7 @@ def read(path, config, voices=0):
     def parse(debug, index, staff, *a, **kw):
         symbols = original[1](debug, index, staff, *a, **kw)
         seen.append((staff, copy.deepcopy(symbols)))
+        boxes[id(staff)] = _box(staff, kw.get("page_to_input_image") or (a[3] if len(a) > 3 else None))
         return symbols
 
     hm.repair_systems, sp.parse_staff_image = repair, parse
@@ -238,7 +251,7 @@ def read(path, config, voices=0):
         with open(xml, encoding="utf-8") as f:
             return {"xml": f.read(), "symbols": _info(s)}
 
-    out = {**result(staffs), "k": k, "n": len(single), "alt": {}}
+    out = {**result(staffs), "k": k, "n": len(single), "alt": {}, "staffs": [boxes[id(s)] for s, _ in single], "rows": [len(r) for r in rows] if plain else []}
     if plain:
         for other in range(1, min(len(single), MAX_VOICES) + 1):
             if other != k and len(single) % other == 0:

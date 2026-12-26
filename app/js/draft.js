@@ -3,7 +3,7 @@ import { zClear } from './erkennung/zwischen.js'; import { setting, saveSetting,
 const KEY = 'entwurf'; const CAM = 'entwurf-kamera'; const read = (id) => 'lesung:' + id;
 /** {pages: [{id, blob}], gone: [[{id, i}]], pre} – gone: entfernte Seiten je Schritt mit ihrer alten Stelle */
 export async function loadDraft() {
-  const d = await setting(KEY, null); const out = { pages: [], gone: d?.gone || [], pre: { title: '', subtitle: '', composer: '', ...d?.pre }, run: d?.run || 0 };
+  const d = await setting(KEY, null); const out = { pages: [], gone: d?.gone || [], pre: { title: '', subtitle: '', composer: '', ...d?.pre }, run: d?.run || 0, nos: d?.nos || {} };
   for (const id of d?.pages || []) { const blob = await getBlob(id); if (blob) out.pages.push({ id, blob }); } return out;
 }
 export const draftCount = async () => (await setting(KEY, null))?.pages?.length || 0;
@@ -12,7 +12,7 @@ export async function draftInterrupted() { const d = await setting(KEY, null); c
 /** Merken, dass die Kamera offen ist: Bei knappem Speicher schließt Android die App dabei, und das Foto kommt nie an */
 export const cameraOpen = (on) => saveSetting(CAM, on ? Date.now() : 0);
 /** run: 0 = Erkennung läuft nicht, sonst Zahl der Anläufe ohne neuen Fortschritt */
-export const saveDraft = (d) => saveSetting(KEY, { pages: d.pages.map((p) => p.id), gone: d.gone, pre: d.pre, run: d.run || 0, at: Date.now() });
+export const saveDraft = (d) => saveSetting(KEY, { pages: d.pages.map((p) => p.id), gone: d.gone, pre: d.pre, nos: d.nos || {}, run: d.run || 0, at: Date.now() });
 export const draftPage = async (blob) => ({ id: await putBlob(blob), blob });
 /** Erkennungsergebnis je Seite behalten, damit nach einer Unterbrechung nichts doppelt gelesen wird. v: Fassung der Erkennung */
 export const savedReading = async (id, v) => { const r = (await get('settings', read(id)))?.v; return r?.fassung === v ? r : null; }; export const saveReading = (id, r, v) => put('settings', { id: read(id), v: { ...r, fassung: v } });

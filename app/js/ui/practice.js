@@ -115,7 +115,7 @@ export async function practice(ctx) {
   const upd = (f, redraw = true) => (v) => { f(v); save(); if (redraw) side(); };
   /** „3-13, 22-29“: mehrere Übeabschnitte auf einmal, jeder merkt sich danach sein eigenes Tempo */
   const several = async () => {
-    const l = await askSections(score(), res.systems.map((s) => ({ lo: s.bars[0].mi, hi: s.bars[s.bars.length - 1].mi }))); if (!l?.length) return; const add = l.filter((x) => !piece.sections.some((s) => s.from === x.from && s.to === x.to)).map((x, i) => makeSection(score(), x, { set: snap(), used: Date.now() - i }));
+    const l = await askSections(score(), res.systems.map((s) => ({ lo: s.bars[0].mi, hi: s.bars[s.bars.length - 1].mi })), () => { save(); ctx.title.textContent = pieceName(piece.score); draw(); side(); }); if (!l?.length) return; const add = l.filter((x) => !piece.sections.some((s) => s.from === x.from && s.to === x.to)).map((x, i) => makeSection(score(), x, { set: snap(), used: Date.now() - i }));
     piece.sections.push(...add); useSection(add[0] || piece.sections.find((s) => s.from === l[0].from && s.to === l[0].to)); save(); draw(); show(st.from); side(); toast(add.length ? `${add.length} ${add.length === 1 ? 'Abschnitt' : 'Abschnitte'} angelegt.` : 'Diese Abschnitte gibt es schon.');
   };
   const range = () => {

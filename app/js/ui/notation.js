@@ -88,7 +88,8 @@ export function drawScore(host, score, o = {}) {
       for (const v of b.voices) {
         const beams = VF.Beam.generateBeams(v.notes.filter((n) => !n.ev.gr && !n.ghost).map((n) => n.vf), { groups: beamGroups(VF, ctx[mi].time), ...(v.dir ? { stemDirection: v.dir } : {}), flatBeams: false });
         v.vf.draw(g, v.stave); beams.forEach((bm) => bm.setContext(g).draw());
-        v.tuplets.forEach((t) => t.setContext(g).draw());
+        // Beim Balkensetzen dreht VexFlow die Ziffer auf die Balkenseite; hier gilt wieder die gewählte Seite, sonst rutscht sie in die Zeile darunter
+        v.tuplets.forEach(({ vf, id, loc }) => { vf.setTupletLocation(loc); const el = g.openGroup('tup'); vf.setContext(g).draw(); g.closeGroup(); const tx = [...el.querySelectorAll('text')]; const bb = tx[0]?.getBBox(); reg('tup', id, tx, { below: loc < 0, x: bb ? bb.x + bb.width / 2 : 0, y: +(tx[0]?.getAttribute('y') || 0) - 5 }); });
         for (const n of v.notes) {
           if (n.ghost) continue;
           const el = n.vf.getSVGElement?.(); if (el) { el.dataset.id = n.ev.id; if (n.ev.uns) el.classList.add('uns'); if (n.ev.hid) el.classList.add('hid'); }
@@ -137,10 +138,12 @@ const byStaff = (vs) => { const m = {}; vs.forEach((v) => (m[v.st] ||= []).push(
 function beamGroups(VF, t) { if (t.bt >= 8 && t.b % 3 === 0) return [new VF.Fraction(3, t.bt)]; return [new VF.Fraction(1, 4)]; }
 function extent(part, sys, st, ctx, voices) {
   let up = 0; let down = 0; let dyn = false; let lyr = false;
-  for (const { mi } of sys) part.m[mi].v.forEach((v, vi) => {
-    if (v.st !== st || (voices && !voices.includes(vi))) return; const mid = midLine(ctx[mi].clefs[st] || { s: 'G', l: 2 });
-    for (const e of v.ev) { if (e.dyn || e.hp) dyn = true; if (e.lyr) lyr = true; for (const p of e.p) { const d = stepIndex(p) - mid; const stem = d < 0 ? 7 : 0; up = Math.max(up, d + stem - 4 + (e.art || e.sl || e.orn || e.ferm ? 3 : 0)); down = Math.max(down, -d + (d >= 0 ? 7 : 0) - 4 + (e.art ? 2 : 0)); } }
-  });
+  for (const { mi } of sys) { const mine = part.m[mi].v.filter((v, vi) => v.st === st && (!voices || voices.includes(vi))); mine.forEach((v, li) => {
+    const dir = mine.length > 1 ? (li % 2 ? -1 : 1) : 0; const mid = midLine(ctx[mi].clefs[st] || { s: 'G', l: 2 });
+    for (const e of v.ev) { if (e.dyn || e.hp) dyn = true; if (e.lyr) lyr = true; for (const p of e.p) { const d = stepIndex(p) - mid; const stem = d < 0 ? 7 : 0; up = Math.max(up, d + stem - 4 + (e.art || e.sl || e.orn || e.ferm ? 3 : 0)); down = Math.max(down, -d + (d >= 0 ? 7 : 0) - 4 + (e.art ? 2 : 0)); }
+      // Platz für die Triolenziffer, sonst rutscht sie optisch in die Nachbarzeile
+      if (e.dur.t && !e.full) { const ds = e.p.map((p) => stepIndex(p) - mid); if ((e.dur.t.pos || dir || 1) > 0) up = Math.max(up, 7, ...ds.map((d) => d + (dir > 0 || (!dir && d < 0) ? 7 : 0) + 1)); else down = Math.max(down, 8, ...ds.map((d) => -d + (dir < 0 || (!dir && d >= 0) ? 7 : 0) + 2)); } }
+  }); }
   return { up: up + 1, down: down + 1, dyn, lyr };
 }
 function buildMeasure(VF, score, part, mi, ctx, voices) {
@@ -177,10 +180,10 @@ function buildMeasure(VF, score, part, mi, ctx, voices) {
         if (e.ferm) n.addModifier(new VF.Articulation('a@a').setPosition(3), 0);
         for (let d = 0; d < dots; d++) VF.Dot.buildAndAttach([n], { all: true });
         notes.push({ ev: e, vf: n, at });
-        if (e.dur.t && !e.full) { const id = e.dur.t.g || e.id; (tup.get(id) || tup.set(id, { t: e.dur.t, n: [] }).get(id)).n.push(n); }
+        if (e.dur.t && !e.full) { const id = e.dur.t.g || e.id; (tup.get(id) || tup.set(id, { t: e.dur.t, id: e.id, n: [] }).get(id)).n.push(n); }
         at += Math.round(ticks);
       }
-      const tuplets = [...tup.values()].map(({ t, n }) => new VF.Tuplet(n, { numNotes: t.n, notesOccupied: t.m, bracketed: true, ...(dir ? { location: dir > 0 ? 1 : -1 } : {}) }));
+      const tuplets = [...tup.values()].map(({ t, n, id }) => ({ id, loc: t.pos || dir || 1, vf: new VF.Tuplet(n, { numNotes: t.n, notesOccupied: t.m, ratioed: false, bracketed: true }) }));
       const flow = notes.filter((n) => !(n.ev.gr)); if (!flow.length) return;
       const vf = new VF.Voice({ numBeats: ctx.time.b, beatValue: ctx.time.bt }).setMode(VF.Voice.Mode.SOFT); vf.addTickables(flow.map((n) => n.vf));
       out.push({ st, vi, dir, vf, notes, tuplets });

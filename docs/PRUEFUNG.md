@@ -1,4 +1,4 @@
-# Prüfstand Version 0.7.3 (25.12.2026)
+# Prüfstand Version 0.7.4 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.7.4 (Triolen und Sextolen)
+
+- Behoben: Bei Noten mit Hals nach unten zeichnete die App die Triolenziffer unter die Balken, ohne dafür Platz zu lassen. Am Zeilenende stand sie dann scheinbar in der nächsten Zeile. Mit c'' d'' c'' nachgestellt; jetzt steht sie über den Noten, auf Wunsch darunter mit eigenem Platz.
+- Vorhandene Noten zu Triole, Quintole, Sextole oder Septole zusammenfassen, alle Töne bleiben. Auch ungleiche Werte: Achtel und vier Sechzehntel unter einer 6. Taktlänge und Einsätze nachgerechnet.
+- Ziffer antippen: nach oben oder unten, auf andere Noten setzen, auflösen. Geprüft mit nachgebildeter Berührung bei 384×780 und 1560×780.
 
 ## Neu in 0.7.3 (Zählweise hörbar)
 

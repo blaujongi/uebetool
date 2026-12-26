@@ -119,6 +119,13 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 4. Mehrere Noten zusammen: höher, tiefer, Oktave, Vorzeichen, Notenwert, Artikulation, Bindebogen.
 5. Überschrift, Komponist, Tempo und Texte antippen, dann **Bearbeiten**. **Rückgängig** nimmt jeden Schritt zurück.
 
+## Triole und Sextole
+
+1. **Bearbeiten**, erste Note der Gruppe antippen, dann **Mehrere**, dann die letzte Note antippen. Oder alle Noten einkreisen.
+2. **3 Triole** oder **6 Sextole** antippen. Alle Töne bleiben. Achtel und vier Sechzehntel ergeben eine Sextole.
+3. Kurzer Weg für drei Noten: erste Note antippen, **3**, dann **Diese und die nächsten zwei zusammenfassen**.
+4. **Die Ziffer steht falsch:** Ziffer antippen. **Nach oben** oder **Nach unten** verschiebt sie, **Auf andere Noten setzen** nimmt sie von den alten Noten weg, **Triole auflösen** entfernt sie; die Töne bleiben immer.
+
 ## Übeabschnitte eingeben und speichern
 
 **Mehrere auf einmal:** gleich nach dem Fotografieren im Feld **Übeabschnitte** oder später unter **Üben → Mehrere eingeben**. Mit Komma oder neuer Zeile trennen. Darunter siehst du sofort, welche Takte gemeint sind. Anfang und Ende zählen mit.

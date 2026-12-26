@@ -11,12 +11,49 @@ export function setDuration(s, id, dur) {
   if (want > old + slackBar) { while (j < voice.ev.length && free + slackBar < want - 1) { free += Math.round(eventTicks(voice.ev[j], L)); j++; } if (free + slackBar < want - 1) return 'Die Note passt nicht mehr in den Takt. Kürze sie oder verbinde sie mit einem Haltebogen in den nächsten Takt.'; voice.ev.splice(ei + 1, j - ei - 1); }
   delete ev.full; ev.dur = nd; const left = free - want; if (left > 1) voice.ev.splice(ei + 1, 0, ...rests(left)); return null;
 }
-/** Drei gleiche Notenwerte als Triole in die Zeit von zweien setzen (allgemein n in m) */
+/** Teilt eine Note in eine Triole gleicher Töne (allgemein n in m); bei einer vorhandenen Triole bleibt nur die erste Note mit der ganzen Dauer */
 export function makeTuplet(s, id, n = 3, m = 2) {
   const f = findEvent(s, id); const { ev, voice, ei, mi, pi } = f; const L = barLen(s, pi, mi);
   if (ev.dur.t) { const g = ev.dur.t.g; const idx = voice.ev.map((e, i) => (e.dur.t?.g === g ? i : -1)).filter((i) => i >= 0); const span = idx.reduce((a, i) => a + eventTicks(voice.ev[i], L), 0); const keep = voice.ev[idx[0]]; delete keep.dur.t; const rest = span - baseTicks(keep.dur); voice.ev.splice(idx[0], idx.length, keep, ...(rest > 1 ? rests(Math.round(rest)) : [])); return null; }
   const span = Math.round(eventTicks(ev, L)); const small = { b: ev.dur.b * 2, d: 0 }; const err = ev.dur.d || ev.dur.b > 32 ? 'Triolen lassen sich aus einem Notenwert ohne Punkt bilden.' : null; if (err) return err; void span;
   const g = uid('t'); const mk = (e) => ({ ...e, dur: { ...small, t: { n, m, g } } }); const list = [mk(ev)]; for (let i = 1; i < n; i++) list.push(mk(newEvent({ k: ev.k, p: clone(ev.p) }))); delete list[0].full; voice.ev.splice(ei, 1, ...list); return null;
+}
+const tupletOf = (voice, ev) => (ev.dur.t && !ev.full ? voice.ev.filter((e) => e === ev || (ev.dur.t.g && e.dur.t?.g === ev.dur.t.g)) : []);
+/** Triole auflösen: Alle Töne bleiben mit ihrem geschriebenen Wert, der Takt wird dadurch länger. */
+export function ungroupTuplet(s, id) { const f = findEvent(s, id); if (!f) return; for (const e of tupletOf(f.voice, f.ev)) delete e.dur.t; }
+/** Die 3 über (1) oder unter (-1) die Noten setzen */
+export function placeTuplet(s, id, pos) { const f = findEvent(s, id); for (const e of tupletOf(f.voice, f.ev)) e.dur.t.pos = pos; }
+/** Alle Noten und Pausen einer Stimme von a bis b, in Reihenfolge; null bei verschiedenen Stimmen */
+export function rangeIds(s, a, b) {
+  const A = findEvent(s, a); const B = findEvent(s, b); if (!A || !B || A.pi !== B.pi || A.vi !== B.vi) return null; const all = A.part.m.flatMap((m) => m.v[A.vi]?.ev || []); const [i, j] = [all.indexOf(A.ev), all.indexOf(B.ev)].sort((x, y) => x - y); return all.slice(i, j + 1).map((e) => e.id);
+}
+const NORMAL = { 3: 2, 5: 4, 6: 4, 7: 4 };
+export const TUPLET = { 3: 'Triole', 5: 'Quintole', 6: 'Sextole', 7: 'Septole' };
+const plain = (e) => baseTicks({ b: e.dur.b, d: e.dur.d || 0 });
+/** Mögliche Gruppen für diese Noten, die naheliegende zuerst: Zahl der kleinsten Notenwerte, die zusammen hineinpassen */
+export function tupletChoices(evs) {
+  const e = evs.filter((x) => !x.gr && !x.full); if (e.length < 2) return []; const sum = e.reduce((a, x) => a + plain(x), 0); const k = sum / Math.min(...e.map(plain)); const third = !!ticksToDur(Math.round(sum / 3)); const out = [];
+  if (k === 6) out.push(...(e.length >= 5 ? [6, 3] : [3, 6])); else if (NORMAL[k]) out.push(k); else if (third) out.push(3); if (!out.length && NORMAL[e.length]) out.push(e.length); return out;
+}
+/** Vorhandene Noten als Triole (oder 5er-, 6er-, 7er-Gruppe) zusammenfassen. Kein Ton geht verloren. Mit n wird die Zahl fest vorgegeben. */
+export function groupTuplet(s, ids, n = 0) {
+  const want = new Set(ids); const sets = [];
+  s.parts.forEach((p, pi) => p.m.forEach((m, mi) => m.v.forEach((v) => { if (v.ev.some((e) => want.has(e.id))) sets.push({ pi, mi, v }); })));
+  for (const { pi, mi, v } of sets) {
+    const idx = v.ev.map((e, i) => (want.has(e.id) && !e.gr ? i : -1)).filter((i) => i >= 0); if (!idx.length) continue; const evs = idx.map((i) => v.ev[i]);
+    if (evs.length < 2) return 'Markiere alle Noten der Triole. Sie müssen im selben Takt stehen.';
+    if (evs.some((e) => e.full) || v.ev.slice(idx[0], idx[idx.length - 1] + 1).some((e) => !e.gr && !want.has(e.id))) return 'Die Noten der Triole müssen direkt aufeinander folgen.';
+    for (const e of evs) ungroupTuplet(s, e.id);
+    const L = barLen(s, pi, mi); const others = v.ev.filter((e) => !evs.includes(e)).reduce((a, e) => a + eventTicks(e, L), 0); const written = evs.map((e) => e.dur); const opts = [];
+    const add = (durs, n) => opts.push({ durs, n, m: NORMAL[n], len: (durs.reduce((a, d) => a + baseTicks(d), 0) * NORMAL[n]) / n });
+    const sum = evs.reduce((a, e) => a + plain(e), 0); const k = sum / Math.min(...evs.map(plain)); const choices = tupletChoices(evs).filter((c) => c === k || (c === 3 && ticksToDur(Math.round(sum / 3))));
+    if (n && choices.includes(n)) add(written, n); else for (const k of choices) add(written, k); // auch ungleiche Werte: Viertel und Achtel unter einer 3, Achtel und vier Sechzehntel unter einer 6
+    // Falsch gelesene Werte: gleich lange Noten, wenn der Takt damit aufgeht
+    if (NORMAL[evs.length]) for (const b of [...new Set(written.map((d) => d.b))].sort((x, y) => written.filter((d) => d.b === y).length - written.filter((d) => d.b === x).length)) add(evs.map(() => ({ b, d: 0 })), evs.length);
+    const pick = opts.find((o) => Math.abs(others + o.len - L) <= 2) || opts[0]; if (!pick) return `Aus diesen ${evs.length} Noten lässt sich keine Triole bilden. Markiere drei gleich lange Noten.`;
+    const g = uid('t'); evs.forEach((e, i) => { e.dur = { ...pick.durs[i], t: { n: pick.n, m: pick.m, g } }; });
+  }
+  return null;
 }
 export function toggleRest(s, id) { const { ev, mi, pi } = findEvent(s, id); if (ev.k === 'n') { ev.k = 'r'; ev.keep = ev.p; ev.p = []; for (const k of ['tie', 'art', 'orn', 'sl', 'se']) delete ev[k]; } else { ev.k = 'n'; if (ev.full) { delete ev.full; const L = barLen(s, pi, mi); ev.dur = ticksToDur(L) || { b: 4, d: 0 }; } const c = contexts(s, s.parts[pi])[mi]; ev.p = ev.keep || [defaultPitch(c, findEvent(s, id).voice.st)]; delete ev.keep; } delete ev.uns; }
 const MID = { G: 34, F: 22, C: 28, P: 34 };
@@ -51,6 +88,7 @@ export function removeMark(s, pi, kind, ref) {
   const m = s.measures[ref]; const pm = s.parts[pi].m[ref];
   if (kind === 'title' || kind === 'subtitle' || kind === 'composer') { s[kind] = ''; return; }
   if (['tempo', 'segno', 'coda', 'toCoda', 'fine', 'volta', 'rs', 're', 'bar', 'time'].includes(kind)) { if (m) delete m[kind]; return; }
+  if (kind === 'tup') { ungroupTuplet(s, ref); return; }
   if (kind === 'jump') { delete m.jump; delete m.jumpText; return; } if (kind === 'key' || kind === 'clef') { if (pm) delete pm[kind]; return; }
   const [a, b] = String(ref).split('|'); const f = findEvent(s, a); if (!f) return; const ev = f.ev;
   if (['dyn', 'text', 'lyr', 'tie'].includes(kind)) { delete ev[kind]; return; }

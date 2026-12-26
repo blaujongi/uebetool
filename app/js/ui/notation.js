@@ -41,7 +41,7 @@ export function drawScore(host, score, o = {}) {
   // Zeilen: vorhandene Umbrüche bleiben; passt eine Originalzeile nicht, wird sie gleichmäßig auf mehrere verteilt
   const groups = []; for (const it of items) { const m = score.measures[it.mi]; if (!groups.length || (keepBreaks && (m.sys || m.page) && it.mi !== from)) groups.push([]); groups[groups.length - 1].push(it); }
   // Namen der Stimmen vor den Notenzeilen: in der ersten Zeile ausgeschrieben, danach kurz
-  const names = part.names || staffNames(score, pi); const wide = (f) => (names?.some((n) => n.some(Boolean)) ? 8 + Math.max(...names.flat().map((n) => f(n).length), 1) * 6.4 : 0); const lead = (first) => (first ? wide((n) => n) : wide(shortVoice));
+  const names = part.names || staffNames(score, pi); const wide = (f) => (names?.some((n) => n.some(Boolean)) ? 13 + Math.max(...names.flat().map((n) => f(n).length), 1) * 6.4 : 0); const lead = (first) => (first ? wide((n) => n) : wide(shortVoice));
   const systems = []; const room = W * 1.06;
   for (const G of groups) {
     const fits = (limit) => { const out = []; let cur = null; let used = 0; for (const it of G) { if (!cur || used + it.w > limit) { cur = []; out.push(cur); used = head(it.mi, it.mi === from) + lead(it.mi === from); } cur.push(it); used += it.w; } return out; };
@@ -60,7 +60,7 @@ export function drawScore(host, score, o = {}) {
     const texts = sys.some(({ mi }) => part.m[mi].v.some((v) => v.ev.some((e) => e.text || e.ott))) ? 18 : 0;
     let sy = y + 6; const tops = stavesShown.map((st, k) => { const t = sy + Math.max(14, ext[k].up * 5) + (k ? 6 : marks + texts); sy = t + 40 + Math.max(14, ext[k].down * 5) + (ext[k].dyn ? 26 : 4) + (ext[k].lyr ? 18 : 0); return t; });
     let x = L + ld; const sysInfo = { y, h: sy - y, tops, staves: stavesShown, x, bars: [] };
-    if (ld) stavesShown.forEach((st, k) => { const n = (names[st] || []).filter(Boolean); n.forEach((t, i) => svgText(box, si ? shortVoice(t) : t, x - 11, tops[k] + 24 + (i - (n.length - 1) / 2) * 15, 'normal', 11.5, 'end', 'vname')); });
+    if (ld) stavesShown.forEach((st, k) => { const n = (names[st] || []).filter(Boolean); n.forEach((t, i) => svgText(box, si ? shortVoice(t) : t, x - 16, tops[k] + 24 + (i - (n.length - 1) / 2) * 15, 'normal', 11.5, 'end', 'vname')); });
     sys.forEach((it, k) => {
       const { mi } = it; const m = score.measures[mi]; const w = it.w * stretch + (k ? 0 : h0); const b = build(mi);
       const staves = stavesShown.map((st, sk) => {

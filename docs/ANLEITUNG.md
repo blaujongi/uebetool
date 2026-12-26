@@ -134,6 +134,14 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 4. **Gabel, Dynamik, Text, Liedsilbe:** genauso antippen und an eine andere Note ziehen.
 5. **Bindebogen oder Haltebogen:** Der Haltebogen verbindet zwei gleiche Töne zu einem langen. Der Bindebogen fasst verschiedene Töne zusammen. Beim Antippen steht unten, welcher es ist.
 
+## Drucken, PDF, MuseScore, MobileSheets
+
+1. Stück öffnen, oben rechts **⋮**, dann **Drucken, PDF, MuseScore**. In der Stückeliste geht es über **…** neben dem Stück.
+2. Größe und Format wählen, bei mehreren Stimmen auch die Stimme. Die Vorschau zeigt die erste Seite.
+3. **Als PDF speichern** legt die Datei unter „Downloads“ ab. **Teilen** gibt sie direkt an eine andere App. **Drucken** öffnet den Druckdialog des Geräts.
+4. **MobileSheets:** PDF speichern und dort importieren. Änderungen im Übetool kommen nicht von selbst an, dann ein neues PDF speichern.
+5. **MuseScore:** **Für MuseScore (MusicXML)** speichern und in MuseScore öffnen. Zurück geht es genauso: in MuseScore als MusicXML exportieren, im Übetool **Datei öffnen**.
+
 ## Übeabschnitte eingeben und speichern
 
 **Mehrere auf einmal:** gleich nach dem Fotografieren im Feld **Übeabschnitte** oder später unter **Üben → Mehrere eingeben**. Mit Komma oder neuer Zeile trennen. Darunter siehst du sofort, welche Takte gemeint sind. Anfang und Ende zählen mit.

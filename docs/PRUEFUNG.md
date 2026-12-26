@@ -1,4 +1,4 @@
-# Prüfstand Version 0.8.0 (26.12.2026)
+# Prüfstand Version 0.9.0 (26.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.9.0 (Drucken und PDF)
+
+- Menü ⋮ im Stück: Noten drucken, als PDF speichern, an eine andere App teilen, als MusicXML für MuseScore ausgeben. DIN A4 hoch oder quer, drei Notengrößen, Partitur, einzelne Stimme oder jede Stimme auf eigenen Seiten, auf Wunsch mit Stifteintragungen.
+- Das PDF entsteht auf dem Gerät, ohne Internet. Die Seiten sind Bilder mit 300 Punkten je Zoll: gut zum Drucken und Lesen, Text darin ist nicht durchsuchbar.
+- Geprüft mit 90 Takten und mit zwei Stimmen (`tests/e2e/ausgabe.mjs`): Seitenzahl in PDF und Druckansicht gleich, keine Zeile geteilt, Dateien mit einem anderen PDF-Programm geöffnet. Teilen nur nachgebildet; echter Drucker, MobileSheets und MuseScore nicht geprüft.
+- Stimmnamen in der Partitur berühren die Klammer nicht mehr.
 
 ## Neu in 0.8.0 (Balken und Bögen)
 

@@ -103,7 +103,7 @@ export function drawScore(host, score, o = {}) {
       const lab = top - Math.max(14, ext[0].up * 5) - texts;
       if (m.n > 0) label(String(m.n), x + (k ? 2 : 0), k ? top - 5 : top - 14, 'normal', 9, 'start', 'mnum');
       if (m.tempo) reg('tempo', mi, label(`${m.tempo.text ? m.tempo.text + ' ' : ''}${{ 2: '𝅗𝅥', 4: '♩', 8: '♪' }[m.tempo.unit || 4] || '♩'}${m.tempo.dot ? '.' : ''} = ${m.tempo.per || m.tempo.bpm}`, x + (k ? 4 : 30), lab, 'bold', 13)); else if (o.headEdit && mi === 0) reg('tempo', 0, label('♩ = ? Tempo ergänzen', x + 30, lab, 'normal', 13, 'start', 'ph'), { ph: true });
-      if (m.mark) reg('mark', mi, label(m.mark, x + (k ? 4 : 6), lab - (m.tempo ? 13 : 0), 'bold', 15, 'start', 'mark'));
+      if (m.mark) { const mx = x + (k ? 4 : 10 + 5.5 * String(m.n || '').length); const my = lab - (m.tempo ? 13 : 0); const bw = 9 * m.mark.length + 8; svgPath(box, `M${mx - 4} ${my - 13}h${bw}v17h${-bw}z`); reg('mark', mi, label(m.mark, mx - 4 + bw / 2, my, 'bold', 14, 'middle', 'mark')); }
       if (m.segno) reg('segno', mi, label('𝄋', x + 4, lab, 'normal', 22)); if (m.coda) reg('coda', mi, label('𝄌', x + 4, lab, 'normal', 24));
       if (m.toCoda) reg('toCoda', mi, label('To Coda 𝄌', x1 - 6, lab, 'italic', 12, 'end')); if (m.fine) reg('fine', mi, label('Fine', x1 - 6, lab, 'italic', 12, 'end')); if (m.jump) reg('jump', mi, label(m.jumpText || (m.jump === 'dc' ? 'D.C.' : 'D.S.'), x1 - 6, lab, 'italic', 12, 'end'));
       if (m.volta) {

@@ -24,7 +24,7 @@ export function interpret(segs, W) {
 export async function textReader() {
   const T = (await import(new URL('../omr/tess/tesseract.esm.min.js', import.meta.url).href)).default; const base = new URL('../omr/tess/', import.meta.url).href;
   const w = await T.createWorker('deu', 1, { workerPath: base + 'worker.min.js', corePath: base + 'tesseract-core-simd-lstm.wasm.js', langPath: base.slice(0, -1), workerBlobURL: false, cacheMethod: 'none', gzip: true });
-  return { words: async (c, only = '') => { await w.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: only }); const { data } = await w.recognize(c, {}, { blocks: true }); return (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words))).map((q) => ({ text: q.text, conf: q.confidence, x: q.bbox.x0, y: q.bbox.y0, w: q.bbox.x1 - q.bbox.x0, h: q.bbox.y1 - q.bbox.y0 })); }, end: () => w.terminate() };
+  return { words: async (c, only = '', mode = '11') => { await w.setParameters({ tessedit_pageseg_mode: mode, tessedit_char_whitelist: only }); const { data } = await w.recognize(c, {}, { blocks: true }); return (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words))).map((q) => ({ text: q.text, conf: q.confidence, x: q.bbox.x0, y: q.bbox.y0, w: q.bbox.x1 - q.bbox.x0, h: q.bbox.y1 - q.bbox.y0 })); }, end: () => w.terminate() };
 }
 /** blob: Seitenbild; yMax: Oberkante der ersten Notenzeile in Bildpunkten */
 export async function readHeading(blob, yMax) {

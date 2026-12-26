@@ -2,7 +2,7 @@
 import { h, seg } from './dom.js'; import { setting, saveSetting } from '../store.js';
 /** Notengröße in Prozent der ursprünglichen Darstellung (Rückmeldung aus dem Praxistest: 60 %) */
 export const VIEW = { size: 60, mode: 'scroll', loaded: false };
-export async function loadView() { if (VIEW.loaded) return VIEW; VIEW.size = await setting('notengroesse', innerWidth < 600 ? 70 : 60); VIEW.mode = await setting('blaettern', 'scroll'); VIEW.loaded = true; return VIEW; }
+export async function loadView() { if (VIEW.loaded) return VIEW; VIEW.size = await setting('notengroesse', innerWidth < 600 ? 70 : 60); VIEW.mode = await setting('blaettern', 'scroll'); VIEW.ring = await setting('umkreis', 'rect'); VIEW.loaded = true; return VIEW; }
 export const noteScale = () => ((innerWidth < 600 ? 1 : 1.2) * VIEW.size) / 100;
 const MIN = 40; const MAX = 200;
 export function setSize(v) { VIEW.size = Math.max(MIN, Math.min(MAX, v)); saveSetting('notengroesse', VIEW.size); }

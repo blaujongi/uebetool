@@ -85,17 +85,25 @@ export function renumber(s) {
 }
 /** Index des ersten Takts jeder Notenzeile, wie auf der Seite */
 export const lineStarts = (s) => s.measures.flatMap((m, i) => (!i || m.sys || m.page ? [i] : []));
+/** Index des ersten Takts jedes Satzes: Ein neuer Satz beginnt in der Zeile nach einem Schlussstrich */
+export const movements = (s) => s.measures.flatMap((m, i) => (!i || ((m.sys || m.page) && s.measures[i - 1].bar === 'final') ? [i] : []));
 /** Zählung ohne eingetragene Zeilenzahlen dazwischen: Welche Nummer hätte Takt mi von der vorigen festen Zahl aus? */
 export function countedAt(s, mi) { let j = mi - 1; while (j > 0 && !s.measures[j].no) j--; return j < 0 ? s.firstNumber ?? 1 : (s.measures[j].n || 0) + mi - j; }
 /**
- * Gedruckte Taktzahl v an Takt mi eintragen (leer: Eintrag entfernen). Weicht sie weit ab, verschiebt sich das ganze Stück;
+ * Gedruckte Taktzahl v an Takt mi eintragen (leer: Eintrag entfernen). Weicht sie weit ab, verschiebt sich der ganze Satz;
  * weicht sie wenig ab, hat die Erkennung davor Takte verschluckt oder erfunden, dann gilt sie ab hier.
+ * Gezählt wird vom Anfang des Satzes, in dem die Zahl steht. Andere Sätze mit bekannter Zählung bleiben, wie sie sind.
  */
 export function numberAt(s, mi, v) {
-  const M = s.measures; const up = M[0].pickup ? 1 : 0; const known = (s.firstNumber || 1) > 1 || M.some((m) => m.no);
-  if (!mi) s.firstNumber = v || 1; else if (!v) delete M[mi].no; else { const f = v - mi + up; if (Math.abs(v - M[mi].n) > (known ? 12 : 4) && f >= 1) s.firstNumber = f; M[mi].no = v; }
+  const M = s.measures; const up = M[0].pickup ? 1 : 0; const known = (s.firstNumber || 1) > 1 || M.some((m) => m.no); const S = movements(s); const A = S.filter((x) => x <= mi).pop(); const B = S.find((x) => x > mi) ?? M.length;
+  if (!mi) s.firstNumber = v || 1; else if (!v) delete M[mi].no; else {
+    if (Math.abs(v - M[mi].n) > (known ? 12 : 4)) {
+      const f = v - (mi - A) + (A ? 0 : up); if (known && B < M.length) M[B].no ||= M[B].n;
+      if (f >= 1) { for (let i = A; i < B; i++) if (Math.abs((M[i].no || 0) - f - (i - A)) > 12) delete M[i].no; if (A) M[A].no = f; else s.firstNumber = f; if (A && !known && f - A >= 1) s.firstNumber = f - A + up; }
+    } M[mi].no = v;
+  }
   if (s.firstNumber > 1 && up) { delete M[0].pickup; M[0].irr = true; if (mi && M[mi].no) s.firstNumber = Math.max(1, s.firstNumber - 1); }
-  M.forEach((m, i) => { if (m.no && i !== mi && Math.abs(m.no - ((s.firstNumber || 1) + i)) > 12) delete m.no; }); renumber(s);
+  if (!mi) for (let i = 1; i < B; i++) if (M[i].no && Math.abs(M[i].no - (s.firstNumber + i)) > 12) delete M[i].no; renumber(s);
 }
 
 /** Geltende Taktart, Tonart und Schlüssel je Takt. */

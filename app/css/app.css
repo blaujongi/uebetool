@@ -293,3 +293,5 @@ svg .grip{fill:#fff;stroke:#0b62c4;stroke-width:2.5;cursor:grab}svg .aim{fill:no
 .zeilen input { width: 100%; min-width: 0; padding-left: 8px; padding-right: 4px; appearance: textfield; -moz-appearance: textfield; }
 .zeilen input::-webkit-inner-spin-button { display: none; }
 input.gross { width: 100%; font-size: 24px; font-weight: 700; min-height: 56px; }
+svg .umkreis{fill:#1a5fa814;stroke:var(--pri);stroke-width:2;stroke-dasharray:7 5;stroke-linejoin:round;pointer-events:none}.ringbar{padding:8px 12px 10px}.ringbar>*{max-width:640px;margin:0 auto}.ringbar .ghost,.zu{min-width:44px;flex:none}.zwei{display:flex;gap:10px}.zwei[hidden],dialog [hidden]{display:none}.zwei button{flex:1 1 auto;min-height:50px;font-size:17px;padding:8px 10px;white-space:nowrap}.ringbar b{font-size:19px}.umk{flex:none;width:44px;min-width:44px;padding:0;justify-content:center}.zu{position:absolute;top:8px;right:8px}.marken .tog{flex:0 0 auto}.marken>span{flex:1 0 100%}.marken{margin:8px 0;max-height:148px;overflow:auto}.zeilen i{font-size:.86em;color:var(--mut)}
+.zeilen{align-items:end}

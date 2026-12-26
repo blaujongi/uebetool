@@ -38,10 +38,28 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 
 ## Bestimmte Takte üben, zum Beispiel 287 bis 288
 
+**Eintippen**
+
 1. **Stücke**, beim Stück auf **Takte** tippen.
-2. Die Zahlen eintippen, wie sie auf dem Blatt stehen: **287-288**. Dann **Üben**.
-3. Kennt die App die Zahl nicht, zeigt sie ein Feld je Notenzeile. Trage dort eine gedruckte Taktzahl ein, etwa 287 bei Zeile 9. Den Rest rechnet sie aus.
-4. Nur die Zahlen ändern: beim Stück **… → Taktzahlen wie gedruckt**.
+2. Die Zahlen eintippen, wie sie auf dem Blatt stehen: **287-288**.
+3. **Start** spielt sofort. **Abschnitt speichern** merkt sich die Stelle.
+
+**Einkreisen**
+
+1. Unter **Üben** auf das Schlingen-Symbol neben dem Taktbereich tippen, oder beim Eintippen auf **Lieber in den Noten einkreisen**.
+2. **Rechteck** oder **Freihand** wählen und die Takte mit Finger, Stift oder Maus umfahren. Ein Tipp wählt einen einzelnen Takt, ein weiterer Tipp erweitert die Auswahl bis dorthin.
+3. Mit zwei Fingern verschiebst du die Noten.
+4. **Start** oder **Abschnitt speichern**.
+
+**Abschnitte auf dem Blatt (31, 32 oder A, B)**
+
+- Beim Lesen eines Fotos erkennt die App Ziffern und Buchstaben im Rahmen oder Kreis und fortlaufende frei stehende Buchstaben. Sie stehen dann in den Noten.
+- Sie helfen beim Finden: Unter **Takte** zeigt ein Tipp auf **37**, dass dort Takt 287 beginnt. Geübt wird nach Taktzahlen.
+
+**Die Taktzahlen stimmen nicht**
+
+1. Schon gespeichertes Stück mit Originalseite: beim Stück **… → Taktzahlen von der Seite lesen**. Das dauert je Seite einige Minuten, Noten und Änderungen bleiben unberührt.
+2. Im Notfall von Hand: **… → Taktzahlen wie gedruckt**. Eine gedruckte Zahl an einer Zeile genügt. Gezählt wird innerhalb des Satzes, in dem sie steht. Sätze mit bekannter Zählung bleiben, wie sie sind.
 
 ## Fotografierte Seiten gehen nicht verloren
 

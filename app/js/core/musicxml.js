@@ -94,7 +94,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
           if (e?.attrs.type === 'start') volta.cur = (e.attrs.number || '1').split(/[ ,]+/).map(Number).filter(Boolean);
           if (volta.cur) M.volta = volta.cur;
           if (e && e.attrs.type !== 'start') volta.cur = null;
-          const bs = x.val('bar-style'); if (!r && bs === 'light-light') M.bar = 'double'; if (!r && bs === 'light-heavy') M.bar = 'final';
+          const bs = x.val('bar-style'); if (!r && bs === 'light-light') M.bar = 'double'; if (!r && (bs === 'light-heavy' || bs === 'heavy-heavy')) M.bar = 'final';
           if (x.get('segno')) M.segno = true; if (x.get('coda')) M.coda = true;
         } else if (x.tag === 'note') {
           const st = (x.num('staff') || 1) - 1; const grace = !!x.get('grace'); const dticks = grace ? 0 : ((x.num('duration') || 0) * PPQ) / div;

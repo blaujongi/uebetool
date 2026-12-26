@@ -29,6 +29,10 @@ export function byCategory(items, cats) {
 /* ---------- Übesession: Beginn (freiwillig), Dauer und Minuten je Kategorie ---------- */
 /** Uhrzeit „17:00“ plus Minuten */
 export const clockAdd = (time, min) => { const [a, b] = time.split(':').map(Number); const t = (a * 60 + b + min + 1440) % 1440; return `${two(Math.floor(t / 60))}:${two(t % 60)}`; };
+/** Übesessions eines Tages nach Beginn; bis 0.12.0 war es eine einzelne ohne Kennung */
+export const sessionsOf = (v) => [v || []].flat().map((x) => (x.id ? x : { id: 's1', ...x })).sort((a, b) => (a.start || '99').localeCompare(b.start || '99'));
+/** Übungen einer Übesession; was zu keiner gehört, zählt zur ersten */
+export const itemsIn = (list, ses, items) => items.filter((x) => (list.find((s) => s.id === x.ses) || list[0]) === ses);
 /** Dauer nach Gewichten in Fünf-Minuten-Schritten verteilen; die Summe stimmt immer genau */
 export function spread(total, weights) {
   const ids = Object.keys(weights).filter((k) => weights[k] > 0); const sum = ids.reduce((s, k) => s + weights[k], 0); const out = Object.fromEntries(Object.keys(weights).map((k) => [k, 0]));
@@ -49,7 +53,7 @@ export function timeline(ses, items, cats) {
 
 /** Kopien für andere Tage oder Wochen: ohne Erledigt-Vermerk und ohne das, was dort schon steht */
 export function copyItems(from, to, uid) {
-  const same = (a, b) => a.cat === b.cat && a.text === b.text && a.min === b.min && (a.time || '') === (b.time || '');
+  const same = (a, b) => a.cat === b.cat && a.text === b.text && a.min === b.min && (a.time || '') === (b.time || '') && (a.ses || 's1') === (b.ses || 's1');
   return from.filter((x) => !to.some((y) => same(x, y))).map(({ done, ...x }) => ({ ...x, id: uid('pl') }));
 }
 /**

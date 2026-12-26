@@ -97,7 +97,7 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 Startseite, Kachel **Übeplan**. Oben wechselst du zwischen **Tag**, **Woche** und **Übetagebuch**.
 
-1. **Übesession festlegen**: Beginn (freiwillig) und Dauer wählen, die Zeit mit **−** und **+** auf die Kategorien verteilen, Wochentage antippen, **Übernehmen**. Ohne Übesession geht es auch, dann planst du nur einzelne Übungen.
+1. **Übesession festlegen**: Beginn (freiwillig) und Dauer wählen, die Zeit mit **−** und **+** auf die Kategorien verteilen, Wochentage antippen, **Übernehmen**. Ohne Übesession geht es auch, dann planst du nur einzelne Übungen. **Weitere Übesession** legt eine zweite am selben Tag an, etwa morgens und abends; im Eintrag wählst du, zu welcher die Übung gehört.
 2. **Übung eintragen**: **+** neben der Kategorie, Text frei schreiben oder diktieren, Minuten wählen. **Weitere** speichert und öffnet den nächsten Eintrag, **Eintragen** speichert und schließt.
 3. **Noten hinterlegen**: im Eintrag unter **Noten aus dem Übetool** ein Stück wählen, danach ganz oder einen Übeabschnitt. Umgekehrt im Stück: Menü ⋮, **In den Übeplan**.
 4. **Üben**: **Start** lässt die Zeit laufen und öffnet hinterlegte Noten. Danach im Übeplan **Fertig**. Oder nur das Kästchen abhaken, dann zählt die geplante Zeit. Das Buchsymbol öffnet nur die Noten.

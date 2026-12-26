@@ -1,19 +1,20 @@
 // Übeplan (Tag, Woche) und Übetagebuch mit denselben Kategorien
 import { h, fill, icon, head, toast, dialog, confirmBox, fmtTime, num, select } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { showResult } from './result.js';
 import { all, del, setting, saveSetting } from '../store.js'; import { uid } from '../core/model.js';
-import { rangeName, baseName } from '../core/naming.js'; import { CATS, dayKey, dayDate, addDays, weekOf, planned, practised, inOrder, byCategory, copyItems, diary, spread, timeline, clockAdd } from '../core/plan.js';
+import { rangeName, baseName } from '../core/naming.js'; import { CATS, dayKey, dayDate, addDays, weekOf, planned, practised, inOrder, byCategory, copyItems, diary, spread, timeline, clockAdd, sessionsOf, itemsIn } from '../core/plan.js';
 
 const KEY = 'plan:'; const SES = 'planSession:'; const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const short = (k) => dayDate(k).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }); const weekday = (k) => DAYS[(dayDate(k).getDay() + 6) % 7];
 const TITLE = { tag: 'Übeplan', woche: 'Übeplan', tagebuch: 'Übetagebuch' };
 
 export async function mount(root, tab = 'tag') {
-  const days = {}; const frames = {}; for (const s of await all('settings')) if (s.id.startsWith(KEY)) days[s.id.slice(KEY.length)] = s.v; else if (s.id.startsWith(SES)) frames[s.id.slice(SES.length)] = s.v;
+  const days = {}; const frames = {}; for (const s of await all('settings')) if (s.id.startsWith(KEY)) days[s.id.slice(KEY.length)] = s.v; else if (s.id.startsWith(SES)) frames[s.id.slice(SES.length)] = sessionsOf(s.v);
   let cats = await setting('planKategorien', CATS); let run = await setting('planLauf', null); let told = false; let day = sessionStorage.getItem('planTag') || dayKey(); let only = '';
   const pieces = (await all('pieces')).sort((a, b) => b.updated - a.updated); const sessions = await all('sessions');
   const body = h('div'); const title = head(TITLE[tab], 'list'); const items = (k = day) => days[k] || []; const hue = (id) => 'i.kat.k' + (cats.findIndex((c) => c.id === id) + 1);
   const save = async (k, list) => { days[k] = list; if (list.length) await saveSetting(KEY + k, list); else { delete days[k]; await del('settings', KEY + k); } };
-  const saveFrame = async (k, v) => { if (v) { frames[k] = v; await saveSetting(SES + k, v); } else { delete frames[k]; await del('settings', SES + k); } };
+  const ses = (k = day) => frames[k] || [];
+  const saveFrames = async (k, v) => { if (v.length) { frames[k] = sessionsOf(v); await saveSetting(SES + k, frames[k]); } else { delete frames[k]; await del('settings', SES + k); } };
   const goDay = (k) => { day = k; sessionStorage.setItem('planTag', k); draw(); };
 
   /* ---------- Hinterlegte Noten: ein gespeichertes Stück, ganz oder ein Übeabschnitt ---------- */
@@ -24,8 +25,9 @@ export async function mount(root, tab = 'tag') {
   /* ---------- Eintrag ---------- */
   /** Zuletzt in dieser Kategorie Geplantes als Vorschlag */
   const recent = (cat) => [...new Set(Object.keys(days).sort().reverse().flatMap((k) => days[k]).filter((x) => x.cat === cat && !x.piece).map((x) => x.text))].slice(0, 4);
-  async function edit(x, k = day, cat = cats[0].id, notes = '') {
-    const fresh = !x; const frame = frames[k]; const free = (c) => (frame?.share[c] ? frame.share[c] - planned(items(k).filter((y) => y.cat === c)) : 0); const propose = (c) => (free(c) > 0 ? Math.min(free(c), 10) : frame ? 5 : 10); const e = x ? { ...x } : { id: uid('pl'), cat, text: '', min: propose(cat), ...(notes ? { piece: notes } : {}) }; const week = weekOf(k); const on = new Set([k]);
+  async function edit(x, k = day, cat = cats[0].id, notes = '', inSes = '') {
+    const fresh = !x; const list = ses(k); const e = x ? { ...x } : { id: uid('pl'), cat, text: '', min: 10, ...(notes ? { piece: notes } : {}) }; if (list.length && !list.some((s) => s.id === e.ses)) e.ses = inSes || list[0].id; const frame = () => list.find((s) => s.id === e.ses);
+    const propose = () => { const f = frame(); if (!f) return e.min; const free = (f.share[e.cat] || 0) - planned(itemsIn(list, f, items(k)).filter((y) => y.cat === e.cat)); return free > 0 ? Math.min(free, 10) : 5; }; if (fresh) e.min = propose(); const week = weekOf(k); const on = new Set([k]);
     await dialog(fresh ? 'Übung planen' : 'Übung ändern', (close) => {
       const chips = (opts, get, set) => { const c = h('div.chips'); const d = () => fill(c, opts().map(([v, l]) => h('button.tog' + (get(v) ? '.on' : ''), { 'aria-pressed': String(!!get(v)), onclick: () => { set(v); d(); } }, l))); d(); c.redraw = d; return c; };
       const what = voiceInput({ value: e.text, label: 'Was übst du?', placeholder: 'Übung oder Stück frei eintragen', oninput: (v) => { e.text = v; } });
@@ -33,14 +35,16 @@ export async function mount(root, tab = 'tag') {
       const secBox = h('div'); const drawSec = () => { const l = (pieceOf(e)?.sections || []).filter((s) => s.id); if (!l.length) { fill(secBox); return; } const q = select('', [['', 'Ganzes Stück'], ...l.map((s) => [s.id, rangeName(pieceOf(e).score, s.from, s.to)])], e.sec || '', (v) => { if (v) e.sec = v; else delete e.sec; }); q.setAttribute('aria-label', 'Übeabschnitt'); fill(secBox, q); };
       const sel = pieces.length ? select('', [['', 'Keine Noten hinterlegt'], ...pieces.map((p) => [p.id, p.title])], e.piece || '', (v) => { delete e.sec; if (v) e.piece = v; else delete e.piece; drawSec(); }) : null; sel?.setAttribute('aria-label', 'Noten aus dem Übetool'); drawSec();
       const min = num('Minuten', e.min, (v) => { e.min = v; mins.redraw(); }, { min: 1, max: 240 }); const mins = chips(() => [5, 10, 15, 20, 30].map((n) => [n, n]), (v) => v === e.min, (v) => { e.min = v; min.set(v); });
-      const kat = chips(() => cats.map((c) => [c.id, c.name]), (v) => v === e.cat, (v) => { e.cat = v; if (fresh && frame) { e.min = propose(v); min.set(e.min); mins.redraw(); } drawHints(); }); kat.classList.add('kat2'); drawHints();
+      const renew = () => { if (fresh && frame()) { e.min = propose(); min.set(e.min); mins.redraw(); } };
+      const which = list.length > 1 ? chips(() => list.map((s, i) => [s.id, sesName(s, i)]), (v) => v === e.ses, (v) => { e.ses = v; renew(); }) : null;
+      const kat = chips(() => cats.map((c) => [c.id, c.name]), (v) => v === e.cat, (v) => { e.cat = v; renew(); drawHints(); }); kat.classList.add('kat2'); drawHints();
       const done = e.done ? num('Geübte Minuten', Math.max(1, Math.round(e.done.secs / 60)), (v) => { e.done = { ...e.done, secs: v * 60 }; }, { min: 1, max: 600 }) : null;
       const ok = async (next) => {
         e.text = what.input.value.trim() || noteName(e); if (!e.text) { toast('Trage etwas ein oder hinterlege Noten.', true); what.input.focus(); return; } close();
-        if (fresh) for (const d of [...on].sort()) await save(d, [...items(d), { ...e, id: uid('pl') }]); else await save(k, items(k).map((y) => (y.id === e.id ? e : y))); draw(); if (next) edit(null, k, e.cat);
+        if (fresh) for (const d of [...on].sort()) await save(d, [...items(d), { ...e, id: uid('pl') }]); else await save(k, items(k).map((y) => (y.id === e.id ? e : y))); draw(); if (next) edit(null, k, e.cat, '', e.ses);
       };
-      return [h('div.planform', h('div', h('h3', 'Kategorie'), kat), h('div', h('h3', 'Was?'), what, hints), sel ? h('div', h('h3', 'Noten aus dem Übetool'), sel, secBox) : null, h('div', h('h3', 'Wie lange?'), h('div.row.nw.dauer', mins, min)),
-        h('div.row', frame?.start ? null : h('label.f', 'Uhrzeit (freiwillig)', h('input', { type: 'time', value: e.time || '', onchange: (q) => { if (q.target.value) e.time = q.target.value; else delete e.time; } })), done),
+      return [h('div.planform', which ? h('div', h('h3', 'Übesession'), which) : null, h('div', h('h3', 'Kategorie'), kat), h('div', h('h3', 'Was?'), what, hints), sel ? h('div', h('h3', 'Noten aus dem Übetool'), sel, secBox) : null, h('div', h('h3', 'Wie lange?'), h('div.row.nw.dauer', mins, min)),
+        h('div.row', list.some((s) => s.start) ? null : h('label.f', 'Uhrzeit (freiwillig)', h('input', { type: 'time', value: e.time || '', onchange: (q) => { if (q.target.value) e.time = q.target.value; else delete e.time; } })), done),
         fresh ? h('div', h('h3', 'An welchen Tagen?'), chips(() => week.map((d) => [d, weekday(d)]), (v) => on.has(v), (v) => { if (!on.delete(v)) on.add(v); if (!on.size) on.add(k); })) : null),
       h('div.act', fresh ? null : h('button.danger', { onclick: async () => { close(); if (run?.id === e.id) await setRun(null); await save(k, items(k).filter((y) => y.id !== e.id)); draw(); } }, icon('trash'), 'Löschen'), h('button', { onclick: () => close() }, 'Abbrechen'), fresh ? h('button', { title: 'Eintragen und gleich die nächste Übung', onclick: () => ok(true) }, 'Weitere') : null, h('button.pri', { onclick: () => ok(false) }, fresh ? 'Eintragen' : 'Übernehmen'))];
     }); stopDictation();
@@ -53,11 +57,12 @@ export async function mount(root, tab = 'tag') {
   });
 
   /* ---------- Übesession ---------- */
+  const sesName = (s, i) => (s.start ? `${s.start} Uhr` : `${i + 1}. Übesession`);
   const strip = (share) => h('div.anteile', { 'aria-hidden': 'true' }, cats.filter((c) => share[c.id]).map((c) => h(hue(c.id).replace('i.kat', 'i'), { style: `flex:${share[c.id]}` })));
-  const editFrame = (k = day) => {
-    const old = frames[k]; const last = old || frames[Object.keys(frames).sort().pop()]; const even = () => Object.fromEntries(cats.map((c) => [c.id, 1]));
-    let start = last ? last.start : '17:00'; let total = last ? last.min : 60; let share = last && cats.some((c) => last.share[c.id]) ? Object.fromEntries(cats.map((c) => [c.id, last.share[c.id] || 0])) : spread(total, even()); const on = new Set([k]); const week = weekOf(k); const used = () => Object.values(share).reduce((a, b) => a + b, 0);
-    return dialog(old ? 'Übesession ändern' : 'Übesession festlegen', (close) => {
+  const editFrame = (old = null, k = day) => {
+    const have = ses(k); const last = old || (have.length ? null : frames[Object.keys(frames).sort().pop()]?.[0]); const id = old?.id || (have.length ? uid('s') : 's1'); const even = () => Object.fromEntries(cats.map((c) => [c.id, 1]));
+    const prev = have[have.length - 1]; let start = last ? last.start : prev ? (prev.start ? clockAdd(prev.start, prev.min + 60) : '') : '17:00'; let total = last ? last.min : prev ? 30 : 60; let share = last && cats.some((c) => last.share[c.id]) ? Object.fromEntries(cats.map((c) => [c.id, last.share[c.id] || 0])) : spread(total, even()); const on = new Set([k]); const week = weekOf(k); const used = () => Object.values(share).reduce((a, b) => a + b, 0);
+    return dialog(old ? 'Übesession ändern' : have.length ? 'Weitere Übesession' : 'Übesession festlegen', (close) => {
       const parts = h('div'); const lens = h('div.chips'); const dn = h('div.chips'); const setTotal = (v) => { total = v; share = spread(total, used() ? share : even()); min.set(v); d(); }; const min = num('Minuten', total, setTotal, { min: 5, max: 480 });
       const d = () => {
         const u = used(); let t = 0;
@@ -66,9 +71,9 @@ export async function mount(root, tab = 'tag') {
           h('div.row.sp.summe', h('span' + (u === total ? '' : '.offen'), u === total ? `${total} min verteilt` : u < total ? `Noch ${total - u} min zu verteilen` : `${u - total} min zu viel`), u === total ? h('button', { onclick: () => { share = spread(total, even()); d(); } }, 'Gleichmäßig') : h('button', { onclick: () => setTotal(u) }, `Dauer auf ${u} min`)));
         fill(dn, week.map((x) => h('button.tog' + (on.has(x) ? '.on' : ''), { 'aria-pressed': String(on.has(x)), onclick: () => { if (!on.delete(x)) on.add(x); if (!on.size) on.add(k); d(); } }, weekday(x))));
       }; d();
-      const ok = async () => { if (used() !== total) { toast(used() < total ? `Noch ${total - used()} min zu verteilen.` : `${used() - total} min zu viel verteilt.`, true); return; } close(); for (const x of on) await saveFrame(x, { start, min: total, share: { ...share } }); draw(); };
+      const ok = async () => { if (used() !== total) { toast(used() < total ? `Noch ${total - used()} min zu verteilen.` : `${used() - total} min zu viel verteilt.`, true); return; } close(); for (const x of on) await saveFrames(x, [...ses(x).filter((s) => s.id !== id), { id, start, min: total, share: { ...share } }]); draw(); };
       return [h('div.planform', h('div.row', h('label.f', 'Beginn (freiwillig)', h('input', { type: 'time', value: start, onchange: (q) => { start = q.target.value; d(); } }))), h('div', h('h3', 'Wie lange insgesamt?'), h('div.row.nw.dauer', lens, min)), h('div', h('h3', 'Zeit aufteilen'), parts), h('div', h('h3', 'An welchen Tagen?'), dn)),
-        h('div.act', old ? h('button.danger', { onclick: async () => { close(); await saveFrame(k, null); draw(); } }, 'Entfernen') : null, h('button', { onclick: () => close() }, 'Abbrechen'), h('button.pri', { onclick: ok }, 'Übernehmen'))];
+        h('div.act', old ? h('button.danger', { onclick: async () => { close(); await saveFrames(k, have.filter((s) => s !== old)); draw(); } }, 'Entfernen') : null, h('button', { onclick: () => close() }, 'Abbrechen'), h('button.pri', { onclick: ok }, 'Übernehmen'))];
     });
   };
 
@@ -90,20 +95,21 @@ export async function mount(root, tab = 'tag') {
   const sum = (l) => (l.length ? `${planned(l)} min geplant${practised(l) ? `, ${practised(l)} min geübt` : ''}` : 'Noch nichts geplant');
   const dayView = () => {
     const l = items(); const name = dayDate(day).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-    const ses = frames[day]; const groups = ses ? timeline(ses, l, cats) : byCategory(l, cats).map((g) => ({ ...g, items: g.items.map((item) => ({ item })) }));
-    const note = (g) => (!ses ? null : h('small' + (g.rest < 0 ? '.offen' : ''), [g.min ? (g.from ? `${g.from} bis ${g.to} · ` : '') + `${g.min} min` : '', !g.min && !g.items.length ? 'heute nicht' : g.rest < 0 ? `${-g.rest} min zu viel` : g.rest && g.items.length ? `${g.rest} min frei` : ''].filter(Boolean).join(' · ')));
+    const list = ses(); const many = list.length > 1;
+    const note = (g) => (!list.length ? null : h('small' + (g.rest < 0 ? '.offen' : ''), [g.min ? (g.from ? `${g.from} bis ${g.to} · ` : '') + `${g.min} min` : '', !g.min && !g.items.length ? 'heute nicht' : g.rest < 0 ? `${-g.rest} min zu viel` : g.rest && g.items.length ? `${g.rest} min frei` : ''].filter(Boolean).join(' · ')));
+    const boxes = (groups, id) => h('div.kats', groups.map((g) => h('section.katbox', h('h2', h(hue(g.cat.id)), h('span.grow', g.cat.name, note(g)), g.cat.id ? h('button.ghost.add', { 'aria-label': `${g.cat.name}: Übung planen`, onclick: () => edit(null, day, g.cat.id, '', id) }, icon('plus')) : null), g.items.length ? h('ul', g.items.map((x) => line(x.item, x.from || x.item.time))) : null)));
     return [stepper(day === dayKey() ? 'Heute, ' + name : name, sum(l), 1, day === dayKey()), running(),
-      ses ? h('button.session', { onclick: () => editFrame(), 'aria-label': 'Übesession ändern' }, h('span.row.sp.nw', h('b', 'Übesession' + (ses.start ? ` ${ses.start} bis ${clockAdd(ses.start, ses.min)} Uhr` : '')), h('span', `${ses.min} min`, icon('pen'))), strip(ses.share)) : h('div.row.unten.oben', h('button.pri', { onclick: () => editFrame() }, icon('plus'), 'Übesession festlegen')),
-      h('div.kats', groups.map((g) => [g.cat, g.items, g]).map(([cat, g, all]) => h('section.katbox', h('h2', h(hue(cat.id)), h('span.grow', cat.name, note(all)), cat.id ? h('button.ghost.add', { 'aria-label': `${cat.name}: Übung planen`, onclick: () => edit(null, day, cat.id) }, icon('plus')) : null), g.length ? h('ul', g.map((x) => line(x.item, x.from || x.item.time))) : null))),
-      h('div.row.unten', h('button.ghost', { onclick: editCats }, icon('pen'), 'Kategorien ändern'))];
+      list.length ? list.map((s, i) => [h('button.session', { onclick: () => editFrame(s), 'aria-label': many ? `${sesName(s, i)}: Übesession ändern` : 'Übesession ändern' }, h('span.row.sp.nw', h('b', (many && !s.start ? `${i + 1}. ` : '') + 'Übesession' + (s.start ? ` ${s.start} bis ${clockAdd(s.start, s.min)} Uhr` : '')), h('span', `${s.min} min`, icon('pen'))), strip(s.share)), boxes(timeline(s, itemsIn(list, s, l), cats).filter((g) => !many || g.min || g.items.length), s.id)])
+        : [h('div.row.unten.oben', h('button.pri', { onclick: () => editFrame() }, icon('plus'), 'Übesession festlegen')), boxes(byCategory(l, cats).map((g) => ({ ...g, items: g.items.map((item) => ({ item })) })), '')],
+      h('div.row.unten', list.length ? h('button', { onclick: () => editFrame() }, icon('plus'), 'Weitere Übesession') : null, h('button.ghost', { onclick: editCats }, icon('pen'), 'Kategorien ändern'))];
   };
+  const brief = (x, k) => h('button.ghost.kurz' + (x.done ? '.done' : ''), { onclick: () => edit(x, k) }, h(hue(x.cat)), h('span.grow', x.time ? x.time + ' ' : '', x.text), h('span.small.mut', x.done ? icon('check') : `${x.min}`));
   const weekView = () => {
-    const w = weekOf(day); const l = w.flatMap((k) => items(k)); const before = w.map((k) => items(addDays(k, -7))); const framed = w.map((k) => frames[addDays(k, -7)]);
-    const take = async () => { let n = 0; let m = 0; for (const [i, k] of w.entries()) { if (framed[i] && !frames[k]) { m++; await saveFrame(k, structuredClone(framed[i])); } const add = copyItems(before[i], items(k), uid); n += add.length; if (add.length) await save(k, [...items(k), ...add]); } draw(); toast(n || m ? 'Plan der Vorwoche übernommen.' : 'Aus der Vorwoche steht schon alles da.'); };
+    const w = weekOf(day); const l = w.flatMap((k) => items(k)); const before = w.map((k) => items(addDays(k, -7))); const framed = w.map((k) => ses(addDays(k, -7)));
+    const take = async () => { let n = 0; let m = 0; for (const [i, k] of w.entries()) { const more = framed[i].filter((s) => !ses(k).some((q) => q.id === s.id || (q.start && q.start === s.start))); if (more.length) { m++; await saveFrames(k, [...ses(k), ...structuredClone(more)]); } const add = copyItems(before[i], items(k), uid); n += add.length; if (add.length) await save(k, [...items(k), ...add]); } draw(); toast(n || m ? 'Plan der Vorwoche übernommen.' : 'Aus der Vorwoche steht schon alles da.'); };
     return [stepper(`${short(w[0])} bis ${short(w[6])}`, sum(l), 7, w.includes(dayKey())), running(),
-      h('div.woche', w.map((k) => h('section' + (k === dayKey() ? '.heute' : ''), h('div.kopf', h('button.ghost.tagname', { 'aria-label': `${weekday(k)} ${short(k)} öffnen`, onclick: () => { goDay(k); location.hash = '#/plan/tag'; } }, h('b', weekday(k)), ' ', short(k), h('span.small.mut', frames[k] ? `${frames[k].min} min` : items(k).length ? `${planned(items(k))} min` : '')), h('button.ghost.add', { 'aria-label': `${weekday(k)}: Übung planen`, onclick: () => edit(null, k) }, icon('plus'))), frames[k] ? [strip(frames[k].share), frames[k].start ? h('span.small.mut', `${frames[k].start} bis ${clockAdd(frames[k].start, frames[k].min)} Uhr`) : null] : null,
-        (frames[k] ? byCategory(items(k), cats).flatMap((g) => g.items) : inOrder(items(k))).map((x) => h('button.ghost.kurz' + (x.done ? '.done' : ''), { onclick: () => edit(x, k) }, h(hue(x.cat)), h('span.grow', x.time ? x.time + ' ' : '', x.text), h('span.small.mut', x.done ? icon('check') : `${x.min}`)))))),
-      before.some((b) => b.length) || framed.some(Boolean) ? h('div.row.unten', h('button', { onclick: take }, icon('copy'), 'Vorwoche übernehmen')) : null];
+      h('div.woche', w.map((k) => h('section' + (k === dayKey() ? '.heute' : ''), h('div.kopf', h('button.ghost.tagname', { 'aria-label': `${weekday(k)} ${short(k)} öffnen`, onclick: () => { goDay(k); location.hash = '#/plan/tag'; } }, h('b', weekday(k)), ' ', short(k), h('span.small.mut', ses(k).length ? `${ses(k).reduce((q, s) => q + s.min, 0)} min` : items(k).length ? `${planned(items(k))} min` : '')), h('button.ghost.add', { 'aria-label': `${weekday(k)}: Übung planen`, onclick: () => edit(null, k) }, icon('plus'))), ses(k).length ? ses(k).map((s) => [strip(s.share), s.start ? h('span.small.mut', `${s.start} bis ${clockAdd(s.start, s.min)} Uhr`) : null, byCategory(itemsIn(ses(k), s, items(k)), cats).flatMap((g) => g.items).map((x) => brief(x, k))]) : inOrder(items(k)).map((x) => brief(x, k))))),
+      before.some((b) => b.length) || framed.some((f) => f.length) ? h('div.row.unten', h('button', { onclick: take }, icon('copy'), 'Vorwoche übernehmen')) : null];
   };
   const diaryView = () => {
     const list = diary(days, sessions, cats.find((c) => c.id === 'solo')?.id || ''); const known = new Set(cats.map((c) => c.id)); const has = (e) => !only || e.cat === only; const shown = list.map((d) => ({ ...d, entries: d.entries.filter(has) })).filter((d) => d.entries.length);

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.22.0 (27.12.2026)
+# Prüfstand Version 0.23.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.23.0
+
+- **Klang** im Stimmgerät: Obertöne live, Vergleich von Blättern, Rohren, Mundstücken, Saiten oder eigenen Bezeichnungen (Handy bis 5, Tablet bis 10 nebeneinander), Wischen zwischen den Tönen, eigener Eindruck als Matrix, Rangliste aus Eindruck und Messung mit Begründung und Fazit.
+- Geprüft: bekannte künstliche Töne (`tests/unit/klang.test.mjs`), 60 mitgelieferte Aufnahmen echter Instrumente ohne Ausfall, ganzer Ablauf mit eingespielten Tönen im Testbrowser in Handy- und Tabletgröße (`tests/e2e/klang.mjs`).
+- **Behoben:** Seit 0.22.0 brach die Auswertung am Ende einer bewerteten Übesitzung ab, das Ergebnis wurde weder gezeigt noch gespeichert (`tests/e2e/trainer.mjs` hat es gefunden und läuft jetzt vor jeder Veröffentlichung mit).
+- **Nicht geprüft:** echtes Mikrofon, echte Blätter, Rohre, Mundstücke und Saiten. Ob sich zwei Blätter stärker unterscheiden als drei Töne auf demselben Blatt, zeigt erst die Praxis. Die Grenzen der Stufen (Stimmung 5, 10, 20 Cent; Ansprache 60, 120, 220 ms) sind Vorschläge, keine Norm. Ein allgemein gültiges Klangoptimum ist nicht belegt, daher zählt die Klangfarbe selbst nicht in die Messung.
 
 ## Neu in 0.22.0
 

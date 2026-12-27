@@ -1,4 +1,4 @@
-import { pieceName, sectionLabel } from '../core/naming.js';
+import { baseName, pieceName, sectionLabel } from '../core/naming.js';
 // Üben: Anhören/Mitspielen (Player) und bewertetes Üben (Session) auf einer Seite
 import { onHold, askBpm, noteSign, h, fill, icon, toast, dialog, seg, num, check, select, slider, prompt2, fmtTime, xp, isExpert } from './dom.js';
 import { drawScore } from './notation.js'; import { VIEW, Reader, loadView, noteScale, sizeButtons, modeChoice, sysOf } from './reader.js'; import { profiles, saveProfile, guessProfile } from '../data.js'; import { setting, saveSetting, put } from '../store.js';

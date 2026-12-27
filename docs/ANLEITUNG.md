@@ -163,6 +163,20 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 4. **Ursachen finden**: Bei gewähltem **Instrument** stehen unter der Aufzeichnung Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern.
 5. **Kammerton** a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
 
+### Klang: Obertöne zeigen und Blätter vergleichen
+
+Reiter **Klang** im Stimmgerät, oben das Instrument wählen.
+
+1. **Ein Ton**: **Mikrofon einschalten** und spielen. Links steht der Grundton, rechts davon die Obertöne. **Bild anhalten** friert die Anzeige ein.
+2. **Vergleich**: Klarinette und Saxophon vergleichen **Blätter**, Oboe und Fagott **Rohre**, Blech **Mundstücke**, Gitarre und andere Saiteninstrumente **Saiten**. Der Knopf daneben (zum Beispiel **Blätter ▾**) ändert das, auch mit eigener Bezeichnung.
+3. **Blatt 1 einspielen**: Jeden angezeigten Ton dreimal etwa zwei Sekunden spielen. Das Übetool erkennt die Töne und geht von selbst weiter. **Töne ändern** wählt andere Töne. Bei Gitarre, Ukulele und E-Bass jede leere Saite zweimal anschlagen und ausklingen lassen.
+4. **Dein Eindruck**: Stufe wählen (++, +, −, −−), dann Felder antippen. Ein Tipp auf „Piano“ füllt die Zeile, ein Tipp auf „hoch“ die Spalte. Dazu **Gesamt** und eine Notiz. Alles ist freiwillig.
+5. **+** daneben: das nächste Blatt einspielen, so laut wie das erste. Auf dem Handy stehen bis zu 5 nebeneinander, auf dem Tablet bis zu 10.
+6. **Wischen** oder die Pfeile zeigen den nächsten Ton. Schwarzer Strich: so stark war der Teilton beim ersten Blatt. Orange: deutlich stärker.
+7. **Rangliste**: **Subjektiv** ist dein Gesamt (sonst der Durchschnitt deiner Felder), **Objektiv** die Messung, **Gesamt** beides je zur Hälfte. Eine Zeile antippen zeigt die Einzelheiten. Dort unter **Ändern**: umbenennen, neu einspielen, als Ausgangspunkt nehmen, löschen. **Begründung und Fazit** erklärt die Reihenfolge.
+
+Die Rangliste zeigt, was bei dir am besten funktioniert, nicht was allgemein am schönsten klingt. Mikrofon, Platz und Abstand sollten gleich bleiben. Alles bleibt auf deinem Gerät und ist in der Sicherung enthalten; Tonaufnahmen werden nicht gespeichert, nur die Messwerte.
+
 ## Notenansicht, Blättern, ganze Seite
 
 1. **Größe**: Die Noten stehen auf 60 % (Handy 70 %). **A−** und **A+** ändern das überall: in **Noten** unter **Aa**, beim **Bearbeiten** unten, beim **Üben** oben in der Leiste oder unter **Notengröße und Blättern**.

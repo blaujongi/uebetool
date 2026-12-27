@@ -101,7 +101,7 @@ export async function mount(root, o = {}) {
   const main = h('div.tmain');
   const draw = () => {
     fill(tabs, TASKS.filter(([k]) => !o.mini || k === 'ein' || k === 'ton').map(([k, l]) => h('button' + (k === tab ? '.on' : ''), { role: 'tab', 'aria-selected': String(k === tab), onclick: () => go(k) }, l))); help.textContent = HELP[tab] || ''; help.hidden = o.mini || tab === 'klang'; drawTop(); drawBtn(); drawUnder(); if (!mic || !live) idle();
-    main.className = 'tmain ' + tab; const more = [pitchCard(), expert()];
+    main.className = 'tmain ' + tab; const more = h('div.tmore', pitchCard(), expert());
     // Breite Bildschirme: große Anzeige links (.tleft), Auswahl und Einstellungen rechts; auf dem Handy untereinander
     if (o.mini) fill(main, tab === 'ein' ? h('div.card.tuner.stage', h('div.dial', G, noteBox), verd, hz, h('div.duo.acts', btn), lvl, under) : refCard());
     else if (tab === 'klang') { fill(main, K.el); K.load(); }

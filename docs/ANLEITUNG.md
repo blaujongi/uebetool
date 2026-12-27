@@ -108,7 +108,7 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
    **Ohne Takt** (bei Taktart): lauter gleiche Schläge ohne Betonung.
 2. Taktart und Rhythmus antippen. Die Kreise oben sind die Schläge: Antippen wechselt zwischen betont, normal, leise und stumm.
 3. Unter **So zeigt es den Takt** Klick, Blitz, Vibration und Laufbalken frei kombinieren. Der Laufbalken füllt den ganzen Bildschirm.
-4. Im Expertenmodus: Kameralicht, alle Taktarten mit Zählweise (zum Beispiel 7/8 als 2+2+3), alle Rhythmusbausteine und **Eigener Rhythmus** zum Antippen.
+4. Im Expertenmodus liegen die Einstellungen in Reitern: **Takt**, **Rhythmus**, **Anzeige**, **Training**, **Gespeichert**. **Start** und Tempo bleiben dabei stehen. Dazu kommen Kameralicht, alle Taktarten mit Zählweise (zum Beispiel 7/8 als 2+2+3), alle Rhythmusbausteine und **Eigener Rhythmus** zum Antippen.
 5. **Zählweise hören**: Bei 5/8, 6/8, 7/8, 9/8 und 12/8 klingt jedes Achtel. Der Taktanfang ist hoch und laut, jeder Gruppenanfang tief und laut, die Achtel dazwischen leise. Bei 7/8 als 2+2+3 sind also 1, 3 und 5 betont. Unter **Rhythmus** gibt es für ungleiche Gruppen **Alle Achtel**, **Nur Betonungen** und **Alle Sechzehntel**. 5/4, 6/4 und 7/4 werden in Vierteln geschlagen, die **Zählweise** (zum Beispiel 3+2) bestimmt die Betonung.
 6. **Im Stück** (Üben, Reiter **Metronom**) gilt bei 5/8, 7/8, 5/4 und ähnlichen Takten ebenfalls eine wählbare **Zählweise**.
 7. **Taktfolge** (Experte): Mit **+ Takt** Abschnitte anhängen, Wiederholungen mit − und + einstellen, mit den Pfeilen verschieben. Oder in der **Schnelleingabe** tippen: `2x4/4 3/4 6/8`, **Übernehmen**.
@@ -125,6 +125,7 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 2. Darunter Reiter: **Stimmen**, **Takte**, **Tempo**, **Metronom**, **Mehr**. Antippen öffnet, nochmal antippen schließt. So bleibt der Platz den Noten.
 3. Mit Bewertung heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
 4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten. Im Querformat steht die Bedienung rechts neben den Noten.
+5. Auf dem Tablet im Querformat klappt das Zeichen am Ende der Reiter die rechte Spalte ein. Die Noten nutzen dann die ganze Breite, die Bedienung liegt in einer Zeile darunter. Dasselbe Zeichen holt die Spalte zurück.
 
 ### Zeichen an den Noten bei der Bewertung
 
@@ -150,6 +151,12 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 - Stehen sie in den Noten, werden sie gespielt. Das eingestellte Tempo gilt am Anfang des gewählten Bereichs, spätere Wechsel folgen im selben Verhältnis. So stimmt es auch im langsamen Übetempo.
 - Reiter **Tempo** (mit Bewertung: **Stufen**): **Tempowechsel und Fermaten spielen** aus- und einschalten, Fermate **kurz**, **mittel** oder **lang**. Der Schalter erscheint nur, wenn im Bereich etwas davon steht.
 - Fehlt etwas in den Noten: unter **Bearbeiten** Tempoangabe, Fermate oder einen Text wie „rit.“ und „a tempo“ an der Note ergänzen.
+
+### Aufnahmen anhören
+
+1. Reiter **Aufnahmen**: **Öffnen** (Datei), **Aufnehmen** oder **YouTube**. Die neueste Aufnahme liegt gleich im Abspieler, andere in der Liste antippen.
+2. **Von Takt** und **bis** wählen einen Ausschnitt, die Schleife wiederholt ihn. **Tempo der Aufnahme** macht langsamer, ohne die Tonhöhe zu ändern.
+3. **Genaue Zeiten und Zuordnung** ist nur nötig, wenn ein Taktanfang nicht stimmt.
 
 ### Beim Üben aufnehmen und sofort anhören
 

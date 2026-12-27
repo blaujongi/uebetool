@@ -1,4 +1,4 @@
-# Prüfstand Version 0.26.0 (27.12.2026)
+# Prüfstand Version 0.27.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,14 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.27.0
+
+- **Notenbild:** Taktzahlen mindestens 10,5 Pixel statt 6,5 und dunkel, am Zeilenanfang fett, nie auf einem Notenkopf. Takte so auf die Zeilen verteilt, dass alle ähnlich weit gesetzt sind; die letzte Zeile ist so weit wie die davor.
+- **Laufender Takt** zart hinterlegt, **Fehlerzeichen** an der Note: Pfeil hoch, tief, links (früh), rechts (spät), Kreuz (fehlt).
+- **Umblättern:** Passt nur eine Zeile auf den Bildschirm, bleibt darunter der Anfang der nächsten sichtbar.
+- **Stimmgerät:** Der Pfeil zeigt jetzt wie im Notenbild, wohin der Ton abweicht (▲ zu hoch, ▼ zu tief), vorher zeigte er die Richtung der Korrektur.
+- Prüfung: `tests/e2e/satz.mjs`, `tests/e2e/trainer.mjs`.
 
 ## Neu in 0.26.0
 

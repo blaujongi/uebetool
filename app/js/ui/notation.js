@@ -45,20 +45,21 @@ export function drawScore(host, score, o = {}) {
   const systems = []; const room = W * 1.06;
   for (const G of groups) {
     const fits = (limit) => { const out = []; let cur = null; let used = 0; for (const it of G) { if (!cur || used + it.w > limit) { cur = []; out.push(cur); used = head(it.mi, it.mi === from) + lead(it.mi === from); } cur.push(it); used += it.w; } return out; };
-    let best = fits(room); if (best.length > 1) { let lo = W * 0.35; let hi = room; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; const t = fits(mid); if (t.length <= best.length) { best = t; hi = mid; } else lo = mid; } } systems.push(...best);
+    const least = fits(room); systems.push(...(least.length > 1 ? even(G, least.length, (l) => { const f = l[0].mi === from; const free = W - head(l[0].mi, f) - lead(f); const sum = l.reduce((a, b) => a + b.w, 0); return l.length > 1 && sum > free + room - W ? Infinity : Math.log(free / sum) ** 2; }) : least));
   }
   const res = { host, box, notes: new Map(), bars: new Map(), systems: [], items: [], scale, part, score, pi, width: W + L, edit: !!o.headEdit };
   /** Merkt sich ein Zeichen, damit es im Editor eingekreist werden kann. ref: Takt- oder Ereignisnummer */
   const reg = (kind, ref, e, at) => { if (e) { (Array.isArray(e) ? e : [e]).forEach((x) => { x.dataset.el = kind + ':' + ref; }); } res.items.push({ kind, ref, els: Array.isArray(e) ? e : e ? [e] : [], ...at }); return e; }; res.reg = reg;
   const ties = []; let y = o.top ?? 0; if (from === 0 && (o.head || o.headEdit)) y += drawHead(box, score, W + 16, y, reg, o.headEdit);
+  // Dehnung je Zeile; die letzte Zeile ist so weit gesetzt wie die davor und füllt nur dann die ganze Breite
+  const pull = systems.map((sys, si) => (W - head(sys[0].mi, si === 0) - lead(si === 0)) / sys.reduce((a, b) => a + b.w, 0)); const z = pull.length - 1; const before = pull.slice(Math.max(0, z - 3), z); pull[z] = Math.min(pull[z], before.length ? Math.max(1, before.reduce((a, b) => a + b, 0) / before.length) * 1.08 : 1.6); if (z && pull[z] * systems[z].reduce((a, b) => a + b.w, 0) > (W - head(systems[z][0].mi, false) - lead(false)) * 0.9) pull[z] = (W - head(systems[z][0].mi, false) - lead(false)) / systems[z].reduce((a, b) => a + b.w, 0);
+  const small = Math.min(15.5, Math.max(9.5, 10.5 / scale)); // Taktzahlen bleiben auch bei kleinen Noten lesbar
   systems.forEach((sys, si) => {
-    const h0 = head(sys[0].mi, si === 0); const sum = sys.reduce((a, b) => a + b.w, 0); const ld = lead(si === 0); const free = W - h0 - ld;
-    // Letzte, nur wenig gefüllte Zeile nicht auf volle Breite ziehen
-    const stretch = si === systems.length - 1 && sum < free * 0.6 ? Math.min(free / sum, 1.35) : free / sum;
+    const h0 = head(sys[0].mi, si === 0); const ld = lead(si === 0); const stretch = pull[si];
     const ext = stavesShown.map((st) => extent(part, sys, st, ctx, voices));
     const marks = sys.some(({ mi }) => { const m = score.measures[mi]; return m.tempo || m.segno || m.coda || m.volta || m.fine || m.toCoda || m.jump || m.text || m.mark; }) ? 24 : 0;
     const texts = sys.some(({ mi }) => part.m[mi].v.some((v) => v.ev.some((e) => e.text || e.ott))) ? 18 : 0;
-    let sy = y + 6; const tops = stavesShown.map((st, k) => { const t = sy + Math.max(14, ext[k].up * 5) + (k ? 6 : marks + texts); sy = t + 40 + Math.max(14, ext[k].down * 5) + (ext[k].dyn ? 26 : 4) + (ext[k].lyr ? 18 : 0); return t; });
+    let sy = y + 6; const tops = stavesShown.map((st, k) => { const t = sy + Math.max(k ? 14 : 16 + small * 0.72, ext[k].up * 5) + (k ? 6 : marks + texts); sy = t + 40 + Math.max(14, ext[k].down * 5) + (ext[k].dyn ? 26 : 4) + (ext[k].lyr ? 18 : 0); return t; });
     let x = L + ld; const sysInfo = { y, h: sy - y, tops, staves: stavesShown, x, bars: [] };
     if (ld) stavesShown.forEach((st, k) => { const n = (names[st] || []).filter(Boolean); n.forEach((t, i) => svgText(box, si ? shortVoice(t) : t, x - 16, tops[k] + 24 + (i - (n.length - 1) / 2) * 15, 'normal', 11.5, 'end', 'vname')); });
     sys.forEach((it, k) => {
@@ -101,9 +102,13 @@ export function drawScore(host, score, o = {}) {
       // Beschriftungen über dem ersten System der Stimme
       const top = tops[0]; const label = (t, tx, ty, st = 'italic', sz = 11, anchor = 'start', cls = '') => svgText(box, t, tx, ty, st, sz, anchor, cls);
       const lab = top - Math.max(14, ext[0].up * 5) - texts;
-      if (m.n > 0) label(String(m.n), x + (k ? 2 : 0), k ? top - 5 : top - 14, 'normal', 9, 'start', 'mnum');
+      if (m.n > 0) {
+        // Hohe Noten am Taktanfang: die Zahl rückt darüber
+        const near = x + (k ? 2 : 0) + String(m.n).length * small * 0.52 + 3; const high = k ? Math.min(1e9, ...b.voices.filter((v) => v.st === stavesShown[0]).flatMap((v) => v.notes.filter((n) => !n.ghost && n.ev.k === 'n' && n.vf.getAbsoluteX() - 10 < near).map((n) => Math.min(...n.vf.getYs(), n.vf.hasStem?.() ? n.vf.getStemExtents().topY : 1e9)))) : 1e9;
+        label(String(m.n), x + (k ? 2 : 0), Math.min(k ? top - 5 : top - 16, high - 7), 'normal', small, 'start', 'mnum' + (k ? '' : ' erste'));
+      }
       if (m.tempo) reg('tempo', mi, label(`${m.tempo.text ? m.tempo.text + ' ' : ''}${{ 2: '𝅗𝅥', 4: '♩', 8: '♪' }[m.tempo.unit || 4] || '♩'}${m.tempo.dot ? '.' : ''} = ${m.tempo.per || m.tempo.bpm}`, x + (k ? 4 : 30), lab, 'bold', 13)); else if (o.headEdit && mi === 0) reg('tempo', 0, label('♩ = ? Tempo ergänzen', x + 30, lab, 'normal', 13, 'start', 'ph'), { ph: true });
-      if (m.mark) { const mx = x + (k ? 4 : 10 + 5.5 * String(m.n || '').length); const my = lab - (m.tempo ? 13 : 0); const bw = 9 * m.mark.length + 8; svgPath(box, `M${mx - 4} ${my - 13}h${bw}v17h${-bw}z`); reg('mark', mi, label(m.mark, mx - 4 + bw / 2, my, 'bold', 14, 'middle', 'mark')); }
+      if (m.mark) { const mx = x + (k ? 4 : 10 + 0.58 * small * String(m.n || '').length); const my = lab - (m.tempo ? 13 : 0); const bw = 9 * m.mark.length + 8; svgPath(box, `M${mx - 4} ${my - 13}h${bw}v17h${-bw}z`); reg('mark', mi, label(m.mark, mx - 4 + bw / 2, my, 'bold', 14, 'middle', 'mark')); }
       if (m.segno) reg('segno', mi, label('𝄋', x + 4, lab, 'normal', 22)); if (m.coda) reg('coda', mi, label('𝄌', x + 4, lab, 'normal', 24));
       if (m.toCoda) reg('toCoda', mi, label('To Coda 𝄌', x1 - 6, lab, 'italic', 12, 'end')); if (m.fine) reg('fine', mi, label('Fine', x1 - 6, lab, 'italic', 12, 'end')); if (m.jump) reg('jump', mi, label(m.jumpText || (m.jump === 'dc' ? 'D.C.' : 'D.S.'), x1 - 6, lab, 'italic', 12, 'end'));
       if (m.volta) {
@@ -135,6 +140,12 @@ export function drawScore(host, score, o = {}) {
   };
   res.barAt = (p) => { for (const b of res.bars.values()) if (p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h) return b; return null; };
   return res;
+}
+/** Takte so auf n Zeilen verteilen, dass alle Zeilen möglichst gleich weit gesetzt sind; cost bewertet eine Zeile */
+function even(G, n, cost) {
+  const N = G.length; let best = Array(N + 1).fill(Infinity); best[0] = 0; const cut = [];
+  for (let k = 0; k < n; k++) { const next = Array(N + 1).fill(Infinity); cut[k] = []; for (let e = k + 1; e <= N; e++) for (let a = e - 1; a >= k; a--) { if (best[a] === Infinity) continue; const c = best[a] + cost(G.slice(a, e)); if (c < next[e]) { next[e] = c; cut[k][e] = a; } if (cost(G.slice(a, e)) === Infinity) break; } best = next; }
+  const out = []; for (let k = n - 1, e = N; k >= 0; k--) { const a = cut[k][e]; out.unshift(G.slice(a, e)); e = a; } return out;
 }
 const byStaff = (vs) => { const m = {}; vs.forEach((v) => (m[v.st] ||= []).push(v.vf)); return Object.values(m); };
 /** Balken nach Taktart; von Hand getrennte oder verbundene Noten (ev.bm) gehen vor */

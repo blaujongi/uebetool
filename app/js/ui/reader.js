@@ -37,7 +37,8 @@ export class Reader {
   top(i) { return i ? this.sys[i].y : 0; }
   go(i, smooth = true) {
     if (!this.sys.length) return; i = Math.max(0, Math.min(this.sys.length - 1, i)); const turned = i !== this.i; this.i = i; const top = this.top(i);
-    if (VIEW.mode === 'seiten') { const e = this.sys[this.last(i)]; const H = this.inner.offsetHeight; this.inner.style.clipPath = `inset(${Math.max(0, top - 1)}px 0 ${Math.max(0, H - e.y - e.h - 1)}px 0)`; this.scr.scrollTo({ top, behavior: 'instant' }); if (turned && smooth) this.inner.animate?.([{ opacity: 0.25 }, { opacity: 1 }], 160); } else this.scr.scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' });
+    if (VIEW.mode === 'seiten') { const last = this.last(i); const e = { ...this.sys[last] }; const H = this.inner.offsetHeight; if (last === i && this.sys[i + 1]) e.h = H; // nur eine Zeile passt: die nächste bleibt angeschnitten als Vorschau stehen
+      this.inner.style.clipPath = `inset(${Math.max(0, top - 1)}px 0 ${Math.max(0, H - e.y - e.h - 1)}px 0)`; this.scr.scrollTo({ top, behavior: 'instant' }); if (turned && smooth) this.inner.animate?.([{ opacity: 0.25 }, { opacity: 1 }], 160); } else this.scr.scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' });
   }
   page(d) {
     const i = this.cur; const e = this.last(i); let to; if (d > 0) { if (e >= this.sys.length - 1) return; to = this.o.half?.() ? i + Math.max(1, Math.ceil((e - i + 1) / 2)) : e + 1; } else { const want = this.o.half?.() ? i - Math.max(1, Math.ceil((e - i + 1) / 2)) : null; if (want !== null) to = want; else { to = i; while (to > 0 && this.last(to - 1) >= i - 1) to--; if (to === i) to = i - 1; } } this.go(to);

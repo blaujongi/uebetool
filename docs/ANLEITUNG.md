@@ -126,6 +126,11 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 3. Mit Bewertung heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
 4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten. Im Querformat steht die Bedienung rechts neben den Noten.
 
+### Zeichen an den Noten bei der Bewertung
+
+- **Grün** ist richtig, **rot** falsch, **grau** nicht sicher erkannt. Am roten Ton steht, was war: Pfeil nach **oben** zu hoch, nach **unten** zu tief, nach **links** zu früh, nach **rechts** zu spät, **Kreuz** fehlt. Darunter steht es in Worten. Antippen zeigt die genauen Werte.
+- Der laufende Takt ist gelb hinterlegt.
+
 ### Pedal und Tastatur
 
 - Rechtes Pedal, Leertaste, Bild ab oder Pfeil rechts: **Start** und **Stopp**. Linkes Pedal, Bild auf oder Pfeil links: **noch einmal von vorn**, auch wenn gerade die Auswertung offen ist.

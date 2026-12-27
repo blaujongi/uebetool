@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'; import { spawn } from 'node:child_process'; import { readFileSync, writeFileSync } from 'node:fs';
 const srv = spawn('node', ['tools/serve.mjs', 'app', '8091']); await new Promise(r => setTimeout(r, 400));
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
-const p = await b.newPage(); p.on('console', m => console.log('C', m.text()));
+const p = await b.newPage(); await p.addInitScript(() => sessionStorage.setItem('frei', '1')); p.on('console', m => console.log('C', m.text()));
 await p.route('**/blank.html', r => r.fulfill({ contentType: 'text/html', body: '<p>x' })); await p.goto('http://localhost:8091/blank.html');
 const img = [...readFileSync(process.argv[2])];
 const t = Date.now();

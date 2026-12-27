@@ -1,4 +1,4 @@
-# Prüfstand Version 0.31.0 (27.12.2026)
+# Prüfstand Version 0.32.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,16 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.32.0
+
+- **Einfacher Modus** neu geordnet: Startseite mit vier Feldern, alles Weitere unter „Mehr“, eine Frage nach dem Instrument. Der Expertenmodus ist unverändert.
+- **Geführtes Üben** in drei Schritten (anhören, mitspielen, allein spielen) mit drei Tempi. „Mehr einstellen“ zeigt die bisherige Bedienung.
+- **Auswertung** im einfachen Modus: Sterne, erst Gelungenes, ein Tipp, Knopf für den schwierigsten Takt. „Genau ansehen“ zeigt die Messwerte. Die Grenzen (zwei Sterne ab 60, drei ab 85 von 100) sind Vorschläge.
+- **Abbruch:** Ab drei sicher bewerteten Tönen gibt es auch ohne vollständigen Durchlauf eine Auswertung, in beiden Modi.
+- **Heute üben:** Aufgaben mit Sternen, Teil des Übeplans.
+- Behoben: Beim bewerteten Spielen war der Einstellungsknopf auf schmalen Handys abgeschnitten.
+- Prüfung: `tests/unit/einfach.test.mjs`, `tests/e2e/einfach.mjs` bei 384×763, 360×640, 763×336 und 1560×780 mit nachgebildetem Mikrofon. **Ungeprüft: echtes Gerät, echtes Mikrofon, die Verständlichkeit im Alltag.**
 
 ## Neu in 0.31.0
 

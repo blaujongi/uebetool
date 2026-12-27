@@ -51,20 +51,28 @@ export class Session {
       if (p.state === 'wait' && now >= a - 0.05) { p.state = 'run'; p.bpm = clock.bpm(a + 0.001) / this.q; this.o.ui.pass({ begin: true, i: p.i, bpm: p.bpm }); }
       if (p.state !== 'run') continue; const beat = pulse(p.tl.bars[0].time, ['q', 'h'].includes(this.o.click.pulse) ? this.o.click.pulse : 'auto').ticks; const exp = expected(p.tl, (q) => clock.time(p.s.start + (p.tl.w ? p.tl.w.at(q) : q)), beat); const lo = a - 0.25; const hi = b + 0.25; const mine = ev.filter((e) => e.on > lo && e.on < hi && (!e.click || exp.some((x) => Math.abs(x.on - e.on) < 0.13 && x.midis.some((m) => Math.abs(m - e.midi) < 0.7)))); const final = now > b + 0.45;
       const res = p.G.update(exp, mine, p.rules, final ? Infinity : now, this.midi ? undefined : { pitched: this.o.profile.pitched !== false, dur: this.o.profile.pitched !== false && !this.o.profile.decay, masked: this.o.profile.pitched === false, noise: this.noisy });
-      p.last = res; this.o.ui.notes(p, res, exp); if (final) this.finish(p, res, exp, a, b);
+      p.last = res; p.exp = exp; this.o.ui.notes(p, res, exp); if (final) this.finish(p, res, exp, a, b);
     }
     this.queue = (this.queue || []).filter((p) => p.state !== 'done');
   }
   finish(p, res, exp, a, b) {
-    p.state = 'done'; let c = passResult(res, p.rules); if (this.hidden) { c = { ...c, result: 'unsicher', hidden: true }; this.hidden = false; } this.passes.push({ ...c, bpm: Math.round(p.bpm), at: Date.now() }); for (const k of ['ok', 'bad', 'unsure', 'extra']) this.stats[k] += c[k]; this.stats.notes += c.total;
-    res.notes.forEach((n, i) => { if (n.state === 'bad') { const m = p.tl.bars[p.tl.notes[i].bar].n; const e = this.barErr.get(m) || { n: 0, why: {} }; e.n++; n.why.forEach((w) => { const k = w.replace(/ \(.*/, '').replace(/:.*/, ''); e.why[k] = (e.why[k] || 0) + 1; }); this.barErr.set(m, e); } }); res.extra.forEach((x) => { const m = p.tl.bars[p.tl.notes[x.i].bar].n; const e = this.barErr.get(m) || { n: 0, why: {} }; e.n++; e.why['zusätzlicher Einsatz'] = (e.why['zusätzlicher Einsatz'] || 0) + 1; this.barErr.set(m, e); });
+    p.state = 'done'; let c = passResult(res, p.rules); if (this.hidden) { c = { ...c, result: 'unsicher', hidden: true }; this.hidden = false; } this.passes.push({ ...c, bpm: Math.round(p.bpm), at: Date.now() }); for (const k of ['ok', 'bad', 'unsure', 'extra']) this.stats[k] += c[k]; this.stats.notes += c.total; this.tally(p, res, exp, !c.hidden);
     const on = res.notes.map((n) => n.d.on).filter((x) => x !== undefined).sort((x, y) => x - y); if (on.length >= 5) { const med = on[on.length >> 1]; const iq = on[Math.floor(on.length * 0.75)] - on[Math.floor(on.length * 0.25)]; c.bias = Math.abs(med) > 0.04 && iq < 0.06 ? med : 0; }
-    // Abweichungen aller sicher erkannten Töne für die Tendenzen
-    if (!c.hidden) res.notes.forEach((n, i) => { const t = p.tl.notes[i]; if (n.state !== 'unsure' && n.d && this.dev.length < 6000) this.dev.push({ m: exp[i].midi, c: n.d.cents, on: n.d.on, takt: p.tl.bars[t.bar].n, kurz: t.dur < 10080 }); });
-    this.lastDetail = { bpm: Math.round(p.bpm), notes: res.notes.map((n, i) => ({ takt: p.tl.bars[p.tl.notes[i].bar].n, ids: exp[i].ids, state: n.state, why: n.why, hint: n.hint, d: n.d, midi: exp[i].midi })) };
     const moved = this.prog.pass(c.result); void a; void b; if (moved) { this.passes[this.passes.length - 1].moved = true; this.pendTempo = this.prog.bpm; } this.applyTempo(); this.o.ui.pass({ end: true, ...c, moved, prog: this.prog }); if (this.midi) this.midi.events = this.midi.events.filter((e) => e.on > A.ctx.currentTime - 20);
+  }
+  /** Fehler je Takt, Abweichungen und Einzelheiten eines (Teil-)Durchlaufs festhalten */
+  tally(p, res, exp, heard) {
+    res.notes.forEach((n, i) => { if (n.state === 'bad') { const m = p.tl.bars[p.tl.notes[i].bar].n; const e = this.barErr.get(m) || { n: 0, why: {} }; e.n++; n.why.forEach((w) => { const k = w.replace(/ \(.*/, '').replace(/:.*/, ''); e.why[k] = (e.why[k] || 0) + 1; }); this.barErr.set(m, e); } }); res.extra.forEach((x) => { const m = p.tl.bars[p.tl.notes[x.i].bar].n; const e = this.barErr.get(m) || { n: 0, why: {} }; e.n++; e.why['zusätzlicher Einsatz'] = (e.why['zusätzlicher Einsatz'] || 0) + 1; this.barErr.set(m, e); });
+    // Abweichungen aller sicher erkannten Töne für die Tendenzen
+    if (heard) res.notes.forEach((n, i) => { const t = p.tl.notes[i]; if (n.state !== 'unsure' && n.d && this.dev.length < 6000) this.dev.push({ m: exp[i].midi, c: n.d.cents, on: n.d.on, takt: p.tl.bars[t.bar].n, kurz: t.dur < 10080 }); });
+    this.lastDetail = { bpm: Math.round(p.bpm), notes: res.notes.map((n, i) => ({ takt: p.tl.bars[p.tl.notes[i].bar].n, ids: exp[i].ids, state: n.state, why: n.why, hint: n.hint, d: n.d, midi: exp[i].midi })) };
+  }
+  /** Vor dem Ende abgebrochen: Die schon entschiedenen Töne zählen trotzdem. Zu wenig Gehörtes ergibt keine Auswertung. */
+  partial() {
+    const p = (this.queue || []).find((x) => x.state === 'run' && x.last); if (!p || this.hidden) return false; let n = p.last.notes.length; while (n && (!p.last.notes[n - 1].state || p.last.notes[n - 1].miss)) n--; const notes = p.last.notes.slice(0, n).map((x) => (x.state ? x : { ...x, state: 'unsure' })); const res = { notes, extra: p.last.extra.filter((x) => x.i < n) }; const c = passResult(res, p.rules); if (c.sure < 3) return false;
+    for (const k of ['ok', 'bad', 'unsure', 'extra']) this.stats[k] += c[k]; this.stats.notes += c.total; this.tally(p, res, p.exp, true); return true;
   }
   /** Neues Tempo gilt ab dem nächsten Durchlauf bzw. dessen Einzählen */
   applyTempo() { if (this.pendTempo && this.o.program.mode !== 'speed') { this.player.setTempo(this.pendTempo * this.q); this.pendTempo = null; } }
-  stop() { clearInterval(this.timer); document.removeEventListener('visibilitychange', this.onvis); this.player?.stop(); this.mic?.close(); this.midi?.close(); this.secs = Math.round((Date.now() - (this.began || Date.now())) / 1000); return { ...this.stats, tend: this.dev.length ? condense(this.dev) : null, secs: this.secs, passes: this.passes, bars: [...this.barErr].map(([takt, e]) => ({ takt, ...e })).sort((x, y) => y.n - x.n) }; }
+  stop() { clearInterval(this.timer); document.removeEventListener('visibilitychange', this.onvis); this.player?.stop(); this.mic?.close(); this.midi?.close(); this.secs = Math.round((Date.now() - (this.began || Date.now())) / 1000); const partial = !this.passes.length && this.partial(); return { ...this.stats, partial, tend: this.dev.length ? condense(this.dev) : null, secs: this.secs, passes: this.passes, bars: [...this.barErr].map(([takt, e]) => ({ takt, ...e })).sort((x, y) => y.n - x.n) }; }
 }

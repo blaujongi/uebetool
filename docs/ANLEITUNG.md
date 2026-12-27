@@ -10,7 +10,7 @@
 
 ## Einfach oder Experte
 
-Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist voreingestellt und zeigt nur das Nötigste mit großen Kacheln. **Experte** zeigt alle Einstellungen. Kräftig gefüllt ist nur die Hauptaktion, etwa **Start**. Zart getönt ist, was gerade gewählt ist. Jeder Bereich hat eine eigene Farbe: Stücke blau, Metronom orange, Stimmen grün, Instrumente lila, Mehr grau.
+Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist voreingestellt: vier große Felder, geführtes Üben und eine Auswertung mit Sternen. Alles andere steht dort unter **Mehr**. **Experte** zeigt alle Werkzeuge, Einstellungen und genauen Messwerte. Beide arbeiten mit denselben Stücken. Kräftig gefüllt ist nur die Hauptaktion, etwa **Start**. Zart getönt ist, was gerade gewählt ist. Jeder Bereich hat eine eigene Farbe: Stücke blau, Metronom orange, Stimmen grün, Instrumente lila, Mehr grau.
 
 ## Menü und Updates
 
@@ -169,6 +169,8 @@ Mit Kopfhörern oder **Nur Metronom** ist auf der Aufnahme nur dein Spiel, sonst
 
 ## Startseite
 
+**Im einfachen Modus** hat sie vier Felder: **Heute üben**, **Meine Stücke**, **Stimmen**, **Metronom**. Darunter stehen dein Instrument (antippen zum Ändern) und **Mehr** mit allen übrigen Funktionen. **Im Expertenmodus:**
+
 1. **Start** (Haus-Symbol) ist auf jeder Seite in der Leiste, daneben **Stücke**, **Metronom**, **Stimmgerät**, **Instrumente** und **Mehr**. Handy und Tablet hochkant: unten. Tablet quer und PC: am linken Rand.
 2. **Weiterüben** öffnet das zuletzt benutzte Stück.
 3. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übeplan, Übetagebuch, Ziele. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
@@ -245,6 +247,21 @@ Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufna
 - Noten auf beiden geändert: Beide Fassungen bleiben, die ältere mit „Stand Handy“ oder „Stand Tablet“ im Namen.
 - Auf einem Gerät gelöscht: Das andere fragt, ob das Stück auch dort weg soll.
 - Hat jemand anderes auf dem Gerät eigene Übezeiten: Unter **Was abgleichen?** nur **Stücke, Abschnitte und Übungen** ankreuzen.
+
+## Geführt üben (einfacher Modus)
+
+1. Stück öffnen. Unter den Noten stehen drei Schritte: **1 Anhören**, **2 Mitspielen**, **3 Allein spielen**. Der große Knopf startet den Schritt, danach ist der nächste dran. Du kannst jeden Schritt direkt antippen.
+2. **Langsam**, **Mittel** und **Normal** sind 60, 80 und 100 Prozent vom Tempo des Stücks. Die Zahl darunter sind die Schläge pro Minute.
+3. Der Knopf mit den Takten wählt eine Stelle aus, zum Beispiel durch Einkreisen in den Noten.
+4. Nach **Allein spielen** kommt die Auswertung: bis zu drei Sterne, was geklappt hat, ein Tipp. **Takt … langsam üben** spielt den schwierigsten Takt langsam in Schleife, **Wieder alles** führt zurück. Auch nach **Stopp** mittendrin gibt es eine Auswertung.
+5. **Genau ansehen** zeigt alle Messwerte. **Mehr einstellen** öffnet die ganze Bedienleiste, bis die App geschlossen wird oder du **Zurück zum geführten Üben** tippst.
+
+## Heute üben: Aufgaben mit Sternen
+
+1. **Heute üben** zeigt die Aufgaben des Tages. **Üben** öffnet gleich die richtige Stelle. Ist nichts festgelegt, stehen dort Vorschläge.
+2. **Aufgabe festlegen**: Stück oder etwas ohne Noten wählen, Takte eintragen („5-8“, „Zeile 2“), wie oft, an welchen Tagen, auf Wunsch ein Hinweis. Das kann auch jemand anderes für dich machen, zum Beispiel die Lehrkraft.
+3. Jeder ganze Durchlauf mit **Allein spielen** gibt einen Stern. Ohne Mikrofon geübt? Dann tippe die Sterne an. Beim letzten Stern ist die Aufgabe geschafft.
+4. Die Aufgaben sind Einträge im **Übeplan**, zählen für Punkte und Ziele und gehen beim **Abgleich** auf das andere Gerät mit.
 
 ## Übeplan und Übetagebuch
 

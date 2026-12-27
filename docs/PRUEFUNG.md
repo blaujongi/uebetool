@@ -1,4 +1,4 @@
-# Prüfstand Version 0.21.0 (27.12.2026)
+# Prüfstand Version 0.22.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,10 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.22.0
+
+- **Name des Stücks ändern** im Menü der Abschnittskachel. Der neue Name steht danach am Stück, an allen Kacheln, in Üben und unter „Verwalten“; vorher blieb unter Üben der alte Name am Abschnitt stehen (`tests/e2e/umbenennen.mjs`).
 
 ## Neu in 0.21.0
 

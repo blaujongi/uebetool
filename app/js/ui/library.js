@@ -24,7 +24,7 @@ export async function mount(root) {
     const every = pieces.flatMap((p) => p.sections.filter((s) => s.id).map((s) => ({ p, s }))).sort((a, b) => (b.s.used || 0) - (a.s.used || 0)); if (!every.length) return null; const l = allSections ? every : every.slice(0, SHOWN);
     const card = ({ p, s }) => {
       const go = () => { sessionStorage.setItem('abschnitt', s.id); location.hash = `#/stueck/${p.id}/ueben`; }; const x = sectionLabel(p.score, s); const q = s.set?.q || 1; const bpm = s.set ? [noteSign(q), ` = ${Math.round(s.set.view === 'trainer' ? s.set.program?.target : s.set.bpm / q) || '–'}`] : 'neu'; const menu = () => sectionMenu(p, s, () => savePiece(p), draw, go);
-      return onHold(h('div.abschnitt', h('button.auf', { 'aria-label': `Üben: ${x.main}, ${x.sub}`, onclick: go }, h('b', x.main), h('span.small.mut', x.sub), h('span.small.mut', bpm)), h('button.ghost.mehr', { 'aria-label': `Abschnitt ${x.main} löschen oder üben`, onclick: menu }, icon('more'))), menu);
+      return onHold(h('div.abschnitt', h('button.auf', { 'aria-label': `Üben: ${x.main}, ${x.sub}`, onclick: go }, h('b', x.main), h('span.small.mut', x.sub), h('span.small.mut', bpm)), h('button.ghost.mehr', { 'aria-label': `Abschnitt ${x.main} üben, umbenennen oder löschen`, onclick: menu }, icon('more'))), menu);
     };
     return h('div', h('h2', 'Meine Übeabschnitte'), h('div.abschnitte', l.map(card)), every.length > SHOWN ? h('button.ghost.small', { onclick: () => { allSections = !allSections; draw(); } }, allSections ? 'Weniger zeigen' : `Alle ${every.length} zeigen`) : null);
   };

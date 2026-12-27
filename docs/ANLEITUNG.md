@@ -249,6 +249,11 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 2. Der Abschnitt steht danach unter **Stücke → Meine Übeabschnitte**. Ein Tipp stellt Takte, Tempo, Modus und Instrument wieder her. Änderungen am gewählten Abschnitt werden mitgespeichert.
 3. Herunterladen: beim Stück **⋯ → Stück herunterladen (mit allem)**. Wieder einlesen: **Datei**. Alles auf einmal: **Mehr → Sicherung speichern**.
 
+**Namen verbessern (Tippfehler):**
+
+1. **Stücke → Meine Übeabschnitte**: an der Kachel auf **⋯** tippen.
+2. **Name des Stücks ändern**, verbessern, **Übernehmen**. Der neue Name gilt für das Stück und alle seine Abschnitte. Am Stück selbst: **⋯ → Name und Komponist**.
+
 **Löschen:**
 
 1. **Stücke → Meine Übeabschnitte**: an der Kachel auf **⋯** tippen oder die Kachel lange drücken (PC: Rechtsklick).

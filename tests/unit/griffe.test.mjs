@@ -1,0 +1,12 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { griff, knows } from '../../app/js/core/griffe.js'; import { PROFILES } from '../../app/js/practice/profiles.js';
+const P = (id) => ({ id, ...PROFILES[id] }); const row = (id, a, b) => Array.from({ length: b - a + 1 }, (_, i) => griff(P(id), a + i)?.kurz);
+test('Trompete: c′ bis c‴ wie in der üblichen Tabelle', () => assert.deepEqual(row('trompete', 60, 84), ['0', '123', '13', '23', '12', '1', '2', '0', '23', '12', '1', '2', '0', '12', '1', '2', '0', '1', '2', '0', '23', '12', '1', '2', '0']));
+test('Doppelhorn: ab gis′ mit Daumenventil', () => { assert.deepEqual(row('horn', 60, 72), ['0', '12', '1', '2', '0', '1', '2', '0', 'D23', 'D12', 'D1', 'D2', 'D']); assert.match(griff(P('horn'), 70).text, /Daumenventil/); });
+test('F-Tuba: viertes Ventil statt 1 und 3', () => { assert.deepEqual([36, 35, 34, 41, 45, 48].map((m) => griff(P('tuba'), m).kurz), ['4', '24', '14', '0', '12', '0']); assert.match(griff(P('tuba'), 36).note, /1 und 3/); });
+test('Posaune: Lagen', () => assert.deepEqual([40, 41, 46, 47, 48, 50, 53].map((m) => griff(P('posaune'), m).pos), [7, 6, 1, 7, 6, 4, 1]));
+test('Oboe, Querflöte, Saxophon: Stichproben nach dem Woodwind Fingering Guide', () => {
+  const s = (id, m) => { const g = griff(P(id), m); return g && g.left.join('') + '|' + g.right.join('') + (g.keys.length ? ' +' + g.keys.map((k) => k.split(' ')[0].replace('-Klappe', '')).join('+') : ''); };
+  assert.equal(s('oboe', 62), '123|123'); assert.equal(s('oboe', 71), '1--|---'); assert.equal(s('oboe', 74), '023|123'); assert.match(s('oboe', 76), /^123\|12- \+1\./); assert.match(s('oboe', 81), /^12-\|--- \+2\./); assert.equal(s('oboe', 72), '1--|1--'); assert.equal(griff(P('oboe'), 85), null);
+  assert.match(s('floete', 62), /^123\|123/); assert.match(s('floete', 74), /^-23\|123/); assert.equal(s('floete', 73).slice(0, 7), '---|---'); assert.match(s('floete', 85), /^---\|---/); assert.equal(griff(P('floete'), 86), null);
+  assert.equal(s('altsax', 62), '123|123'); assert.equal(s('altsax', 66), '123|-2-'); assert.equal(s('altsax', 72), '-2-|---'); assert.match(s('altsax', 74), /^123\|123 \+Oktavklappe/); assert.equal(griff(P('altsax'), 90), null); });
+test('Ohne geprüfte Tabelle kein Griff', () => { for (const id of ['klarinette', 'fagott', 'klavier', 'gitarre', 'gesang']) { assert.equal(knows(P(id)), false); assert.equal(griff(P(id), 60), null); } });

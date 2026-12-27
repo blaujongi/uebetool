@@ -256,6 +256,14 @@ Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufna
 4. Nach **Allein spielen** kommt die Auswertung: bis zu drei Sterne, was geklappt hat, ein Tipp. **Takt … langsam üben** spielt den schwierigsten Takt langsam in Schleife, **Wieder alles** führt zurück. Auch nach **Stopp** mittendrin gibt es eine Auswertung.
 5. **Genau ansehen** zeigt alle Messwerte. **Mehr einstellen** öffnet die ganze Bedienleiste, bis die App geschlossen wird oder du **Zurück zum geführten Üben** tippst.
 
+## Hilfen am Blatt: Notennamen und Griffe
+
+1. Beim geführten Üben auf **? Hilfe** tippen. **Notennamen** schreibt den Namen unter jede Note, **Ventile** oder **Lagen** den Griff (Blechbläser).
+2. Tippe auf eine Note: Du siehst Namen und Griff und kannst den Ton anhören. Nach dem Spielen steht dort auch, was gut war oder gefehlt hat. **Note ändern** führt zum Berichtigen.
+3. Griffe kennt das Übetool für Trompete, Tenorhorn, Doppelhorn, F-Tuba, Posaune, Oboe, Querflöte und Saxophon. Für alle anderen, auch die Klarinette: **Meine Grifftabelle** → die Tabelle aus dem Notenheft fotografieren. Sie bleibt je Instrument gespeichert.
+4. **?** oben auf jeder Seite erklärt sie in wenigen Sätzen. **Vorlesen** nutzt die Stimme des Geräts.
+5. Im Expertenmodus stehen Notennamen und Grifftabelle unter **Üben → Mehr → Notengröße und Blättern**.
+
 ## Heute üben: Aufgaben mit Sternen
 
 1. **Heute üben** zeigt die Aufgaben des Tages. **Üben** öffnet gleich die richtige Stelle. Ist nichts festgelegt, stehen dort Vorschläge.

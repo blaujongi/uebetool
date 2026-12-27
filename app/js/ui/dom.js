@@ -85,7 +85,10 @@ export const isExpert = () => !document.body.classList.contains('simple');
 export function setExpert(on) { document.body.classList.toggle('simple', !on); dispatchEvent(new CustomEvent('modus', { detail: on })); }
 /** Seitenkopf mit Bereichssymbol und Umschalter Einfach/Experte */
 /** Seitenkopf: Menü ☰ in der Bereichsfarbe, Überschrift, Lautstärke, Bedienmodus */
-export function head(title, ic) { void ic; return h('div.head', menuButton('.chip'), h('h1', title), volumeButton(), modeSwitch()); }
+export function head(title, ic) {
+  void ic; const help = h('button.ghost.frage.ez', { 'aria-label': 'Hilfe zu dieser Seite', title: 'Hilfe', hidden: true, onclick: async () => (await import('./hilfe.js')).pageHelp(title) }, '?'); import('./hilfe.js').then((m) => { help.hidden = !m.hasHelp(title); });
+  return h('div.head' + (/^(Übetool|Mehr)$/.test(title) ? '' : '.knapp'), menuButton('.chip'), h('h1', title), help, volumeButton(), modeSwitch());
+}
 export function modeSwitch() { const e = h('div.seg.mode', { role: 'group', 'aria-label': 'Bedienung' }); const draw = () => fill(e, ...[[false, 'Einfach'], [true, 'Experte']].map(([v, l]) => h('button' + (isExpert() === v ? '.on' : ''), { 'aria-pressed': String(isExpert() === v), onclick: async () => { setExpert(v); const { saveSetting } = await import('../store.js'); await saveSetting('experte', v); } }, l))); draw(); const f = () => { if (!e.isConnected && e.was) { removeEventListener('modus', f); return; } e.was = true; draw(); }; addEventListener('modus', f); return e; }
 /** Große Auswahlkachel mit Bild und Beschriftung */
 export const tile = (label, pic, on, act, o = {}) => h('button.tile' + (on ? '.on' : ''), { 'aria-pressed': String(!!on), onclick: act, title: o.title || label }, pic, h('span', label));

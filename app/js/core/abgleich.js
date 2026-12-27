@@ -18,7 +18,7 @@ export function merge3(b, h, t, mine = true) {
 }
 /** Was abgeglichen wird. Nur gerätebezogene Einstellungen (Verzögerung, Lautstärke, Ansicht) bleiben außen vor. */
 export const PARTS = { noten: 'Stücke, Abschnitte und Übungen', plan: 'Übeplan, Übetagebuch und Fortschritt', geraete: 'Instrumente, Klangvergleiche und Metronome' };
-export const partOf = (id) => (id === 'uebungen' ? 'noten' : /^plan(Session)?:|^planKategorien$|^belohnung$/.test(id) ? 'plan' : /^klang:|^bausteine$|^metronomListe$/.test(id) ? 'geraete' : '');
+export const partOf = (id) => (id === 'uebungen' ? 'noten' : /^plan(Session)?:|^planKategorien$|^belohnung$/.test(id) ? 'plan' : /^klang:|^griffbild:|^bausteine$|^metronomListe$/.test(id) ? 'geraete' : '');
 export const LISTS = { folders: 'noten', programs: 'noten', profiles: 'geraete', settings: '' };
 /** Kurzfassung eines Stands: genug, um beim nächsten Mal Änderungen und Gelöschtes zu erkennen */
 export const digest = (s) => ({ at: s.at, was: s.was, pieces: Object.fromEntries((s.pieces || []).map((p) => [p.id, p.updated])), sessions: (s.sessions || []).map((x) => x.id), folders: s.folders || [], programs: s.programs || [], profiles: s.profiles || [], settings: s.settings || {} });

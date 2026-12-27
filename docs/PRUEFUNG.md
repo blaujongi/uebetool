@@ -1,4 +1,4 @@
-# Prüfstand Version 0.23.0 (27.12.2026)
+# Prüfstand Version 0.24.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.24.0
+
+- **Kalibrieren** in der Rangliste des Reiters „Klang“, alles freiwillig: eigene Skala mit dem besten und dem schwächsten Blatt eichen, Blindprobe zu zweit (eines kommt doppelt), Kontrollmessung mit Blatt 1 am Ende.
+- Geprüft: Reihenfolge der Blindprobe, Auswertung und Kontrollgrenzen (`tests/unit/klang.test.mjs`), ganzer Ablauf im Testbrowser in Handy- und Tabletgröße (`tests/e2e/eichen.mjs`).
+- **Nicht geprüft:** mit echten Blättern, Rohren und Mundstücken. Die Grenzen der Kontrolle (10 Cent, 6 dB, drei deutlich veränderte Teiltöne) sind Vorschläge. Ein einzelnes doppeltes Blatt kann auch zufällig gleich beurteilt werden.
 
 ## Neu in 0.23.0
 

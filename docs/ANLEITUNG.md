@@ -175,6 +175,11 @@ Reiter **Klang** im Stimmgerät, oben das Instrument wählen.
 6. **Wischen** oder die Pfeile zeigen den nächsten Ton. Schwarzer Strich: so stark war der Teilton beim ersten Blatt. Orange: deutlich stärker.
 7. **Rangliste**: **Subjektiv** ist dein Gesamt (sonst der Durchschnitt deiner Felder), **Objektiv** die Messung, **Gesamt** beides je zur Hälfte. Eine Zeile antippen zeigt die Einzelheiten. Dort unter **Ändern**: umbenennen, neu einspielen, als Ausgangspunkt nehmen, löschen. **Begründung und Fazit** erklärt die Reihenfolge.
 
+8. **Kalibrieren** (freiwillig, in der Rangliste ab zwei Blättern):
+   - **Deine Skala eichen**: bestes und schwächstes Blatt noch einmal anspielen und als ++ und −− festlegen. Beim Beurteilen steht dieser Maßstab dabei. Dein eingetragener Eindruck bleibt gespeichert, **Eichung aufheben** stellt ihn wieder her.
+   - **Blind prüfen**: Eine zweite Person sieht auf dem Gerät, was dran ist, reicht es dir und verbirgt die Anzeige. Du spielst und urteilst. Ein Blatt kommt doppelt; am Ende steht, ob du beide Male ähnlich geurteilt hast.
+   - **Messung prüfen**: Blatt 1 am Ende noch einmal einspielen. Klingt es deutlich anders als am Anfang, warnt die Rangliste.
+
 Die Rangliste zeigt, was bei dir am besten funktioniert, nicht was allgemein am schönsten klingt. Mikrofon, Platz und Abstand sollten gleich bleiben. Alles bleibt auf deinem Gerät und ist in der Sicherung enthalten; Tonaufnahmen werden nicht gespeichert, nur die Messwerte.
 
 ## Notenansicht, Blättern, ganze Seite

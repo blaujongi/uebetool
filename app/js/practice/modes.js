@@ -15,9 +15,13 @@ export function festigenCheck(start, up, down) {
   if (up <= down) return 'Der schnelle Sprung muss größer sein als der langsame, sonst steigt das Tempo nicht.';
   return null;
 }
+/** Tempofolge eines Programms: selbst eingetippt oder berechnet */
+export const stepsOf = (o) => (o.eigen?.length ? [...o.eigen] : festigenSequence(o.target, o.start, o.up, o.down));
+/** „50 70 55 75“ → Zahlen; Text mit dem Grund, wenn das nicht geht */
+export function parseSteps(text, lo = 5, hi = 400) { const l = (String(text).match(/\d+/g) || []).map(Number); if (l.length < 2) return 'Bitte mindestens zwei Tempi eintippen, zum Beispiel 50 70 55 75.'; if (l.length > 60) return 'Bitte höchstens 60 Tempi eintippen.'; const x = l.find((v) => v < lo || v > hi); return x === undefined ? l : `${x} geht nicht. Möglich sind ${lo} bis ${hi}.`; }
 /** Zustand eines Tempoprogramms. mode: 'standard' | 'festigen' | 'speed' */
 export class Progress {
-  constructor(o) { this.o = { need: 3, step: 5, start: 60, target: 100, up: 15, down: 10, ...o }; this.streak = 0; this.i = 0; this.best = 0; if (o.mode === 'festigen') this.seq = festigenSequence(this.o.target, this.o.start, this.o.up, this.o.down); this.bpm = this.o.start; }
+  constructor(o) { this.o = { need: 3, step: 5, start: 60, target: 100, up: 15, down: 10, ...o }; this.streak = 0; this.i = 0; this.best = 0; if (o.mode === 'festigen') { this.seq = stepsOf(this.o); this.o.start = this.seq[0]; } this.bpm = this.o.start; }
   get atEnd() { return this.o.mode === 'festigen' ? this.i === this.seq.length - 1 : this.o.mode === 'standard' ? this.bpm >= this.o.target : false; }
   /** @param {'erfolg'|'fehler'|'unsicher'} r @returns {boolean} Tempo geändert */
   pass(r) {
@@ -29,5 +33,5 @@ export class Progress {
   back() { this.streak = 0; if (this.o.mode === 'festigen') { if (this.i > 0) this.bpm = this.seq[--this.i]; } else this.bpm = Math.max(10, this.bpm - this.o.step); }
   resetStreak() { this.streak = 0; }
   /** Einstellungen während der Sitzung ändern; aktuelles Tempo bleibt, bei Festigen beginnt die Folge neu. */
-  update(o) { const re = o.mode === 'festigen' && ['target', 'start', 'up', 'down'].some((k) => k in o && o[k] !== this.o[k]); Object.assign(this.o, o); if (re) { this.seq = festigenSequence(this.o.target, this.o.start, this.o.up, this.o.down); this.i = 0; this.bpm = this.seq[0]; this.streak = 0; } }
+  update(o) { const re = (o.mode ?? this.o.mode) === 'festigen' && ['target', 'start', 'up', 'down', 'eigen'].some((k) => k in o && String(o[k]) !== String(this.o[k])); Object.assign(this.o, o); if (re) { this.seq = stepsOf(this.o); this.i = 0; this.bpm = this.seq[0]; this.streak = 0; } }
 }

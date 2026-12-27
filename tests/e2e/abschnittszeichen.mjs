@@ -1,6 +1,6 @@
 // Abschnittszeichen auf gemalten Notenzeilen lesen: im Rahmen, im Kreis, frei stehend; Tempoangaben, Voltenklammer und Fingersätze sind keine.
 import { chromium } from 'playwright-core'; import { spawn } from 'node:child_process';
-const srv = spawn('node', ['tools/serve.mjs', 'app', '8916']); await new Promise((r) => setTimeout(r, 400)); const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const p = await b.newPage(); await p.addInitScript(() => sessionStorage.setItem('frei', '1')); await p.goto('http://localhost:8916/'); await p.waitForTimeout(400);
+const srv = spawn('node', ['tools/serve.mjs', 'app', '8916']); await new Promise((r) => setTimeout(r, 400)); const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const p = await b.newPage(); await p.addInitScript(() => ['frei', 'mehr'].forEach((k) => sessionStorage.setItem(k, '1'))); await p.goto('http://localhost:8916/'); await p.waitForTimeout(400);
 const out = await p.evaluate(async () => {
   const M = await import('/js/marks.js'); const H = await import('/js/heading.js'); const t = await H.textReader(); const res = {}; const u = 16;
   for (const [kind, names, tilt] of [['rahmen', ['A', 'B', 'C', 'D', 'E', 'F'], 0], ['rahmen', ['7', '8', '9', '10', '11', '12'], 0.012], ['kreis', ['G', 'H', 'I', 'J', 'K', 'L'], 0], ['frei', ['A', 'B', 'C', 'D', 'E', 'F'], 0], ['keine', [], 0]]) {

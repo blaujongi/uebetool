@@ -79,7 +79,7 @@ export function download(blob, name) { const u = URL.createObjectURL(blob); cons
 
 /** Nur im Expertenmodus sichtbar; im einfachen Modus blendet CSS die Klasse .xp aus */
 export const xp = (e) => { e?.classList?.add('xp'); return e; };
-/** Einfacher Modus mit geführtem Üben; „Mehr einstellen“ zeigt die volle Bedienung, bis die App geschlossen wird */
+/** Einfacher Modus mit geführtem Üben; ein anderes Ziel als „Geführt“ zeigt die volle Bedienung, bis die App geschlossen wird */
 export const isGuided = () => !isExpert() && sessionStorage.getItem('frei') !== '1'; export const setFree = (on) => (on ? sessionStorage.setItem('frei', '1') : sessionStorage.removeItem('frei'));
 export const isExpert = () => !document.body.classList.contains('simple');
 export function setExpert(on) { document.body.classList.toggle('simple', !on); dispatchEvent(new CustomEvent('modus', { detail: on })); }

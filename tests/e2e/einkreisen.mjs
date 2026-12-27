@@ -1,7 +1,7 @@
 // Einkreisen im Editor: Maus, Stift ohne Umschalten, Finger mit „Einkreisen“; jedes Zeichen löschen und zurücknehmen
 import { chromium } from 'playwright-core'; import { spawn } from 'node:child_process'; import { pieces } from '../fixtures/pieces.mjs';
 const port = 8950; const srv = spawn('node', ['tools/serve.mjs', 'app', String(port)]); await new Promise((r) => setTimeout(r, 400));
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const c = await b.newContext({ viewport: { width: 800, height: 1280 }, serviceWorkers: 'block', hasTouch: true }); const p = await c.newPage(); await p.addInitScript(() => sessionStorage.setItem('frei', '1')); p.on('console', (m) => { if (m.type() === 'error') console.log(m.text()); }); p.on('pageerror', (e) => console.log('ERR', e.stack));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const c = await b.newContext({ viewport: { width: 800, height: 1280 }, serviceWorkers: 'block', hasTouch: true }); const p = await c.newPage(); await p.addInitScript(() => ['frei', 'mehr'].forEach((k) => sessionStorage.setItem(k, '1'))); p.on('console', (m) => { if (m.type() === 'error') console.log(m.text()); }); p.on('pageerror', (e) => console.log('ERR', e.stack));
 await p.goto(`http://localhost:${port}/`); const names = Object.keys(pieces); console.log(names);
 const s1 = pieces.klarinette(); s1.composer = 'Max Muster'; const s2 = pieces.tuba(); 
 const ids = await p.evaluate(async ([s1, s2]) => { const D = await import('/js/data.js'); const a = D.newPiece(s1); const b = D.newPiece(s2); a.view = { with: [b.id] }; await D.savePiece(a); await D.savePiece(b); return [a.id, b.id]; }, [s1, s2]);

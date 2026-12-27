@@ -1,6 +1,6 @@
 // Übeplan (Tag, Woche) und Übetagebuch mit denselben Kategorien
 import { h, fill, icon, head, toast, dialog, confirmBox, fmtTime, num, select } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { celebrate, goalsView, rewardState } from './reward.js'; import { showResult } from './result.js';
-import { all, del, setting, saveSetting } from '../store.js'; import { myInsts, profiles } from '../data.js'; import { uid } from '../core/model.js';
+import { all, del, setting, saveSetting } from '../store.js'; import { myInsts, profiles, isSheet } from '../data.js'; import { uid } from '../core/model.js';
 import { rangeName, baseName } from '../core/naming.js'; import { CATS, dayKey, dayDate, addDays, weekOf, planned, practised, inOrder, byCategory, copyItems, diary, spread, timeline, clockAdd, sessionsOf, itemsIn } from '../core/plan.js';
 
 const KEY = 'plan:'; const SES = 'planSession:'; const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -21,7 +21,7 @@ export async function mount(root, tab = 'tag') {
   /* ---------- Hinterlegte Noten: ein gespeichertes Stück, ganz oder ein Übeabschnitt ---------- */
   const pieceOf = (x) => x.piece && pieces.find((p) => p.id === x.piece); const secOf = (x) => x.sec && pieceOf(x)?.sections?.find((s) => s.id === x.sec);
   const noteName = (x) => { const p = pieceOf(x); if (!p) return ''; const s = secOf(x); return s ? `${baseName(p.score)}, ${rangeName(p.score, s.from, s.to)}` : p.title; };
-  const openNotes = (x, tab) => { if (secOf(x)) sessionStorage.setItem('abschnitt', x.sec); location.hash = `#/stueck/${x.piece}/${secOf(x) ? 'ueben' : tab}`; };
+  const openNotes = (x, tab) => { if (secOf(x)) sessionStorage.setItem('abschnitt', x.sec); location.hash = `#/stueck/${x.piece}/${pieceOf(x).ue?.bild ? 'original' : secOf(x) || isSheet(pieceOf(x)) ? 'ueben' : tab}`; };
 
   /* ---------- Eintrag ---------- */
   /** Zuletzt in dieser Kategorie Geplantes als Vorschlag */
@@ -37,7 +37,7 @@ export async function mount(root, tab = 'tag') {
       /** Steht im Stück genau ein Instrument, gilt es auch hier */
       const ownInst = () => { const l = [...new Set((pieceOf(e)?.score.parts || []).map((q) => q.inst).filter(Boolean))]; if (l.length === 1) inst.value = e.inst = l[0]; }; if (notes) ownInst();
       const secBox = h('div'); const drawSec = () => { const l = (pieceOf(e)?.sections || []).filter((s) => s.id); if (!l.length) { fill(secBox); return; } const q = select('', [['', 'Ganzes Stück'], ...l.map((s) => [s.id, rangeName(pieceOf(e).score, s.from, s.to)])], e.sec || '', (v) => { if (v) e.sec = v; else delete e.sec; }); q.setAttribute('aria-label', 'Übeabschnitt'); fill(secBox, q); };
-      const sel = pieces.length ? select('', [['', 'Keine Noten hinterlegt'], ...pieces.map((p) => [p.id, p.title])], e.piece || '', (v) => { delete e.sec; if (v) e.piece = v; else delete e.piece; ownInst(); drawSec(); }) : null; sel?.setAttribute('aria-label', 'Noten aus dem Übetool'); drawSec();
+      const sel = pieces.length ? select('', [['', 'Keine Noten hinterlegt'], ...pieces.filter((p) => !isSheet(p) || p.id === e.piece).map((p) => [p.id, p.title]), ...pieces.filter((p) => isSheet(p) && p.id !== e.piece).slice(0, 12).map((p) => [p.id, 'Übung: ' + p.title])], e.piece || '', (v) => { delete e.sec; if (v) e.piece = v; else delete e.piece; ownInst(); drawSec(); }) : null; sel?.setAttribute('aria-label', 'Noten aus dem Übetool'); drawSec();
       const min = num('Minuten', e.min, (v) => { e.min = v; mins.redraw(); }, { min: 1, max: 240 }); const mins = chips(() => [5, 10, 15, 20, 30].map((n) => [n, n]), (v) => v === e.min, (v) => { e.min = v; min.set(v); });
       const renew = () => { if (fresh && frame()) { e.min = propose(); min.set(e.min); mins.redraw(); } };
       const which = list.length > 1 ? chips(() => list.map((s, i) => [s.id, sesName(s, i)]), (v) => v === e.ses, (v) => { e.ses = v; renew(); }) : null;

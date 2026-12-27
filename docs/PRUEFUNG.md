@@ -1,4 +1,4 @@
-# Prüfstand Version 0.28.0 (27.12.2026)
+# Prüfstand Version 0.29.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,14 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.29.0
+
+- **Übungen:** Tonleitern, Dreiklänge, Terzen, Fünf Töne, Tonwiederholung, lange Töne, Naturtöne (Blech), Registerwechsel (Holz) und drei Rhythmusübungen (Schlagzeug), vom Übetool erzeugt und an Instrument und Tonumfang angepasst. Nichts stammt aus Schulen oder Etüdenheften.
+- **Eigene Übungen** (Foto mit Erkennung, Foto als Bild, Datei, eigene Noten, vorhandenes Stück, Text) in derselben Liste, je Instrument, änderbar, sortierbar, in den Übeplan übertragbar, in der Sicherung enthalten.
+- **Bordun** mit Quinte, Dur oder Moll, rein gestimmt, im Stimmgerät (Referenzton) und beim Üben (Reiter Metronom).
+- **Gitarre** als Instrument mit einfachem synthetischem Klang.
+- Prüfung: `tests/unit/uebungen.test.mjs` (über 5000 Kombinationen aus Instrument und Einstellung: volle Takte, im Umfang des Instruments, geschlossene Bögen), `tests/e2e/uebungen.mjs`.
 
 ## Neu in 0.28.0
 

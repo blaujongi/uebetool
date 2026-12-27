@@ -1,8 +1,10 @@
 // Stücke, Profile und Einstellungen; Export und Import als Datei
-import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { PROFILES } from './practice/profiles.js'; import { defaultRules, PRESETS } from './practice/grade.js'; import { uid, newScore, SCHEMA } from './core/model.js'; import { VERSION } from './version.js'; import { pieceName } from './core/naming.js';
+import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { PROFILES } from './practice/profiles.js'; import { defaultRules, PRESETS } from './practice/grade.js'; import { uid, newScore, SCHEMA } from './core/model.js'; import { VERSION } from './version.js'; import { pieceName, baseName } from './core/naming.js';
 import { isDraftSetting } from './draft.js';
 export const newPiece = (score, extra = {}) => ({ id: uid('st'), title: pieceName(score), folder: null, score, pages: [], ink: { score: [], pages: {} }, sections: [], recs: [], created: Date.now(), updated: Date.now(), ...extra });
-export const savePiece = (p) => { p.updated = Date.now(); p.title = pieceName(p.score); return put('pieces', p); };
+export const savePiece = (p) => { p.updated = Date.now(); p.title = titleOf(p); return put('pieces', p); };
+/** Erzeugtes Übungsblatt: steht unter „Übungen“, nicht bei den Stücken */
+export const isSheet = (p) => !!p.ue?.gen; const titleOf = (p) => (p.ue ? baseName(p.score) : pieceName(p.score));
 /** Ergänzt fehlende Felder älterer Speicherstände, ohne Vorhandenes zu ändern */
 export function upgradePiece(p) { p.ink ||= { score: [], pages: {} }; p.ink.score ||= []; p.ink.pages ||= {}; p.sections ||= []; p.recs ||= []; p.pages ||= []; p.score.schema ||= SCHEMA; return p; }
 /** Einmal je Start: ältere Stücke auf die einheitliche Bezeichnung bringen. Nur der Anzeigename ändert sich. */
@@ -13,7 +15,7 @@ export async function myInsts() {
   const ids = new Set(await recentInsts(8)); for (const s of await all('settings')) if (s.id.startsWith('plan:')) for (const x of s.v) if (x.inst) ids.add(x.inst); for (const s of await all('sessions')) if (s.inst) ids.add(s.inst);
   return (await profiles()).filter((p) => ids.has(p.id)).map((p) => [p.id, p.name]);
 }
-export async function renamePieces() { for (const p of await all('pieces')) { const t = pieceName(p.score); if (t !== p.title) { p.title = t; await put('pieces', p); } } }
+export async function renamePieces() { for (const p of await all('pieces')) { const t = titleOf(p); if (t !== p.title) { p.title = t; await put('pieces', p); } } }
 export const loadPiece = async (id) => { const p = await get('pieces', id); return p && upgradePiece(p); };
 export async function copyPiece(p, title) { const c = structuredClone(p); c.id = uid('st'); c.score.id = uid('s'); c.score.title = title || (p.score.title || 'Ohne Titel') + ' (Kopie)'; c.title = pieceName(c.score); c.created = c.updated = Date.now(); c.copyOf = p.title; const map = {}; for (const b of blobIds(p)) { const x = await getBlob(b); if (x) map[b] = await putBlob(x); } remap(c, map); await put('pieces', c); return c; }
 const blobIds = (p) => [...p.pages, ...p.recs.map((r) => r.blob)].filter(Boolean);
@@ -39,8 +41,8 @@ export const exportAll = async () => bundle(await all('pieces'), { profiles: awa
 export async function importBundle(file) {
   const { unzipSync, strFromU8 } = await z(); const f = unzipSync(new Uint8Array(await file.arrayBuffer())); if (!f['uebetool.json']) throw new Error('Das ist keine Übetool-Datei.'); const d = JSON.parse(strFromU8(f['uebetool.json'])); if (d.format > 1) throw new Error('Diese Datei stammt aus einer neueren Version. Bitte zuerst das Übetool aktualisieren.');
   const map = {}; const blob = async (id) => { if (!id || map[id]) return; const x = f['blobs/' + id]; if (x) map[id] = await putBlob(new Blob([x], { type: d.types[id] || '' })); }; const ids = {}; const have = new Set((await all('pieces')).map((p) => p.id));
-  for (const p of d.pieces) { upgradePiece(p); for (const b of blobIds(p)) await blob(b); remap(p, map); const old = p.id; if (have.has(p.id)) { p.id = uid('st'); p.score.title = (p.score.title || 'Ohne Titel') + ' (importiert)'; } p.title = pieceName(p.score); ids[old] = p.id; await put('pieces', p); }
+  for (const p of d.pieces) { if (isSheet(p) && have.has(p.id)) continue; upgradePiece(p); for (const b of blobIds(p)) await blob(b); remap(p, map); const old = p.id; if (have.has(p.id)) { p.id = uid('st'); p.score.title = (p.score.title || 'Ohne Titel') + ' (importiert)'; } p.title = titleOf(p); ids[old] = p.id; await put('pieces', p); }
   for (const x of d.folders || []) if (!(await get('folders', x.id))) await put('folders', x); for (const g of d.programs || []) if (!(await get('programs', g.id))) { g.items = g.items.map((i) => ids[i] || i); await put('programs', g); }
-  for (const p of d.profiles || []) { for (const o of p.own || []) { await blob(o.blob); o.blob = map[o.blob] || o.blob; } if (!(await get('profiles', p.id))) await put('profiles', p); } for (const s of d.settings || []) if (!(await get('settings', s.id))) await put('settings', s); for (const s of d.sessions || []) await put('sessions', s); return d.pieces.length;
+  for (const p of d.profiles || []) { for (const o of p.own || []) { await blob(o.blob); o.blob = map[o.blob] || o.blob; } if (!(await get('profiles', p.id))) await put('profiles', p); } for (const s of d.settings || []) { const cur = await get('settings', s.id); if (s.id === 'uebungen') for (const x of s.v.own || []) if (x.piece) x.piece = ids[x.piece] || x.piece; if (!cur) await put('settings', s); else if (s.id === 'uebungen') { const own = cur.v.own || []; cur.v.own = [...own, ...(s.v.own || []).filter((x) => !own.some((y) => y.id === x.id))]; await put('settings', cur); } } for (const s of d.sessions || []) await put('sessions', s); return d.pieces.length;
 }
 export async function demoPiece() { const { importMusicXml } = await import('./core/musicxml.js'); const s = importMusicXml(await (await fetch('beispiel.musicxml')).text()); return newPiece(s); } void newScore; void saveSetting;

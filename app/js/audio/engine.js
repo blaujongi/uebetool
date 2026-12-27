@@ -77,17 +77,17 @@ export function harmonics(x, sr, f, max = 40, mid = null) {
 /**
  * Referenzton: gerader Dauerton mit der Klangfarbe des Instruments. Keine Aufnahme und keine Schleife, sondern eine feste Schwingung;
  * eigener Weg ohne Begrenzer und mit großem Puffer, damit auch ein ausgelastetes Handy ihn ohne Aussetzer spielt.
- * Es klingt immer höchstens einer: Zwei fast gleiche Töne würden miteinander schweben, also pulsieren.
+ * parts: Verhältnisse zum Grundton (Bordun mit Quinte oder Dreiklang, rein gestimmt), level: Lautstärke. Es klingt immer höchstens einer: Zwei fast gleiche Töne würden miteinander schweben, also pulsieren.
  */
 const R = { ctx: null, out: null, now: null };
-export function steadyTone(set, midi) {
+export function steadyTone(set, midi, parts = [1], level = 1) {
   R.now?.stop(); if (!R.ctx) { R.ctx = new AudioContext({ latencyHint: 'playback' }); R.out = R.ctx.createGain(); R.out.gain.value = refLevel(); R.out.connect(R.ctx.destination); } const { ctx } = R; clearTimeout(R.sleep); if (ctx.state !== 'running') ctx.resume();
   const s = set.notes.length ? pickSample(set.notes, midi, 0.6) : null; const f = A.a4 * 2 ** ((midi - 69) / 12); let amp = Float32Array.from([0, 1, 0.55, 0.32, 0.2, 0.1, 0.05, 0.03]);
   if (s) { s.harm ||= harmonics(s.buf.getChannelData(0), s.buf.sampleRate, 440 * 2 ** ((s.m + s.c / 100 - 69) / 12), 40, set.decay ? (s.on || 0) + 0.35 : null); amp = s.harm; } const e = Math.sqrt(amp.reduce((a, v) => a + v * v, 0));
   // Verschiedene Phasen halten die Spitzen niedrig; so klingt der Ton voll, ohne zu übersteuern
   const re = new Float32Array(amp.length); const im = new Float32Array(amp.length); for (let k = 1; k < amp.length; k++) { const ph = (Math.PI * k * (k - 1)) / amp.length; re[k] = (amp[k] / e) * Math.sin(ph); im[k] = (amp[k] / e) * Math.cos(ph); }
-  const osc = ctx.createOscillator(); osc.setPeriodicWave(ctx.createPeriodicWave(re, im, { disableNormalization: true })); osc.frequency.value = f; const g = ctx.createGain(); const t = ctx.currentTime + 0.02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.29, t + 0.08); osc.connect(g).connect(R.out); osc.start(t);
-  const v = { stop() { if (R.now !== v) return; R.now = null; const c = ctx.currentTime; g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.03); osc.stop(c + 0.25); R.sleep = setTimeout(() => { if (!R.now) ctx.suspend(); }, 1500); } }; R.now = v; return v;
+  const wave = ctx.createPeriodicWave(re, im, { disableNormalization: true }); const oscs = parts.map((r) => { const osc = ctx.createOscillator(); osc.setPeriodicWave(wave); osc.frequency.value = f * r; return osc; }); const g = ctx.createGain(); const t = ctx.currentTime + 0.02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((0.29 * level) / parts.length ** 0.7, t + 0.08); g.connect(R.out); for (const x of oscs) { x.connect(g); x.start(t); }
+  const v = { stop() { if (R.now !== v) return; R.now = null; const c = ctx.currentTime; g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.03); for (const x of oscs) x.stop(c + 0.25); R.sleep = setTimeout(() => { if (!R.now) ctx.suspend(); }, 1500); } }; R.now = v; return v;
 }
 const hits = new Map();
 /** kind: holz | signal | weich | schlag; strong: betonter Schlag */

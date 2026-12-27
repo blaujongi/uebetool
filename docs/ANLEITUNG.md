@@ -173,6 +173,23 @@ Mit Kopfhörern oder **Nur Metronom** ist auf der Aufnahme nur dein Spiel, sonst
 2. **Weiterüben** öffnet das zuletzt benutzte Stück.
 3. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übeplan, Übetagebuch, Ziele. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
 
+## Übungen: Tonleitern, Einspielen, eigene Übungen
+
+1. Startseite → **Übungen**. Oben das Instrument wählen. Daneben steht dein **Tonumfang**: antippen und den tiefsten und höchsten Ton einstellen, dann wird keine Übung zu hoch oder zu tief.
+2. Eine Übung antippen, zum Beispiel **Tonleiter**. Art, Tonart, Umfang, Notenwerte, Artikulation und Tempo wählen. **Nächste** geht im Quintenzirkel weiter, **Zufall** würfelt eine Tonart. Bei transponierenden Instrumenten gilt die Tonart wie notiert.
+3. **Anhören** oder **Mit Bewertung**. Das Dreieck in der Liste startet gleich mit den letzten Einstellungen.
+4. Im Übungsblatt wechselt **Tonart** (am Handy das Regler-Zeichen) Tonart, Umfang oder Artikulation. Das Tempo bleibt.
+5. **Eigene Übung** (unten): Foto oder PDF mit Notenerkennung, Foto nur als Bild, Notendatei, selbst eingegebene Noten, ein vorhandenes Stück oder nur Text. Du bestimmst Name, Gruppe und Instrument.
+6. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
+
+Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Naturtonreihe, sie sind aus keiner Schule übernommen. Eigene Einträge bleiben auf dem Gerät und in deiner Sicherung.
+
+### Bordun
+
+- **Beim Üben:** Reiter **Metronom**, **Bordun**. Der Grundton ist aus der Tonart vorgeschlagen, dazu **Ton**, **Quinte**, **Dur** oder **Moll**. Die Pfeile wechseln die Oktave.
+- **Im Stimmgerät:** Reiter **Referenzton**, Zeile **Als Bordun**, dann einen Ton antippen.
+- Die Töne sind rein gestimmt, damit nichts schwebt. Mit Bewertung nur über Kopfhörer, sonst hört das Mikrofon den Bordun mit.
+
 ## Übeplan und Übetagebuch
 
 Startseite, Kachel **Übeplan**. Oben wechselst du zwischen **Tag**, **Woche** und **Übetagebuch**.

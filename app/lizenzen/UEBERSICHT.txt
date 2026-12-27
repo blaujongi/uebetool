@@ -70,3 +70,9 @@ Noten
 
 YouTube
   Videos laufen im eingebetteten YouTube-Player. Es gelten die Bedingungen von YouTube.
+
+QR-Codes (Abgleich)
+  qrcode-generator 2.0.4, Copyright (c) 2009 Kazuhiko Arase, MIT-Lizenz (Text in vendor/qrcode.js genannt)
+    https://github.com/kazuhikoarase/qrcode-generator, http://www.opensource.org/licenses/mit-license.php
+  jsQR 1.4.0, Apache-2.0 (jsqr-Apache-2.0.txt), als Modul umhüllt
+    https://github.com/cozmo/jsQR

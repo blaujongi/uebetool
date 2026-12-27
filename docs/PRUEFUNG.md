@@ -1,4 +1,4 @@
-# Prüfstand Version 0.30.0 (27.12.2026)
+# Prüfstand Version 0.31.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.31.0
+
+- **Geräte abgleichen** ohne Konto und ohne Server: direkte Verbindung im selben WLAN über zwei QR-Codes (WebRTC, nur Adressen im eigenen Netz, verschlüsselt), ersatzweise mit einer Datei.
+- Zusammenführen mit Vorfahr: Änderungen einer Seite gelten. Haben beide dasselbe Stück benutzt, werden Anmerkungen, Abschnitte und Aufnahmen vereint. Haben beide die Noten geändert, bleiben beide Fassungen. Dort gelöschte Stücke werden hier nur nach Ankreuzen gelöscht.
+- Nicht abgeglichen: Verzögerung, Lautstärke, Ansicht, angefangene Importe. Haben beide Geräte dasselbe Feld im Übeplan oder in einer Einstellung verschieden geändert, gilt auf beiden derselbe der zwei Werte.
+- Prüfung: `tests/unit/abgleich.test.mjs` (150 zufällige Abläufe: gleicher Stand, kein Stück verloren), `tests/e2e/abgleich.mjs` (zwei Browserfenster auf einem Rechner, QR-Codes werden wirklich gelesen, auch nach 50 Sekunden Wartezeit). **Ungeprüft: zwei echte Geräte in einem echten WLAN.** Gastnetze und manche Router sperren Verbindungen zwischen Geräten.
 
 ## Neu in 0.30.0
 

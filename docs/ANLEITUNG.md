@@ -213,6 +213,39 @@ Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Na
 3. Bei Fotos sucht **Wörter auf der Seite suchen** nach Angaben wie „dolce“, „rit.“ oder „Fine“. Jede Fundstelle einzeln mit **Eintragen** bestätigen.
 4. Unter **Nachtragen**: Takt, Zeichen (Dynamik, Gabel, Segno, Coda, D. C., Fermate, Triller, Text) und Note wählen, **Eintragen**. **Rückgängig** im Editor nimmt es zurück.
 
+## Geräte abgleichen
+
+Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufnahmen, Übungen, Übeplan, Übetagebuch, Klangvergleiche. Ohne Konto, nichts geht über das Internet. Der Abgleich läuft nicht von selbst, du startest ihn, wenn du willst.
+
+### Tablet und Handy im selben WLAN
+
+1. Beide Geräte: Übetool öffnen und auf dieselbe Version bringen (Menü ☰ → **Nach Updates suchen**).
+2. Beide Geräte: Startseite → **Abgleich**.
+3. **Tablet:** **Code zeigen** antippen, Kamera erlauben. Ein QR-Code erscheint.
+4. **Handy:** **Code scannen** antippen, Kamera erlauben, den Code des Tablets ins Bild nehmen. Danach zeigt das Handy selbst einen Code.
+5. **Tablet:** **Weiter: Antwort scannen** antippen und den Code des Handys ins Bild nehmen.
+6. Beide Geräte offen lassen, bis **Abgleich fertig** erscheint. Bei vielen Fotos und Aufnahmen dauert das erste Mal länger, danach wird nur Neues übertragen.
+
+### PC
+
+- Mit Webcam: genauso, der PC kann jede der beiden Rollen übernehmen. PC und Handy müssen im selben Netz sein.
+- Ohne Webcam: **Mit einer Datei**, siehe unten.
+
+### Mit einer Datei, zum Beispiel über OneDrive
+
+1. Gerät 1: **Abgleich** → **Mit einer Datei** → Zielgerät wählen, beim ersten Mal **Neues Gerät** → **Datei erstellen**. Die Datei liegt im Ordner Downloads.
+2. Datei in OneDrive hochladen oder mit Quick Share schicken.
+3. Gerät 2: Datei herunterladen, **Abgleich** → **Mit einer Datei** → **Datei einlesen**.
+4. Dasselbe in der Gegenrichtung.
+
+### Was passiert bei Änderungen auf beiden Geräten?
+
+- Nur auf einem Gerät geändert: Diese Fassung gilt.
+- Auf beiden benutzt, Noten gleich: Anmerkungen, Abschnitte und Aufnahmen von beiden bleiben.
+- Noten auf beiden geändert: Beide Fassungen bleiben, die ältere mit „Stand Handy“ oder „Stand Tablet“ im Namen.
+- Auf einem Gerät gelöscht: Das andere fragt, ob das Stück auch dort weg soll.
+- Hat jemand anderes auf dem Gerät eigene Übezeiten: Unter **Was abgleichen?** nur **Stücke, Abschnitte und Übungen** ankreuzen.
+
 ## Übeplan und Übetagebuch
 
 Startseite, Kachel **Übeplan**. Oben wechselst du zwischen **Tag**, **Woche** und **Übetagebuch**.

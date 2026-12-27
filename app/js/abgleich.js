@@ -1,0 +1,64 @@
+// Abgleich: eigenen Stand sammeln, fremden übernehmen, als Datei oder direkt von Gerät zu Gerät (WebRTC, ohne Server)
+import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { deletePiece, upgradePiece, blobIds } from './data.js'; import { digest, keepParts, plan, partOf, packSdp, unpackSdp, PARTS } from './core/abgleich.js'; import { VERSION } from './version.js'; import { uid } from './core/model.js';
+export const FORMAT = 1; const KEY = 'abgleich:';
+export async function me() { let m = await setting('geraet', null); if (!m) { m = { id: uid('g') + Math.random().toString(36).slice(2, 8), name: Math.min(screen.width, screen.height) < 500 ? 'Handy' : /Android|iPad|Mobile/i.test(navigator.userAgent) ? 'Tablet' : 'PC' }; await saveSetting('geraet', m); } return m; }
+export const rename = async (name) => saveSetting('geraet', { ...await me(), name });
+export const peers = async () => (await all('settings')).filter((s) => s.id.startsWith(KEY)).map((s) => s.v).sort((a, b) => b.last - a.last);
+const blobsOf = (s) => [...new Set([...(s.pieces || []).flatMap(blobIds), ...(s.profiles || []).flatMap((p) => (p.own || []).map((o) => o.blob))].filter(Boolean))];
+/** Eigener Stand der gewählten Teile */
+export async function state(was) {
+  const m = await me(); const on = (p) => was.includes(p); const [pieces, sessions, folders, programs, profiles, settings] = await Promise.all(['pieces', 'sessions', 'folders', 'programs', 'profiles', 'settings'].map(all));
+  return { ...m, version: VERSION, format: FORMAT, at: Date.now(), was, pieces: on('noten') ? pieces.map(upgradePiece) : [], sessions: on('plan') ? sessions : [], folders: on('noten') ? folders : [], programs: on('noten') ? programs : [], profiles: on('geraete') ? profiles : [], settings: Object.fromEntries(settings.filter((s) => on(partOf(s.id))).map((s) => [s.id, s.v])), seen: Object.fromEntries((await peers()).map((p) => [p.id, p.stand])) };
+}
+const check = (t, m) => { if (!t?.id || !Array.isArray(t.was)) throw new Error('Das ist keine Abgleich-Datei.'); if (t.format > FORMAT) throw new Error('Das andere Gerät hat eine neuere Version. Bitte hier zuerst das Übetool aktualisieren.'); if (t.id === m.id) throw new Error('Diese Datei stammt von diesem Gerät. Lies sie auf dem anderen ein.'); };
+/** Fremden Stand übernehmen. blob(id) liefert mitgeschickte Bilder und Aufnahmen. final: danach haben beide denselben Stand */
+export async function absorb(t, blob) {
+  const m = await me(); check(t, m); const h = await state(t.was); const mineOf = (await get('settings', KEY + t.id))?.v; const r = plan(h, t, [mineOf?.stand, t.seen?.[m.id]]); let missing = 0;
+  for (const id of blobsOf({ pieces: r.put.pieces, profiles: r.put.profiles })) if (!(await get('blobs', id))) { const b = await blob(id); if (b) await putBlob(b, id); else missing++; }
+  for (const [s, l] of Object.entries(r.put)) for (const x of l) await put(s, s === 'pieces' ? upgradePiece(x) : x); for (const [s, l] of Object.entries(r.del)) for (const id of l) await del(s, id); for (const [k, v] of Object.entries(r.settings)) await saveSetting(k, v);
+  await remember(t, digest(t)); return { ...r, missing, name: t.name, id: t.id };
+}
+const remember = async (t, d) => { const old = (await get('settings', KEY + t.id))?.v; const blobs = [...new Set([...(old?.blobs || []), ...(t.blobIds || blobsOf(t))])]; await saveSetting(KEY + t.id, { id: t.id, name: t.name, last: Date.now(), stand: keepParts(old?.stand, d), blobs }); };
+/** Dort gelöschte Stücke auch hier löschen (nur nach Rückfrage) */
+export async function dropGone(ids) { for (const id of ids) { const p = await get('pieces', id); if (p) await deletePiece(p); } }
+export const forget = (id) => del('settings', KEY + id);
+
+/* ---------- Als Datei ---------- */
+/** to: Kennung des Zielgeräts oder '' für ein neues. Bilder, die es schon hat, bleiben weg. */
+export async function makeFile(was, to = '') {
+  const { zipSync } = await import('../vendor/fflate.js'); const s = await state(was); const has = new Set((await peers()).find((p) => p.id === to)?.blobs || []); const files = {}; const types = {}; s.blobIds = [];
+  for (const id of blobsOf(s)) { const b = await getBlob(id); if (!b) continue; s.blobIds.push(id); if (has.has(id)) continue; types[id] = b.type; files['blobs/' + id] = [new Uint8Array(await b.arrayBuffer()), { level: 0 }]; }
+  files['uebetool.json'] = new TextEncoder().encode(JSON.stringify({ format: FORMAT, abgleich: s, types, pieces: [] })); return new File([zipSync(files)], `uebetool-abgleich-${s.name.replace(/[^\wäöüÄÖÜß-]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.uebetool`, { type: 'application/zip' });
+}
+/** d: Inhalt von uebetool.json, f: entpackte Dateien */
+export const takeFile = (d, f) => absorb(d.abgleich, async (id) => { const x = f['blobs/' + id]; return x && new Blob([x], { type: d.types[id] || '' }); });
+
+/* ---------- Direkt von Gerät zu Gerät ---------- */
+const CH = 60000;
+/** Verbindung ohne Server: nur Adressen im eigenen Netz. Der Code wird als QR-Code gezeigt und abfotografiert. */
+export class Link {
+  constructor() { this.pc = new RTCPeerConnection({ iceServers: [] }); this.open = new Promise((ok, no) => { this.ok = ok; this.no = no; }); this.open.catch(() => {}); this.pc.onconnectionstatechange = () => { const s = this.pc.connectionState; if ((s === 'failed' && this.met) || s === 'closed') this.fail(new Error('Keine Verbindung. Sind beide Geräte im selben WLAN?')); }; this.box = []; this.wait = []; }
+  fail(e) { this.no(e); this.dead = e; this.wait.splice(0).forEach((w) => w.no(e)); }
+  use(ch) { this.ch = ch; ch.binaryType = 'arraybuffer'; ch.bufferedAmountLowThreshold = 4 * CH; const up = () => { this.met = true; this.ok(); }; ch.onopen = up; if (ch.readyState === 'open') up(); ch.onclose = () => this.fail(new Error('Die Verbindung wurde getrennt.')); ch.onmessage = (e) => this.take(e.data); }
+  async local(kind) { await this.pc.setLocalDescription(); await new Promise((ok) => { if (this.pc.iceGatheringState === 'complete') ok(); this.pc.onicegatheringstatechange = () => { if (this.pc.iceGatheringState === 'complete') ok(); }; setTimeout(ok, 3000); }); const c = packSdp(kind, this.pc.localDescription.sdp); if (!unpackSdp(c)) throw new Error('Dieses Gerät ist in keinem WLAN. Verbinde beide Geräte mit demselben WLAN.'); return c; }
+  /** Gerät 1: Einladung */
+  async invite() { this.use(this.pc.createDataChannel('uebetool')); return this.local('a'); }
+  /** Gerät 2: Einladung lesen, Antwort erzeugen. Bis Gerät 1 die Antwort gelesen hat, darf es dauern: „failed“ zählt erst nach dem ersten Kontakt. */
+  async reply(code) { const d = unpackSdp(code); if (d?.type !== 'offer') throw new Error('Das ist nicht der Code vom Startbildschirm des Abgleichs.'); this.pc.ondatachannel = (e) => this.use(e.channel); await this.pc.setRemoteDescription(d); setTimeout(() => { if (!this.met) this.fail(new Error('Das erste Gerät hat sich nicht gemeldet. Sind beide im selben WLAN?')); }, 180000); return this.local('b'); }
+  /** Gerät 1: Antwort lesen */
+  async accept(code) { const d = unpackSdp(code); if (d?.type !== 'answer') throw new Error('Das ist nicht der Antwort-Code des anderen Geräts.'); await this.pc.setRemoteDescription(d); setTimeout(() => { if (this.ch?.readyState !== 'open') this.fail(new Error('Keine Verbindung. Sind beide Geräte im selben WLAN?')); }, 20000); }
+  take(x) { if (typeof x === 'string') { this.head = JSON.parse(x); this.parts = []; this.got = 0; } else { this.parts.push(x); this.got += x.byteLength; } if (this.got >= this.head.size) { const m = { ...this.head, blob: new Blob(this.parts, { type: this.head.type || '' }) }; this.parts = []; const w = this.wait.shift(); if (w) w.ok(m); else this.box.push(m); } }
+  async send(kind, blob, extra = {}) { this.ch.send(JSON.stringify({ kind, size: blob.size, type: blob.type, ...extra })); for (let i = 0; i < blob.size; i += CH) { if (this.dead) throw this.dead; if (this.ch.bufferedAmount > 16 * CH) await new Promise((ok) => { this.ch.onbufferedamountlow = ok; setTimeout(ok, 5000); }); this.ch.send(await blob.slice(i, i + CH).arrayBuffer()); } }
+  next() { if (this.box.length) return Promise.resolve(this.box.shift()); if (this.dead) return Promise.reject(this.dead); return new Promise((ok, no) => this.wait.push({ ok, no })); }
+  close() { this.pc.onconnectionstatechange = null; if (this.ch) this.ch.onclose = null; this.pc.close(); }
+}
+const zip = async (o) => new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); const unzip = async (b) => new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).json(); const expect = async (l, kind) => { const m = await l.next(); if (m.kind !== kind) throw new Error('Das andere Gerät antwortet unerwartet. Bitte beide aktualisieren und noch einmal versuchen.'); return m; };
+/** Beide Geräte führen denselben Ablauf aus: Stand tauschen, fehlende Bilder holen, zusammenführen, gemeinsamen Stand merken */
+export async function talk(link, was, say = () => {}) {
+  await link.open; const s = await state(was); s.blobIds = blobsOf(s); await link.send('stand', await zip(s)); const t = await unzip((await expect(link, 'stand')).blob); const m = await me(); check(t, m); say(`Verbunden mit ${t.name}. Stände werden verglichen …`);
+  const old = (await get('settings', KEY + t.id))?.v; const r = plan({ ...s, was }, t, [old?.stand, t.seen?.[m.id]]); const want = []; for (const id of blobsOf({ pieces: r.put.pieces, profiles: r.put.profiles })) if (!(await get('blobs', id))) want.push(id);
+  await link.send('will', await zip(want)); const give = await unzip((await expect(link, 'will')).blob); const mineIds = new Set(s.blobIds); let n = 0; const total = want.length + give.length; const tick = () => { n++; say(`Bilder und Aufnahmen: ${n} von ${total}`); };
+  const out = (async () => { for (const id of give) { const b = mineIds.has(id) && await getBlob(id); await link.send('bild', b || new Blob([]), { id, ok: !!b }); tick(); } })(); out.catch(() => {}); for (let i = 0; i < want.length; i++) { const x = await expect(link, 'bild'); if (x.ok && want.includes(x.id)) await putBlob(x.blob, x.id); tick(); } await out;
+  const res = await absorb({ ...t, was: r.was }, () => null); const after = await state(r.was); const d = digest(after); await link.send('fertig', await zip({ d, blobIds: blobsOf(after) })); const f = await unzip((await expect(link, 'fertig')).blob); await remember({ id: t.id, name: t.name, blobIds: f.blobIds }, f.d); await link.send('tschuess', new Blob([])); await Promise.race([link.next().catch(() => 0), new Promise((ok) => setTimeout(ok, 3000))]); return res;
+}
+void PARTS;

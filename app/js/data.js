@@ -18,9 +18,10 @@ export async function myInsts() {
 export async function renamePieces() { for (const p of await all('pieces')) { const t = titleOf(p); if (t !== p.title) { p.title = t; await put('pieces', p); } } }
 export const loadPiece = async (id) => { const p = await get('pieces', id); return p && upgradePiece(p); };
 export async function copyPiece(p, title) { const c = structuredClone(p); c.id = uid('st'); c.score.id = uid('s'); c.score.title = title || (p.score.title || 'Ohne Titel') + ' (Kopie)'; c.title = pieceName(c.score); c.created = c.updated = Date.now(); c.copyOf = p.title; const map = {}; for (const b of blobIds(p)) { const x = await getBlob(b); if (x) map[b] = await putBlob(x); } remap(c, map); await put('pieces', c); return c; }
-const blobIds = (p) => [...p.pages, ...p.recs.map((r) => r.blob)].filter(Boolean);
+export const blobIds = (p) => [...p.pages, ...p.recs.map((r) => r.blob)].filter(Boolean);
 const remap = (p, m) => { p.pages = p.pages.map((b) => m[b] || b); p.recs.forEach((r) => { if (r.blob) r.blob = m[r.blob] || r.blob; }); };
-export async function deletePiece(p) { for (const b of blobIds(p)) await del('blobs', b); await del('pieces', p.id); for (const g of await all('programs')) if (g.items.includes(p.id)) { g.items = g.items.filter((x) => x !== p.id); await put('programs', g); } }
+/** Bilder, die auch ein anderes Stück benutzt, bleiben */
+export async function deletePiece(p) { const used = new Set((await all('pieces')).filter((q) => q.id !== p.id).flatMap(blobIds)); for (const b of blobIds(p)) if (!used.has(b)) await del('blobs', b); await del('pieces', p.id); for (const g of await all('programs')) if (g.items.includes(p.id)) { g.items = g.items.filter((x) => x !== p.id); await put('programs', g); } }
 /** Seit 0.3.0 gehört die nötige Trefferquote zur Voreinstellung (vorher fest 90 %). Selbst geänderte Werte bleiben. */
 function upgradeRules(r, own) { if (own && !own.v && PRESETS[r.preset] && own.passQuote === 90) r.passQuote = PRESETS[r.preset].passQuote; if (own && !own.v && own.minSure === 70) r.minSure = 60; r.v = 3; return r; }
 /** Profile: Vorgaben aus profiles.js, überlagert von gespeicherten Änderungen */
@@ -36,10 +37,11 @@ async function bundle(pieces, extra = {}) {
   files['uebetool.json'] = enc.encode(JSON.stringify({ format: 1, version: VERSION, at: new Date().toISOString(), pieces, types, ...extra })); return new Blob([zipSync(files)], { type: 'application/zip' });
 }
 export const exportPiece = (p) => bundle([p]);
-export const exportAll = async () => bundle(await all('pieces'), { profiles: await all('profiles'), settings: (await all('settings')).filter((s) => !isDraftSetting(s)), folders: await all('folders'), programs: await all('programs'), sessions: await all('sessions') });
+export const exportAll = async () => bundle(await all('pieces'), { profiles: await all('profiles'), settings: (await all('settings')).filter((s) => !isDraftSetting(s) && s.id !== 'geraet' && !s.id.startsWith('abgleich:')), folders: await all('folders'), programs: await all('programs'), sessions: await all('sessions') });
 /** Import ergänzt; vorhandene Stücke werden nie überschrieben, sondern kommen als weitere Kopie dazu. */
 export async function importBundle(file) {
   const { unzipSync, strFromU8 } = await z(); const f = unzipSync(new Uint8Array(await file.arrayBuffer())); if (!f['uebetool.json']) throw new Error('Das ist keine Übetool-Datei.'); const d = JSON.parse(strFromU8(f['uebetool.json'])); if (d.format > 1) throw new Error('Diese Datei stammt aus einer neueren Version. Bitte zuerst das Übetool aktualisieren.');
+  if (d.abgleich) { const x = await (await import('./abgleich.js')).takeFile(d, f); (await import('./ui/abgleich.js')).showSync(x); return x.count.neu; }
   const map = {}; const blob = async (id) => { if (!id || map[id]) return; const x = f['blobs/' + id]; if (x) map[id] = await putBlob(new Blob([x], { type: d.types[id] || '' })); }; const ids = {}; const have = new Set((await all('pieces')).map((p) => p.id));
   for (const p of d.pieces) { if (isSheet(p) && have.has(p.id)) continue; upgradePiece(p); for (const b of blobIds(p)) await blob(b); remap(p, map); const old = p.id; if (have.has(p.id)) { p.id = uid('st'); p.score.title = (p.score.title || 'Ohne Titel') + ' (importiert)'; } p.title = titleOf(p); ids[old] = p.id; await put('pieces', p); }
   for (const x of d.folders || []) if (!(await get('folders', x.id))) await put('folders', x); for (const g of d.programs || []) if (!(await get('programs', g.id))) { g.items = g.items.map((i) => ids[i] || i); await put('programs', g); }

@@ -190,6 +190,29 @@ Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Na
 - **Im Stimmgerät:** Reiter **Referenzton**, Zeile **Als Bordun**, dann einen Ton antippen.
 - Die Töne sind rein gestimmt, damit nichts schwebt. Mit Bewertung nur über Kopfhörer, sonst hört das Mikrofon den Bordun mit.
 
+## Fortschritt und gemischtes Üben
+
+### Fortschritt
+
+1. Startseite → **Fortschritt**, oder **Fortschritt** in der Auswertung nach dem Üben. Oben Stück, Bereich und Zeitraum wählen.
+2. Zwei Kurven zeigen das geschaffte Tempo und den Anteil richtiger Töne. Einen Punkt antippen zeigt Tag, Wert und Übezeit. **Als Tabelle** zeigt alle Zahlen.
+3. **Hartnäckige Takte** sind Takte, die an mehreren Tagen Fehler hatten. **Üben** öffnet den Takt mit je einem Takt davor und danach.
+4. **Tendenzen** nennt, was sich durchzieht, zum Beispiel „Es eilt“ oder „d′ meist 15 Cent zu hoch“. Gezählt werden nur sicher erkannte Töne beim Üben **Mit Bewertung**.
+
+### Gemischt üben
+
+1. Startseite → **Gemischt üben**. Mindestens zwei Stellen antippen: hartnäckige Takte, Übeabschnitte, Übungen oder ganze Stücke.
+2. **Minuten je Stelle**, **Dauer** und **Reihenfolge** wählen, dann **Start**.
+3. Oben zeigt eine Leiste Restzeit und nächste Stelle. **Weiter** wechselt sofort, **Ende** beendet. Nach Ablauf wechselt das Übetool von selbst, wenn das Häkchen gesetzt ist.
+4. Am Ende trägt **Ins Übetagebuch** die Zeit ein.
+
+## Nicht übernommene Zeichen nachtragen
+
+1. Reiter **Bearbeiten**. Fehlt etwas aus einer Notendatei (zum Beispiel ein Tremolo), steht oben **Nicht übernommen** mit **Ansehen**. Bei Fotos steht dort **Nachtragen**. Hast du den Hinweis ausgeblendet: Expertenmodus, unten **Stück**, dann **Nicht übernommen**.
+2. **Als Text** schreibt das Zeichen in den Takt, das Häkchen erledigt den Eintrag.
+3. Bei Fotos sucht **Wörter auf der Seite suchen** nach Angaben wie „dolce“, „rit.“ oder „Fine“. Jede Fundstelle einzeln mit **Eintragen** bestätigen.
+4. Unter **Nachtragen**: Takt, Zeichen (Dynamik, Gabel, Segno, Coda, D. C., Fermate, Triller, Text) und Note wählen, **Eintragen**. **Rückgängig** im Editor nimmt es zurück.
+
 ## Übeplan und Übetagebuch
 
 Startseite, Kachel **Übeplan**. Oben wechselst du zwischen **Tag**, **Woche** und **Übetagebuch**.

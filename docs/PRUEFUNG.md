@@ -1,4 +1,4 @@
-# Prüfstand Version 0.29.0 (27.12.2026)
+# Prüfstand Version 0.30.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,14 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.30.0
+
+- **Fortschritt** je Stück und Bereich: geschafftes Tempo und Trefferquote über die Tage, hartnäckige Takte mit „Üben“, Tabelle.
+- **Tendenzen** aus sicher erkannten Tönen (eilt, schleppt, schnelle Noten, einzelne Takte, einzelne Tonhöhen). Grenzen, Vorschlag der App: 30 Millisekunden, schnelle Noten 20, Takte 35, Tonhöhe 8 Cent, mindestens 12 Töne. Für Übesitzungen vor 0.30.0 stehen nur die Daten des letzten Durchlaufs bereit.
+- **Gemischt üben:** mehrere Stellen im Wechsel mit eigener Zeit je Stelle.
+- **Nicht übernommen:** Zeichen aus MusicXML, die das Notenmodell nicht kennt, werden aufgelistet. Beim Foto findet eine Texterkennung Wörter wie „dolce“ oder „rit.“, jede Fundstelle wird einzeln bestätigt. Geprüft nur an einer erzeugten Testseite; gedruckte Dynamikzeichen erkennt die Texterkennung voraussichtlich oft nicht.
+- Prüfung: `tests/unit/fortschritt.test.mjs`, `tests/e2e/fortschritt.mjs`.
 
 ## Neu in 0.29.0
 

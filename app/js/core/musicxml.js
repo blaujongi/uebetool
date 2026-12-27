@@ -1,4 +1,4 @@
-import { PPQ, openSlurs, newEvent, newPart, uid, renumber, eventTicks, timeTicks, checkMeasures, SCHEMA, contexts, keyAlter, ottavaSemis, fromStepIndex, stepIndex } from './model.js';
+import { noteLost } from './lost.js'; import { PPQ, openSlurs, newEvent, newPart, uid, renumber, eventTicks, timeTicks, checkMeasures, SCHEMA, contexts, keyAlter, ottavaSemis, fromStepIndex, stepIndex } from './model.js';
 import { parseXml, esc } from './xml.js'; import { groupsOf, takeBeams } from './groups.js';
 
 const TYPES = { breve: 0.5, whole: 1, half: 2, quarter: 4, eighth: 8, '16th': 16, '32nd': 32, '64th': 64 };
@@ -43,15 +43,16 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
     score.parts.push(part);
     let div = 1; let time = { b: 4, bt: 4 }; const ott = {}; let slurs = {};
     const volta = { cur: null };
+    let now = null;
     px.all('measure').forEach((mx, mi) => {
-      const M = (score.measures[mi] ||= { id: uid('m') });
+      const M = (score.measures[mi] ||= { id: uid('m') }); now = M;
       const pm = { v: [] }; part.m.push(pm);
       if (mx.attrs.implicit === 'yes' && mi === 0) M.pickup = true;
       else if (mx.attrs.implicit === 'yes') M.irr = true;
       const voices = new Map(); let pos = 0; let last = null; let pend = {};
       const getV = (name, st) => { const k = st + ':' + name; if (!voices.has(k)) voices.set(k, { st, ev: [], pos: 0 }); return voices.get(k); };
       for (const x of mx.children) {
-        if (x.tag === 'attributes') {
+        if (x.tag === 'harmony' || x.tag === 'figured-bass') noteLost(score, M, x.tag); if (x.tag === 'attributes') {
           div = x.num('divisions') || div;
           const k = x.get('key'); if (k) pm.key = k.num('fifths') || 0;
           const t = x.get('time'); if (t && t.val('beats')) { time = { b: t.val('beats').split('+').reduce((a, b) => a + +b, 0), bt: t.num('beat-type') || 4 }; if (t.attrs.symbol) time.sym = t.attrs.symbol; const w = (votes.get(M) || votes.set(M, []).get(M)); w.push(time); const n = (t) => w.filter((q) => q.b === t.b && q.bt === t.bt).length; M.time = w.reduce((x, q) => (n(q) > n(x) ? q : x)); }
@@ -74,7 +75,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
             if (a.tempo && !M.tempo) M.tempo = { bpm: Math.round(+a.tempo), ...later() };
           }
           for (const dt of x.all('direction-type')) for (const d of dt.children) {
-            if (d.tag === 'dynamics' && d.children[0]) pend.dyn = d.children[0].tag === 'other-dynamics' ? d.children[0].text : d.children[0].tag;
+            if (d.attrs.type !== 'stop' && d.attrs.type !== 'change' && d.attrs.type !== 'continue') noteLost(score, now, d.tag); if (d.tag === 'dynamics' && d.children[0]) pend.dyn = d.children[0].tag === 'other-dynamics' ? d.children[0].text : d.children[0].tag;
             else if (d.tag === 'rehearsal') { const t = d.text.trim(); if (t) M.mark = t; } else if (d.tag === 'segno') M.segno = true; else if (d.tag === 'coda') { if (/to/i.test(x.val('words') || '')) M.toCoda = true; else M.coda = true; } else if (d.tag === 'wedge') {
               if (d.attrs.type === 'stop') { if (last) last.hpe = true; } else pend.hp = d.attrs.type === 'crescendo' ? '<' : '>';
             } else if (d.tag === 'octave-shift') {
@@ -147,7 +148,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
           const k = c.attrs.number || 1;
           if (c.attrs.type === 'start') { ev.sl = (ev.sl || 0) + 1; slurs[k] = 1; } else if (c.attrs.type === 'stop' && slurs[k]) { ev.se = (ev.se || 0) + 1; slurs[k] = 0; }
         } else if (c.tag === 'tied' && c.attrs.type === 'start') ev.tie = true;
-        else if (c.tag === 'articulations') for (const a of c.children) { if (ARTS[a.tag]) addArt(ev, ARTS[a.tag]); if (a.tag === 'breath-mark') ev.br = true; } else if (c.tag === 'ornaments') { for (const a of c.children) if (ORN[a.tag]) ev.orn = ORN[a.tag]; } else if (c.tag === 'fermata') ev.ferm = true;
+        else if (c.tag === 'articulations') for (const a of c.children) { if (!ARTS[a.tag]) noteLost(score, now, a.tag); if (ARTS[a.tag]) addArt(ev, ARTS[a.tag]); if (a.tag === 'breath-mark') ev.br = true; } else if (c.tag === 'ornaments') { for (const a of c.children) if (ORN[a.tag]) ev.orn = ORN[a.tag]; else noteLost(score, now, a.tag); } else if (c.tag === 'technical') { for (const a of c.children) noteLost(score, now, a.tag); } else if (c.tag === 'fermata') ev.ferm = true; else if (c.attrs.type !== 'stop') noteLost(score, now, c.tag);
       }
     }
   }

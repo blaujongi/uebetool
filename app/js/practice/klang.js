@@ -1,0 +1,46 @@
+// Klang vergleichen: Teiltöne, Stimmung, Gleichmäßigkeit und Ansprache einzelner Töne, dazu Bewertung und Rangliste. Reine Rechnung, ohne Oberfläche.
+export const PARTIALS = 10; export const REGISTERS = ['tief', 'mittel', 'hoch']; export const RATINGS = ['piano', 'forte', 'ansprache', 'klang'];
+const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length; const spread = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m) ** 2))); }; const db = (x) => 10 * Math.log10(Math.max(x, 1e-14));
+/** Leistung bei der Frequenz f (Hann-Fenster, Goertzel) */
+function power(x, from, n, f, sr) { const w = (2 * Math.PI * f) / sr; const k = 2 * Math.cos(w); let a = 0; let b = 0; const v = (2 * Math.PI) / n; for (let i = 0; i < n; i++) { const c = x[from + i] * (0.5 - 0.5 * Math.cos(v * i)) + k * a - b; b = a; a = c; } return ((a * a + b * b - k * a * b) * 16) / (n * n) / 2; }
+/** Grundfrequenz nahe f: grob in 5-Cent-Schritten, dann fein; mehrere Teiltöne zählen mit, weil der Grundton schwach sein kann */
+function tune(x, from, n, f, sr) {
+  const score = (g) => { let s = 0; for (let h = 1; h <= 4 && g * h < sr * 0.45; h++) s += power(x, from, n, g * h, sr); return s; }; let best = f; let top = -1; for (let c = -70; c <= 70; c += 5) { const g = f * 2 ** (c / 1200); const s = score(g); if (s > top) { top = s; best = g; } }
+  const mid = best; for (let c = -5; c <= 5; c += 0.5) { const g = mid * 2 ** (c / 1200); const s = score(g); if (s > top) { top = s; best = g; } } return best;
+}
+/** Einen aufgenommenen Ton messen. x: Abtastwerte mit etwas Stille davor, f: Sollfrequenz. Liefert null, wenn kein klarer, lang genug gehaltener Ton da ist. */
+export function measureTone(x, sr, f) {
+  const hop = Math.round(sr * 0.01); const L = []; for (let i = 0; i + hop <= x.length; i += hop) { let s = 0; for (let j = 0; j < hop; j++) s += x[i + j] ** 2; L.push(db(s / hop)); } if (L.length < 60) return null;
+  // Tiefe Töne schwanken innerhalb von 10 ms, daher über 30 ms glätten
+  const S = L.map((_, i) => db(mean(L.slice(Math.max(0, i - 1), i + 2).map((d) => 10 ** (d / 10))))); const full = [...S].sort((a, b) => a - b)[Math.floor(S.length * 0.75)]; const quiet = [...S].sort((a, b) => a - b)[Math.floor(S.length * 0.03)]; if (full < -60) return null;
+  let on = S.findIndex((d, i) => d > full - 20 && S[i + 5] > full - 20); if (on < 0) return null; const up = S.findIndex((d, i) => i >= on && d > full - 3); let off = S.length - 1; while (off > up && S[off] < full - 12) off--; const a = up + 12; const b = off - 8; if ((b - a) * hop < sr * 0.5) return null;
+  const from = a * hop; const n = Math.min((b - a) * hop, Math.round(sr * 1.5)); const f0 = tune(x, from, Math.min(n, Math.round(sr * 0.6)), f, sr); const cents = 1200 * Math.log2(f0 / f); if (Math.abs(cents) > 68) return null;
+  const w = Math.round(sr * 0.2); const course = []; for (let i = from; i + w <= from + n; i += w) course.push(1200 * Math.log2(tune(x, i, w, f0, sr) / f)); const pw = []; const wide = Math.round(sr * 0.25);
+  for (let h = 1; h <= PARTIALS; h++) { const g = f0 * h; if (g > sr * 0.45) { pw.push(null); continue; } let s = 0; let k = 0; for (let i = from; i + wide <= from + n; i += wide) { s += power(x, i, wide, g, sr); k++; } pw.push(s / k); }
+  const sum = pw.reduce((s, p) => s + (p || 0), 0); const steady = S.slice(a, b); if (db(sum) < full - 10) return null; // überwiegend Geräusch oder ein anderer Ton
+  return { cents, level: mean(steady), wobble: spread(course), sway: spread(steady), rise: on > 2 && quiet < full - 25 ? (up - on) * 10 : null, partials: pw.map((p) => (p === null ? null : db(p / sum))) };
+}
+/** Mehrere Aufnahmen desselben Tons zusammenfassen; noise: übliche Schwankung je Teilton in dB */
+export function combine(takes) {
+  const t = takes.filter(Boolean); if (!t.length) return null; const pick = (k) => { const v = t.map((q) => q[k]).filter((v2) => v2 !== null); return v.length ? mean(v) : null; };
+  return { n: t.length, cents: pick('cents'), level: pick('level'), wobble: pick('wobble'), sway: pick('sway'), rise: pick('rise'), drift: spread(t.map((q) => q.cents)), partials: t[0].partials.map((_, i) => { const v = t.map((q) => q.partials[i]).filter((v2) => v2 !== null); return v.length ? mean(v) : null; }), noise: t[0].partials.map((_, i) => { const v = t.map((q) => q.partials[i]).filter((v2) => v2 !== null); return v.length > 1 ? spread(v) : null; }) };
+}
+/** Unterschied zum Ausgangspunkt je Teilton. sure: größer als 3 dB und als die Schwankung beim Wiederholen */
+export const compare = (a, base) => a.partials.map((p, i) => { const q = base.partials[i]; if (p === null || q === null) return null; const d = p - q; return { d, sure: Math.abs(d) >= Math.max(3, 2 * Math.hypot(a.noise[i] || 0, base.noise[i] || 0)) }; });
+/** „heller“ und „dunkler“ aus den hohen Teiltönen (5 bis 10); sehr leise Teiltöne zählen nicht */
+export function colour(a, base) { const D = compare(a, base); const v = D.map((x, i) => (x && i >= 4 && Math.max(a.partials[i], base.partials[i]) > -50 ? x.d : null)).filter((x) => x !== null); if (!v.length) return null; const m = mean(v); return m > 2 ? 'heller' : m < -2 ? 'dunkler' : 'ähnlich'; }
+/* ---------- Bewertung, Stufen 1 (schwach) bis 4 (sehr gut) ---------- */
+const grade = (v, [a, b, c]) => (v <= a ? 4 : v <= b ? 3 : v <= c ? 2 : 1);
+/** Grenzen: Cent, Schwankung in Cent, Anstieg in ms. Vorschläge der App, keine Norm. */
+export const LIMITS = { stimmung: [5, 10, 20], gleich: [2.5, 5, 9], ansprache: [60, 120, 220] };
+export const gradeTone = (m) => ({ stimmung: grade(Math.abs(m.cents), LIMITS.stimmung), gleich: grade(Math.max(m.wobble, m.drift), LIMITS.gleich), ansprache: m.rise === null ? null : grade(m.rise, LIMITS.ansprache) });
+export const stage = (v) => (v === null ? null : v >= 3.5 ? 4 : v >= 2.5 ? 3 : v >= 1.5 ? 2 : 1); const avg = (a) => { const v = a.filter((x) => x !== null && x !== undefined); return v.length ? mean(v) : null; };
+/** tones: [{ reg: 0|1|2, m: combine(...) }] → Matrix Merkmal × Lage; mehrere Töne einer Lage werden gemittelt */
+export function objective(tones) { const g = tones.filter((t) => t.m).map((t) => ({ reg: t.reg, ...gradeTone(t.m) })); const grid = {}; for (const k of ['stimmung', 'gleich', 'ansprache']) grid[k] = [0, 1, 2].map((r) => avg(g.filter((t) => t.reg === r).map((t) => t[k]))); return { grid, value: avg(Object.values(grid).flat()) }; }
+/** Eigener Eindruck: das selbst vergebene „Gesamt“, sonst der Durchschnitt der ausgefüllten Felder */
+export const subjective = (e) => (e ? e.gesamt ?? avg(RATINGS.flatMap((k) => e[k] || [])) : null);
+/** Rangliste. items: [{ id, tones, eindruck }]; tie: fast gleichauf mit dem nächsten; apart: Eindruck und Messung weit auseinander */
+export function ranking(items) {
+  const L = items.map((it) => { const obj = objective(it.tones); const s = subjective(it.eindruck); const o = obj.value; return { id: it.id, subj: s, obj: o, grid: obj.grid, total: avg([s, o]), only: s === null ? 'obj' : o === null ? 'subj' : null, apart: s !== null && o !== null && Math.abs(s - o) >= 1.5 }; }).sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
+  L.forEach((x, i) => { x.tie = i + 1 < L.length && x.total !== null && L[i + 1].total !== null && x.total - L[i + 1].total < 0.25; }); return L;
+}

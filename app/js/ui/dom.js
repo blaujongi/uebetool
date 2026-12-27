@@ -51,11 +51,16 @@ export function noteSign(q, name = '') {
   el('ellipse', { cx: 5, cy: 16, rx: 3.9, ry: 2.6, transform: 'rotate(-24 5 16)', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5 }); if (base === 2) el('path', { d: 'M9 15V1', stroke: 'currentColor', 'stroke-width': 1.3 }); if (dot) el('circle', { cx: 13, cy: 16, r: 1.4, fill: 'currentColor' }); return s;
 }
 /** Tempo als Zahl eintippen. unit: Schlag in Worten, z. B. „Viertel“ */
-export async function askBpm(now, { min = 20, max = 240, unit = 'Viertel' } = {}) {
+export async function askBpm(now, { min = 20, max = 240, unit = 'Viertel', beats = null } = {}) {
   return dialog('Tempo eingeben', (c) => {
-    const err = h('p.small.bad', { role: 'alert', hidden: true, style: 'margin:0' }, `Bitte eine Zahl von ${min} bis ${max} eingeben.`); const go = () => { const v = Math.round(+i.value.replace(',', '.')); if (i.value.trim() && v >= min && v <= max) c(v); else { err.hidden = false; i.select(); } };
-    const i = h('input.bpmfeld', { type: 'text', inputMode: 'numeric', enterKeyHint: 'done', autocomplete: 'off', maxLength: 5, value: String(Math.round(now)), 'aria-label': `Tempo, ${unit} pro Minute`, autofocus: true, onfocus: () => i.select(), oninput: () => { err.hidden = true; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } } });
-    queueMicrotask(() => { i.closest('dialog')?.classList.add('oben'); i.focus(); i.select(); }); return h('div.col', h('div.row', { style: 'flex-wrap:nowrap' }, i, h('span', `${unit} pro Minute`)), err, h('div.act', h('button', { onclick: () => c(undefined) }, 'Abbrechen'), h('button.pri', { onclick: go }, 'Übernehmen')));
+    // beats: { list: [[mode, Beschriftung]], now, of(mode) → { q, name, lo, hi } }; Ergebnis dann { v, mode }
+    let mode = beats?.now; let typed = false; let u = beats ? beats.of(mode) : { q: 1, name: unit, lo: min, hi: max }; const quarters = now * u.q; const name = h('span'); const err = h('p.small.bad', { role: 'alert', hidden: true, style: 'margin:0' });
+    const label = () => { name.textContent = `${u.name} pro Minute`; i.setAttribute('aria-label', `Tempo, ${u.name} pro Minute`); err.hidden = true; };
+    const go = () => { const v = Math.round(+i.value.replace(',', '.')); if (i.value.trim() && v >= u.lo && v <= u.hi) c(beats ? { v, mode } : v); else { err.textContent = `Bitte eine Zahl von ${u.lo} bis ${u.hi} eingeben.`; err.hidden = false; i.select(); } };
+    const i = h('input.bpmfeld', { type: 'text', inputMode: 'numeric', enterKeyHint: 'done', autocomplete: 'off', maxLength: 5, value: String(Math.round(now)), autofocus: true, onfocus: () => i.select(), oninput: () => { typed = true; err.hidden = true; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } } });
+    // Anderer Schlag: gleich schnell umrechnen; eine schon eingetippte Zahl bleibt und gilt für den neuen Schlag
+    const pick = (m) => { mode = m; u = beats.of(m); if (!typed) i.value = String(Math.max(u.lo, Math.min(u.hi, Math.round(quarters / u.q)))); label(); i.focus(); i.select(); };
+    label(); queueMicrotask(() => { i.closest('dialog')?.classList.add('oben'); i.focus(); i.select(); }); return h('div.col', h('div.row', { style: 'flex-wrap:nowrap' }, i, name), beats ? h('div.schlag', h('div.small.mut', 'Ein Schlag ist'), seg(beats.list, mode, pick)) : null, err, h('div.act', h('button', { onclick: () => c(undefined) }, 'Abbrechen'), h('button.pri', { onclick: go }, 'Übernehmen')));
   });
 }
 /** o.tap: Antippen des Werts, z. B. für die Zahleneingabe */

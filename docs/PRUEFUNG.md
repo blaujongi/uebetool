@@ -1,4 +1,4 @@
-# Prüfstand Version 0.25.0 (27.12.2026)
+# Prüfstand Version 0.26.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.26.0
+
+- **Metronom läuft weiter**, wenn man die Seite wechselt (schmale Leiste oben mit Stopp, − und +). Start im Stück löst es ab.
+- **Stimmgerät über den Noten**, **Tempo** Tippen ±1 und Halten in Fünferschritten, **Pedal und Tastatur** beim Üben, **Gleich üben** nach dem Einlesen einer Notendatei, **Heute 10 Minuten** mit Rücknahme. Prüfung: `tests/e2e/klickwege.mjs` bei 384×763, 763×336 und 1096×1752.
+- **Nicht geprüft:** echtes Fußpedal. Erwartet werden die üblichen Tasten Bild auf und ab, Pfeil links und rechts oder Leertaste.
 
 ## Neu in 0.25.0
 

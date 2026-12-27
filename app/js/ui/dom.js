@@ -22,6 +22,14 @@ export function onHold(el, f) {
   el.addEventListener('pointerdown', (e) => { stop(); if (e.pointerType === 'mouse') return; p = [e.clientX, e.clientY]; timer = setTimeout(() => fire(true), 550); }); el.addEventListener('pointermove', (e) => { if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 10) stop(); }); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(k, stop);
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); fire(!!p); }); el.classList.add('halten'); return el;
 }
+/** Nächster durch fünf teilbarer Wert in Richtung d */
+export const snap5 = (n, d) => (d > 0 ? Math.floor(n / 5) * 5 + 5 : Math.ceil(n / 5) * 5 - 5);
+/** Knöpfe − und +: Tippen ruft f(false) für einen Schritt, Halten wiederholt f(true) für große Schritte */
+export function holdStep(f) {
+  let t = 0; const stop = () => { clearTimeout(t); clearInterval(t); for (const k of ['pointerup', 'pointercancel', 'blur']) removeEventListener(k, stop); };
+  const go = (e) => { if (e.button) return; stop(); f(false); t = setTimeout(() => { f(true); t = setInterval(() => f(true), 260); }, 450); for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, stop); };
+  return { onpointerdown: go, oncontextmenu: (e) => e.preventDefault(), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { f(false); e.preventDefault(); } } };
+}
 /**
  * Dialog; build(close) liefert Inhalt. Ergebnis über close(wert). Tippen daneben schließt nur reine Auswahldialoge, nie solche mit
  * Eingaben. back: Zurück-Taste und Esc; liefert back true, bleibt der Dialog offen.

@@ -16,8 +16,9 @@ function gauge() {
   for (const [x, t, col] of [[58, 'zu tief', '#1f62b5'], [242, 'zu hoch', '#c8302b']]) { const e = S('text', { x, y: 168, style: `fill:${col};font-size:14px;font-weight:700` }); e.textContent = t; s.append(e); } const n = S('g', { class: 'ndl' }); n.append(S('path', { d: 'M145 78L150 26L155 78z', fill: '#1c2427' })); n.style.opacity = 0.18; s.append(n);
   s.zones = (t) => { zone.replaceChildren(arc(-50, -t, '#a9c8ee'), arc(t, 50, '#f3b5b1'), arc(-t, t, '#2fa35b')); }; s.show = (c) => { n.style.opacity = c === null ? 0.18 : 1; if (c !== null) n.style.transform = `rotate(${Math.max(-50, Math.min(50, c)) * 1.5}deg)`; }; return s;
 }
-export async function mount(root) {
-  const ps = (await profiles()).filter((p) => p.pitched !== false); let a4 = await setting('a4', 443); let a4s = await setting('a4saiten', 440); let id = await setting('stimmInst', null) || await setting('lastProfile', 'alle'); const byId = (i) => ps.find((p) => p.id === i); if (id !== 'alle' && !STRINGS[id] && !byId(id)) id = 'alle'; let tab = sessionStorage.getItem('stimmTab'); if (!['ein', 'ton', 'verlauf', 'klang'].includes(tab)) tab = 'ein'; let tol = await setting('stimmTol', 10); let show = await setting('stimmAnzeige', 'notiert'); let temp = await setting('stimmTemp', { art: 'gleich', root: 0 }); const tun = await setting('stimmSaiten', {});
+/** o.mini: kleine Ausgabe über den Noten, nur Einstimmen und Referenzton für das Instrument o.inst */
+export async function mount(root, o = {}) {
+  const ps = (await profiles()).filter((p) => p.pitched !== false); let a4 = await setting('a4', 443); let a4s = await setting('a4saiten', 440); let id = o.inst || await setting('stimmInst', null) || await setting('lastProfile', 'alle'); const byId = (i) => ps.find((p) => p.id === i); if (id !== 'alle' && !STRINGS[id] && !byId(id)) id = 'alle'; let tab = sessionStorage.getItem('stimmTab'); if (o.mini || !['ein', 'ton', 'verlauf', 'klang'].includes(tab)) tab = 'ein'; let tol = await setting('stimmTol', 10); let show = await setting('stimmAnzeige', 'notiert'); let temp = await setting('stimmTemp', { art: 'gleich', root: 0 }); const tun = await setting('stimmSaiten', {});
   let mic = null; let ref = null; let refM = null; let refSnd = await setting('refKlang', null); let refOct = null; let data = []; let hist = []; let hold = []; let target = null; let done = new Set(); let lastT = 0; let live = true;
   const strs = () => STRINGS[id]; const P = () => byId(id); const pitch = () => (strs() ? a4s : a4); const tr = () => (show === 'notiert' ? P()?.tr || 0 : 0); const name = (m) => midiName(m - tr()); const strings = () => { const s = strs(); return (s.tunings[tun[id]] || Object.values(s.tunings)[0])[1]; }; const offset = (m) => (temp.art === 'rein' && !strs() ? JUST[(((m - tr() - temp.root) % 12) + 12) % 12] : 0); const base = () => P()?.base || id; const dataKey = () => 'inton:' + id;
   /* ---------- Referenzton ---------- */
@@ -95,14 +96,15 @@ export async function mount(root) {
   const ctlCard = () => h('div.card.ctl', h('div.row.sp.nw', timeBox, rec ? h('span.small.mut', { 'aria-live': 'polite' }, 'Aufzeichnung läuft') : select('Dauer', [[30, '30 Sekunden'], [60, '60 Sekunden'], [120, '2 Minuten'], [180, '3 Minuten'], [300, '5 Minuten'], [600, '10 Minuten'], [0, 'bis ich beende']], limit, (v) => { limit = +v; saveSetting('verlaufDauer', limit); drawCourse(); })), recBtn);
   const plotCard = () => h('div.card.tuner.stage.rec.tleft', rec ? h('div.now', noteBox, verd) : null, plot, rec ? lvl : null);
   const TASKS = [['ein', 'Einstimmen'], ['ton', 'Referenzton'], ['verlauf', 'Intonation'], ['klang', 'Klang']]; const HELP = { ein: 'Spiele einen Ton: Der Zeiger zeigt, ob er stimmt.', ton: 'Tippe auf einen Ton. Er klingt, bis du ihn wieder antippst.', verlauf: 'Spiele beliebige Töne. Danach siehst du den Verlauf.' };
-  const go = (k) => { if (k === tab) return; if (rec) endRec(); tab = k; sessionStorage.setItem('stimmTab', k); if (k !== 'ein') stop(); if (k !== 'ton') refStop(); K.leave(); draw(); listen(); };
+  const go = (k) => { if (k === tab) return; if (rec) endRec(); tab = k; if (!o.mini) sessionStorage.setItem('stimmTab', k); if (k !== 'ein') stop(); if (k !== 'ton') refStop(); K.leave(); draw(); listen(); };
   const K = klangView({ id: () => id, profile: P, strings: () => (strs() ? strings() : null), name, pitch, cfg, options: [...ps.map((p) => [p.id, p.name]), ...Object.entries(STRINGS).map(([k, s]) => [k, s.name]), ['alle', 'Anderes Instrument']], choose: (v) => { K.leave(); choose(v); } });
   const main = h('div.tmain');
   const draw = () => {
-    fill(tabs, TASKS.map(([k, l]) => h('button' + (k === tab ? '.on' : ''), { role: 'tab', 'aria-selected': String(k === tab), onclick: () => go(k) }, l))); help.textContent = HELP[tab] || ''; help.hidden = tab === 'klang'; drawTop(); drawBtn(); drawUnder(); if (!mic || !live) idle();
+    fill(tabs, TASKS.filter(([k]) => !o.mini || k === 'ein' || k === 'ton').map(([k, l]) => h('button' + (k === tab ? '.on' : ''), { role: 'tab', 'aria-selected': String(k === tab), onclick: () => go(k) }, l))); help.textContent = HELP[tab] || ''; help.hidden = o.mini || tab === 'klang'; drawTop(); drawBtn(); drawUnder(); if (!mic || !live) idle();
     main.className = 'tmain ' + tab; const more = [pitchCard(), expert()];
     // Breite Bildschirme: große Anzeige links (.tleft), Auswahl und Einstellungen rechts; auf dem Handy untereinander
-    if (tab === 'klang') { fill(main, K.el); K.load(); }
+    if (o.mini) fill(main, tab === 'ein' ? h('div.card.tuner.stage', h('div.dial', G, noteBox), verd, hz, h('div.duo.acts', btn), lvl, under) : refCard());
+    else if (tab === 'klang') { fill(main, K.el); K.load(); }
     else if (tab === 'ein') fill(main, top, h('div.card.tuner.stage.tleft', h('div.dial', G, noteBox), verd, hz, h('div.duo.acts', btn), lvl, under, xp(h('div', h('div.small.mut', { style: 'margin:12px 0 4px' }, 'Verlauf der letzten 12 Sekunden'), cv))), h('div.wideonly', refCard()), more);
     else if (tab === 'ton') { const r = refCard(); r.classList.add('tleft'); fill(main, top, r, more); }
     else { const result = group('list', 'Ergebnis', res); fill(main, top, ctlCard(), rec ? [plotCard(), result] : [result, plotCard()], P() ? h('div.tfull', an) : h('p.small.mut', 'Wähle „Instrument“, dann bekommst du auch Hinweise auf Ursachen und Abhilfe.')); drawRec(); if (P()) drawAnalysis(); }
@@ -110,7 +112,7 @@ export async function mount(root) {
   };
   /** Ist das Mikrofon schon erlaubt, hört das Stimmgerät beim Einstimmen gleich zu; sonst genügt ein Tipp auf den Knopf */
   const listen = async () => { if (tab !== 'ein' || mic || !navigator.userActivation?.hasBeenActive) return; try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'granted' && !gone && !mic && tab === 'ein') { await start(); lvl.style.visibility = mic ? '' : 'hidden'; } } catch { /* dann über den Knopf */ } };
-  const tabs = h('div.ttabs', { role: 'tablist', 'aria-label': 'Was möchtest du tun?' }); const help = h('p.small.mut.thelp'); data = P() ? await setting(dataKey(), []) : []; root.append(h('div.page.tunerpage', head('Stimmgerät', 'fork'), tabs, help, main)); draw(); paint(0); listen();
+  const tabs = h('div.ttabs', { role: 'tablist', 'aria-label': 'Was möchtest du tun?' }); const help = h('p.small.mut.thelp'); data = P() ? await setting(dataKey(), []) : []; root.append(h('div.page.tunerpage' + (o.mini ? '.mini' : ''), o.mini ? null : head('Stimmgerät', 'fork'), tabs, help, main)); draw(); paint(0); listen();
   const ro = new ResizeObserver(() => { if (tab === 'verlauf') drawCourse(); }); ro.observe(main);
   return () => { gone = true; K.close(); ro.disconnect(); refStop(); stop(); };
 }

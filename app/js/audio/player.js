@@ -14,7 +14,7 @@ export class Player {
   constructor(o) { this.o = o; this.segs = []; this.voices = []; this.running = false; }
   async start() {
     const { o } = this; await audio(); await loadHits(); this.set = o.mode === 'stimme' && !o.mix ? await loadSound(o.profile) : null; if (o.mix) await this.setMix(o.mix, true); if (this.stopped) return;
-    A.player = this; this.running = true; const t0 = A.ctx.currentTime + 0.12; this.clock = new TempoClock(t0, o.ramp ? o.ramp.from : o.bpm); this.until = t0; this.tickEnd = 0; this.pass = 0; this.qi = 0;
+    if (A.player !== this && A.player?.running) A.player.stop(); A.player = this; this.running = true; const t0 = A.ctx.currentTime + 0.12; this.clock = new TempoClock(t0, o.ramp ? o.ramp.from : o.bpm); this.until = t0; this.tickEnd = 0; this.pass = 0; this.qi = 0;
     this.timer = setInterval(() => this.fill(), 25); this.fill(); try { this.lock = await navigator.wakeLock?.request('screen'); } catch { /* ohne Bildschirmsperre-Schutz weiter */ }
   }
   /** Mischpult: Pegel wirken sofort, neue Klänge und Oktaven ab dem nächsten Ton */

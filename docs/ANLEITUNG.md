@@ -115,14 +115,30 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
    **Tempowechsel:** Abschnitt antippen und bei **Tempo** mit − und + oder als Zahl einstellen. **Wie Abschnitt 1** hebt das eigene Tempo auf. **Allmählich ins nächste Tempo übergehen** macht innerhalb des Abschnitts gleichmäßig schneller oder langsamer. Schnelleingabe mit Tempo: `2x4/4@90 3/4@120`, mit `>` dahinter allmählich: `2x4/4@90> 3/4@120`. Der Regler ganz oben macht die ganze Folge langsamer oder schneller, die Verhältnisse bleiben.
 8. **Üben mit System** (Experte): schneller werden, stumme Takte, zufällig fehlende Schläge, Gegenrhythmus, Übezeit. **Meine Metronome** speichert alles unter einem Namen.
 
+**Weiterlaufen lassen:** Wechselst du bei laufendem Metronom zum Stimmgerät oder zu den Noten, läuft es weiter. Oben steht dann eine schmale Leiste mit **Stopp**, Tempo, − und +. Tippen auf das Tempo öffnet das Metronom wieder.
+
 ## Bedienleiste beim Üben
 
-1. Immer sichtbar: **Anhören** oder **Mit Bewertung**, die Takte, **Start**, Tempo mit − und + (Fünferschritte) oder durch Tippen auf die Zahl und Wiederholen (Pfeile).
+1. Immer sichtbar: **Anhören** oder **Mit Bewertung**, die Takte, **Start**, Tempo mit − und + (Tippen ±1, Halten in Fünferschritten) oder durch Tippen auf die Zahl und Wiederholen (Pfeile).
    **Schlag wählen**, bei jeder Taktart und auch während des Spielens: auf die Tempozahl tippen oder Reiter **Tempo**, dann **Ein Schlag ist**, zum Beispiel 3/4 **in 3** oder **in 1**, 4/4 **in 4**, **in 2** oder **in 1**, 6/8 **in 6**, **in 2** oder **in 1**. Tempozahl, Klick und Einzählen gelten dann für diesen Schlag. Das Spieltempo bleibt beim Umstellen ungefähr gleich (auf ganze Zahlen gerundet), danach auf die Tempozahl tippen und das neue Tempo eingeben. In 1 werden zwei Takte vorgezählt. Bei **Mit Bewertung** steht die Auswahl unter **Stufen**.
    **Gruppen in 5/8, 7/8, 5/4, 7/4 …**: Reiter **Tempo**, Zeile **Gruppen**. Vorgeschlagen wird die Einteilung Takt für Takt aus den Balken und Notenwerten, zum Beispiel 2+3 und 3+2 im Wechsel. Antippen zum Ändern: eine Einteilung für alle Takte, im Wechsel, als eigenes Muster (`2+3 2+3 3+2`) oder einen einzelnen Takt antippen, bis es passt. Es gilt der gewählte Taktbereich. **Wie in den Noten** holt den Vorschlag zurück. Bei **Ein Schlag ist** klickt **nur Gruppen** allein die Gruppenanfänge.
 2. Darunter Reiter: **Stimmen**, **Takte**, **Tempo**, **Metronom**, **Mehr**. Antippen öffnet, nochmal antippen schließt. So bleibt der Platz den Noten.
 3. Mit Bewertung heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
 4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten. Im Querformat steht die Bedienung rechts neben den Noten.
+
+### Pedal und Tastatur
+
+- Rechtes Pedal, Leertaste, Bild ab oder Pfeil rechts: **Start** und **Stopp**. Linkes Pedal, Bild auf oder Pfeil links: **noch einmal von vorn**, auch wenn gerade die Auswertung offen ist.
+- Das Pedal wird in den Bluetooth-Einstellungen des Geräts gekoppelt. Im Reiter **Noten** blättert es wie bisher.
+
+### Stimmgerät über den Noten
+
+- Oben im Stück auf die **Stimmgabel** tippen. Einstimmen und Referenzton gelten gleich für das Instrument des Stücks. **Zurück zu den Noten** schließt es.
+
+### Heute 10 Minuten
+
+- Tablet und PC: oben im Stück **Heute 10 min**. Handy: Menü ⋮, dann **Heute 10 Minuten üben**. Auch im Menü ⋯ der Stückeliste und eines Übeabschnitts.
+- Stück oder gewählter Abschnitt steht dann im heutigen Übeplan. **Rückgängig** nimmt es wieder heraus, ändern lässt es sich im Übeplan.
 
 ### Tempowechsel, Fermaten und Triller
 
@@ -315,7 +331,7 @@ Wie am Tablet. Das Bedienfeld liegt unter den Noten und lässt sich scrollen. Zu
 
 1. Adresse in Chrome oder Edge öffnen. Rechts in der Adresszeile auf das Installationssymbol klicken.
 2. Tasten: Bild auf/ab und Pfeile blättern im Notenpult. Im Editor verschieben Pfeil hoch/runter die gewählte Note, **Strg+Z** macht rückgängig, **Entf** löscht.
-3. MusicXML-Dateien (MuseScore, Sibelius, Finale) über **Datei**.
+3. MusicXML-Dateien (MuseScore, Sibelius, Finale) über **Datei**. Danach **Gleich üben** oder **Erst prüfen** wählen.
 
 ## Gut zu wissen
 

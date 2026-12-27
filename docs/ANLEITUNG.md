@@ -76,6 +76,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 
 ## Zwei Seiten auf einem Foto
 
+- Alle Seiten stehen im Fenster in einer Reihe, seitlich schieben zeigt die übrigen.
 - Ein aufgeschlagenes Heft wird erkannt und in linke und rechte Seite geteilt. **Doch nur eine Seite** nimmt das zurück.
 - Ist es nicht eindeutig, fragt das Übetool nach. Von Hand: Seite antippen, **In zwei Seiten teilen**.
 - Vor dem Speichern steht ganz oben, wie viele Takte jede Seite ergeben hat. Sind zwei Seiten fast gleich, kommt ein Hinweis.
@@ -93,7 +94,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 1. Chorsatz wie gewohnt fotografieren. Das Übetool erkennt Sopran, Alt, Tenor und Bass, auch wenn zwei Stimmen in einer Zeile stehen. Die Namen stehen vor den Notenzeilen. Vor dem Speichern zeigt es, welche Stimmen es gefunden hat. Stimmt die Zahl nicht, unter **Andere Aufteilung der Notenzeilen** wählen, wie viele Zeilen gleichzeitig erklingen. Das geht ohne neues Foto.
 2. **Üben**, **Anhören**: Unter dem Reiter **Stimmen** tippst du auf deine Stimme und wählst **Hervorheben**, **Nur diese** oder **Weglassen** (die anderen begleiten dich). Deine Stimme ist in den Noten blau.
 3. **Klang**: Alle Stimmen spielen als **Klavier**. Mit einem Tipp auf **Gesang** wechselst du zu Sängerstimmen auf „a“.
-4. Jede Stimme hat einen eigenen Regler. Der Lautsprecher davor schaltet sie stumm. Das **Tempo** stellst du mit − und + neben **Start** ein, genauer unter **Tempo**. Alles geht auch während des Abspielens, dazu oben rechts auf das Reglersymbol tippen.
+4. Jede Stimme hat einen eigenen Regler. Der Lautsprecher davor schaltet sie stumm. Das **Tempo** stellst du mit − und + neben **Start** ein. Ein Tipp auf die Zahl (z. B. **♩ = 80**) öffnet die direkte Eingabe. Alles geht auch während des Abspielens, dazu oben rechts auf das Reglersymbol tippen.
 5. Klingt der Tenor eine Oktave zu hoch: **Experte**, bei der Stimme **Tonhöhe** auf **Oktave tiefer**. Dort wählst du auch den Klang einer einzelnen Stimme, zum Beispiel **Gesang auf a**, **Gesang auf u** oder ein Instrument.
 6. Zum Üben mit Bewertung: **Mit Bewertung** und dort deine Stimme wählen.
 
@@ -103,7 +104,7 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 ## Metronom
 
-1. **Metronom** öffnen, Tempo mit − und + oder dem Regler wählen oder mehrmals auf **Tempo tippen**. **Start**.
+1. **Metronom** öffnen, Tempo mit − und + oder dem Regler wählen, auf die große Zahl tippen und sie eingeben oder mehrmals auf **Tempo tippen**. **Start**.
    **Ohne Takt** (bei Taktart): lauter gleiche Schläge ohne Betonung.
 2. Taktart und Rhythmus antippen. Die Kreise oben sind die Schläge: Antippen wechselt zwischen betont, normal, leise und stumm.
 3. Unter **So zeigt es den Takt** Klick, Blitz, Vibration und Laufbalken frei kombinieren. Der Laufbalken füllt den ganzen Bildschirm.
@@ -116,7 +117,8 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 ## Bedienleiste beim Üben
 
-1. Immer sichtbar: **Anhören** oder **Mit Bewertung**, die Takte, **Start**, Tempo mit − und + (Fünferschritte) und Wiederholen (Pfeile).
+1. Immer sichtbar: **Anhören** oder **Mit Bewertung**, die Takte, **Start**, Tempo mit − und + (Fünferschritte) oder durch Tippen auf die Zahl und Wiederholen (Pfeile).
+   **Schlag wählen**, bei jeder Taktart und auch während des Spielens: Reiter **Tempo**, Zeile **Ein Schlag ist**, zum Beispiel 3/4 **in 3** oder **in 1**, 4/4 **in 4**, **in 2** oder **in 1**, 6/8 **in 6**, **in 2** oder **in 1**. Tempozahl, Klick und Einzählen gelten dann für diesen Schlag. Das Spieltempo bleibt beim Umstellen ungefähr gleich (auf ganze Zahlen gerundet), danach auf die Tempozahl tippen und das neue Tempo eingeben. In 1 werden zwei Takte vorgezählt. Bei **Mit Bewertung** steht die Auswahl unter **Stufen**.
 2. Darunter Reiter: **Stimmen**, **Takte**, **Tempo**, **Metronom**, **Mehr**. Antippen öffnet, nochmal antippen schließt. So bleibt der Platz den Noten.
 3. Mit Bewertung heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
 4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten.

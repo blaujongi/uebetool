@@ -1,4 +1,4 @@
-# Prüfstand Version 0.18.0 (26.12.2026)
+# Prüfstand Version 0.19.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.19.0
+
+- **Fenster „Noten aus Foto oder PDF“** passt auf einen Bildschirm: Seiten in einer Reihe, Nächste Seite, Galerie und PDF nebeneinander, **Fertig** immer unten sichtbar. Gemessen in sechs Zuständen bei 384×763, 360×640, 1096×1752 und 1560×780, alle Knöpfe mindestens 44 Pixel (`tests/e2e/fotodialog.mjs`). Handy quer nicht gemessen.
+- **Tempo als Zahl**: Tippen auf die Tempozahl beim Üben (Startzeile und Reiter Tempo) und im Metronom öffnet die Eingabe. Gilt sofort, auch während des Spielens (`tests/e2e/tempozahl.mjs`).
+- **Schlag wählbar** bei jeder Taktart (Reiter Tempo, bei Bewertung Stufen): Viertel, Halbe, punktierte Werte, ganzer Takt. Tempo, Eingabe, Klick, Einzählen, Steigerung und Übeprogramm beziehen sich darauf, gespeichert wird weiter in Vierteln. Gemessen: 3/4 in 1 = 80 ergibt alle 0,750 s einen Klick; 4/4, 6/8 und 7/8 in 1 = 40 alle 1,500 s (`tests/e2e/schlag.mjs`, `tests/unit/schlag.test.mjs`). Bei 6/8, 5/8, 2/2 und ähnlichen zeigt das Tempo jetzt gleich den Schlag statt der Viertel, klingt aber wie bisher.
 
 ## Neu in 0.18.0
 

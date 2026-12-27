@@ -125,15 +125,24 @@ function loudness(notes, part, bars, lens) {
   for (const n of notes) { let s = null; for (const x of segs) if (x.at <= n.on) s = x; n.level = s ? (n.on >= s.to ? s.b : s.a + ((s.b - s.a) * (n.on - s.at)) / (s.to - s.at)) : DYN_LEVEL.mf; for (const m of marks) if (Math.abs(m.at - n.on) < 2) { if (m.once) n.level = Math.max(n.level, m.once); if (m.hit) n.level = m.hit; } if (n.accent) n.level = Math.min(1, n.level + 0.12); }
 }
 
-/** Grundpuls: Vielfaches einer Viertel. mode 'auto' | 'q' | 'h' (Alla breve) */
+/** Namen der Schläge nach ihrer Länge in Vierteln */
+export const BEAT_NAME = { 0.25: 'Sechzehntel', 0.5: 'Achtel', 0.75: 'punktierte Achtel', 1: 'Viertel', 1.5: 'punktierte Viertel', 2: 'Halbe', 3: 'punktierte Halbe', 4: 'Ganze', 6: 'punktierte Ganze' };
+/** Grundpuls: Vielfaches einer Viertel. mode 'auto' | 'q' (Viertel) | 'h' (Halbe) | 'n' (Nenner der Taktart) | 'd' (drei Nenner) | 'bar' (ganzer Takt, „in 1“); passt die Wahl nicht zur Taktart, gilt 'auto' */
 export function pulse(time, mode = 'auto') {
-  const beat = (PPQ * 4) / time.bt;
+  const beat = (PPQ * 4) / time.bt; const own = (ticks) => ({ ticks, name: BEAT_NAME[ticks / PPQ] || 'Takte', q: ticks / PPQ });
+  if (mode === 'bar') return own(beat * time.b); if (mode === 'n') return own(beat); if (mode === 'd' && time.b % 3 === 0 && time.b > 3) return own(beat * 3);
   if (mode === 'h' && canAllaBreve(time)) return { ticks: PPQ * 2, name: 'Halbe', q: 2 };
-  if (mode === 'q' && time.bt !== 8) return { ticks: PPQ, name: 'Viertel', q: 1 };
+  if (mode === 'q' && time.bt <= 4) return { ticks: PPQ, name: 'Viertel', q: 1 };
   if (time.bt >= 8 && time.b % 3 === 0 && time.b > 3) return { ticks: beat * 3, name: time.bt === 8 ? 'punktierte Viertel' : 'punktierte Achtel', q: (beat * 3) / PPQ };
   if (time.bt === 2) return { ticks: PPQ * 2, name: 'Halbe', q: 2 };
   if (time.bt === 4) return { ticks: PPQ, name: 'Viertel', q: 1 };
   return { ticks: beat, name: time.bt === 8 ? 'Achtel' : time.bt === 16 ? 'Sechzehntel' : 'Schlag', q: beat / PPQ };
+}
+/** Mögliche Schläge einer Taktart, vom kürzesten zum ganzen Takt: [{mode, q, name, n}], n Schläge je Takt */
+export function beatChoices(time) {
+  const full = (PPQ * 4 * time.b) / time.bt; const out = [];
+  for (const mode of time.bt <= 4 ? ['q', 'n', 'd', 'h', 'bar'] : ['n', 'd', 'bar']) { if (mode === 'h' && !canAllaBreve(time)) continue; if (mode === 'd' && (time.b % 3 || time.b <= 3)) continue; const p = pulse(time, mode); const n = full / p.ticks; if (Number.isInteger(n) && !out.some((x) => x.q === p.q)) out.push({ mode, q: p.q, name: p.name, n }); }
+  return out.sort((a, b) => a.q - b.q);
 }
 export const canAllaBreve = (time) => (time.bt === 4 && time.b % 2 === 0) || time.bt === 2;
 export const canAccent13 = (time, mode) => {
@@ -141,14 +150,15 @@ export const canAccent13 = (time, mode) => {
   return n === 4;
 };
 /** Taktarten wie 5/8, 7/8, 8/8, 5/4 oder 7/4, die aus Gruppen bestehen und eine wählbare Zählweise haben */
-export const groupChoices = (time, mode = 'auto') => { if (mode === 'h' && canAllaBreve(time)) return []; if (time.bt === 4 && time.b !== 6) return accentGroups(time.b, 4); return time.bt >= 8 && time.b > 4 && time.b % 3 ? groupings(time.b, time.bt).filter((g) => g.some((x) => x > 1)) : []; };
+export const groupChoices = (time, mode = 'auto') => { if (mode === 'bar' || (mode === 'h' && canAllaBreve(time)) || (mode === 'd' && time.b % 3 === 0)) return []; if (time.bt === 4 && time.b !== 6) return accentGroups(time.b, 4); return time.bt >= 8 && time.b > 4 && time.b % 3 ? groupings(time.b, time.bt).filter((g) => g.some((x) => x > 1)) : []; };
+const time3 = (t) => t.bt >= 8 && t.b > 3 && t.b % 3 === 0;
 /** Metronomschläge einer Taktfolge. accent: 'one' | '13' | 'equal'; grp: gewählte Zählweise je Taktart, zum Beispiel {'7/8': '2+2+3'}. level: 3 Taktanfang, 2 Schlag oder Gruppenanfang, 1 Unterteilung */
 export function clicks(bars, mode = 'auto', accent = 'one', grp = {}) {
   const out = [];
   bars.forEach((bar, bi) => {
     const p = pulse(bar.time, mode); const full = (PPQ * 4 * bar.time.b) / bar.time.bt;
     // Beim Auftakt zählt der Puls vom Taktende rückwärts.
-    const G = accent === 'equal' ? [] : groupChoices(bar.time, mode); const g = G.find((x) => x.join('+') === grp?.[`${bar.time.b}/${bar.time.bt}`]) || G[0]; const lv = g && accentLevels(g);
+    const G = accent === 'equal' ? [] : groupChoices(bar.time, mode); const g = G.find((x) => x.join('+') === grp?.[`${bar.time.b}/${bar.time.bt}`]) || G[0] || (mode === 'n' && accent !== 'equal' && time3(bar.time) ? Array(bar.time.b / 3).fill(3) : null); const lv = g && accentLevels(g);
     const off = bar.pickup && bar.len < full ? full - bar.len : 0;
     for (let k = 0; k * p.ticks < off + bar.len - 1; k++) {
       const at = k * p.ticks - off; if (at < 0) continue;

@@ -21,7 +21,7 @@ export class Player {
   }
   levels(mix) { const k = Math.min(1, 1.5 / Math.sqrt(mix.length)); for (const c of mix) { const x = this.ch?.get(c.id); if (x) setVolume(x.bus, c.gain * Math.sqrt(k)); } }
   countSeg(at) {
-    const b = this.o.tl.bars[0]; const full = (PPQ * 4 * b.time.b) / b.time.bt; const len = b.pickup && b.len < full ? 2 * full - b.len : full;
+    const b = this.o.tl.bars[0]; const full = (PPQ * 4 * b.time.b) / b.time.bt; const two = full / pulse(b.time, this.o.click.pulse).ticks < 2; /* „in 1“: ein Schlag allein gibt kein Tempo vor */ const len = b.pickup && b.len < full ? 2 * full - b.len : two ? 2 * full : full;
     const list = clicks([{ start: 0, len: full, time: b.time }, ...(len > full ? [{ start: full, len: full, time: b.time }] : [])], this.o.click.pulse, this.o.click.accent, this.o.click.grp).filter((c) => c.on < len - 1);
     return { type: 'count', start: at, len, clicks: list, time: b.time };
   }
@@ -54,6 +54,8 @@ export class Player {
     this.until = Math.max(this.until, hor); this.voices = this.voices.filter((v) => v.end + 0.2 > now);
   }
   shift(d) { const s = this.clock.segs[this.clock.segs.length - 1]; const at = this.until; const q = this.clock.ticks(at) / PPQ; const b = this.clock.bpm(at); const left = Math.max(0, s.T - (at - s.t0)); this.clock.segs.push({ t0: at, q0: q, a: 1e-6, b: 1e-6, T: 0 }, { t0: at + d, q0: q, a: b, b: s.b, T: left }); this.until = at + d; }
+  /** Geänderter Schlag oder Akzent gilt ab dem nächsten noch nicht geplanten Klick */
+  reclick() { if (!this.running) return; const c = this.o.click; for (const s of this.segs.slice(this.qi)) if (s.type === 'pass') { s.clicks = clicks(s.tl.bars, c.pulse, c.accent, c.grp); const i = s.clicks.findIndex((x) => this.clock.time(s.start + x.on) >= this.until - 1e-6); s.c = i < 0 ? s.clicks.length : i; } }
   /** Tempo ab dem noch nicht geplanten Zeitpunkt ändern; Position bleibt stetig */
   setTempo(bpm) { this.o.bpm = bpm; this.o.ramp = null; if (!this.running) return; this.clock.set(this.until, bpm); this.retime(); }
   startRamp(from, to, sec) { this.o.ramp = { from, to, sec }; if (!this.running) return; this.clock.set(this.until, to, from, sec); this.retime(); }
@@ -66,5 +68,3 @@ export class Player {
   }
   stop(done = false) { this.stopped = true; if (!this.running) return; this.running = false; clearInterval(this.timer); this.voices.forEach((v) => v.stop()); this.voices = []; this.lock?.release?.(); this.o.onStop?.(done); }
 }
-/** Anzeige des hörbaren Pulses, z. B. „= 60 Halbe“ */
-export const pulseInfo = (time, mode, bpm) => { const p = pulse(time, mode); return p.q === 1 ? null : `${Math.round((bpm / p.q) * 10) / 10}`.replace('.', ',') + ` ${p.name}/min`; };

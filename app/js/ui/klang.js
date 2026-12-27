@@ -15,7 +15,7 @@ export function defaultTones(id, profile, strings) {
   const t = profile?.test; return t ? [t.tief, t.mittel, t.hoch].map((x, reg) => ({ midi: x[0], reg })) : [60, 69, 77].map((midi, reg) => ({ midi, reg }));
 }
 /**
- * o: { id(), profile(), strings() | null, name(midi), pitch(), cfg(), options: [[id, Name]], choose(id) }
+ * o: { extra(): Knopf „Transponiert“ oder null, id(), profile(), strings() | null, name(midi), pitch(), cfg(), options: [[id, Name]], choose(id) }
  * Alles Gemessene liegt je Instrument in der Einstellung „klang:…“ und wird nach jedem Ton gespeichert.
  */
 export function klangView(o) {
@@ -108,7 +108,7 @@ export function klangView(o) {
     if (r === 'eigen') { const v = await prompt2('Eigene Bezeichnung', 'zum Beispiel Bogen oder Blattschraube', D.word || ''); if (!v) return; D.word = v.slice(0, 20); } D.kind = r; await save(); draw();
   }
   function draw() {
-    if (!D) return; if (mic && view !== 'ton') stopMic(); sessionStorage.setItem('klangAnsicht', view); const go = (v) => { if (v === view && !open) return; view = v; open = null; draw(); }; fill(el, h('div.row.nw.kkopf', select('', o.options, o.id(), o.choose), view === 'ton' ? null : h('button', { onclick: askKind }, kind()[1], h('span', { 'aria-hidden': 'true' }, ' ▾'))), open && !wide() ? null : seg([['ton', 'Ein Ton'], ['vgl', 'Vergleich'], ['rang', 'Rangliste']], view, go), ...[view === 'ton' ? toneView() : view === 'vgl' ? compareView() : rankView()].flat(9)); el.querySelector('.kkopf select')?.setAttribute('aria-label', 'Instrument');
+    if (!D) return; if (mic && view !== 'ton') stopMic(); sessionStorage.setItem('klangAnsicht', view); const go = (v) => { if (v === view && !open) return; view = v; open = null; draw(); }; fill(el, h('div.row.nw.kkopf', select('', o.options, o.id(), o.choose), view === 'ton' ? null : h('button', { onclick: askKind }, kind()[1], h('span', { 'aria-hidden': 'true' }, ' ▾')), o.extra()), open && !wide() ? null : seg([['ton', 'Ein Ton'], ['vgl', 'Vergleich'], ['rang', 'Rangliste']], view, go), ...[view === 'ton' ? toneView() : view === 'vgl' ? compareView() : rankView()].flat(9)); el.querySelector('.kkopf select')?.setAttribute('aria-label', 'Instrument');
   }
   let W = innerWidth; const onsize = () => { if (innerWidth !== W) { W = innerWidth; if (!document.querySelector('dialog[open]')) draw(); } }; addEventListener('resize', onsize);
   return { el, load, leave: stopMic, close: () => { closed = true; removeEventListener('resize', onsize); stopMic(); } };

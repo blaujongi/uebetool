@@ -304,6 +304,8 @@ Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne
 4. **Ursachen finden**: Bei gewähltem **Instrument** stehen unter der Aufzeichnung Auffälligkeiten mit Maßnahmen, zum Beispiel dem Weg des Stimmzugs in Millimetern.
 5. **Kammerton** a′: 443 Hz, bei Gitarre und Ukulele 440 Hz, mit − und + änderbar. Die 443 Hz gelten auch für Wiedergabe und Bewertung.
 
+**Tonnamen:** Das Stimmgerät zeigt klingende Töne. Bei transponierenden Instrumenten (zum Beispiel Klarinette, Trompete, Horn, Saxophon) steht neben dem Instrument **Transponiert**: Dann heißen die Töne wie in deinen Noten, der klingende Ton steht klein darunter. Beispiel Klarinette in B: Du greifst h′, angezeigt wird a′, mit **Transponiert** h′.
+
 ### Klang: Obertöne zeigen und Blätter vergleichen
 
 Reiter **Klang** im Stimmgerät, oben das Instrument wählen.

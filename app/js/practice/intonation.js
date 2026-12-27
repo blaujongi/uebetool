@@ -1,5 +1,6 @@
 // Intonationsanalyse: sucht in gemessenen Tönen nach Mustern und schlägt Maßnahmen vor. Reine Rechnung ohne Oberfläche.
 // Vorzeichen: Cent > 0 = zu hoch. m = klingender MIDI-Ton, w = notierter MIDI-Ton.
+import { midiName } from '../core/model.js';
 
 const C = 346000; // Schallgeschwindigkeit in mm/s bei rund 25 °C Luft im Instrument
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
@@ -52,10 +53,10 @@ export const SOURCES = [
 const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const WOOD = {
   klarinette: { len: (w, m) => C / (4 * hz(w >= 71 ? m - 19 : m)), part: 'Birne', max: 3, loud: -1, spots: [
-    { name: 'Kurze Griffe g′ bis b′', w: R(67, 70), dir: 1, fix: { 1: ['Zusätzlich Finger der rechten Hand schließen (Resonanzgriff), zum Beispiel Ring- und Mittelfinger rechts, bis der Ton passt.', 'Bleiben nur diese Töne zu hoch, die Birne {mm} mm herausziehen und die übrigen Töne danach neu prüfen. Kurze Griffe reagieren am stärksten auf die Birne.'], '-1': ['Birne ganz hineinschieben und auf den Resonanzgriff verzichten.', 'Blatt prüfen: Ein zu leichtes Blatt lässt die kurzen Griffe absinken.'] } },
-    { name: 'Tiefes e und h′ (alle Löcher geschlossen)', w: [52, 71], dir: 0, fix: { 1: ['Becher {mm} mm herausziehen. Das wirkt fast nur auf diese beiden Töne.'], '-1': ['Becher ganz hineinschieben, mehr Luft stützen und den Ansatz nicht nachgeben lassen.'] } },
-    { name: 'Unterstück: fis bis cis′ und cis″ bis gis″', w: [...R(54, 61), ...R(73, 80)], dir: 0, fix: { 1: ['Verbindung zwischen Ober- und Unterstück {mm} mm herausziehen, wenn die Töne der linken Hand bereits stimmen.', 'Einzelne Töne mit den Fingern dicht über den nächsten Löchern abschatten.'], '-1': ['Ober- und Unterstück ganz zusammenschieben und dafür lieber die Birne etwas ziehen.'] } },
-    { name: 'Hohe Lage ab cis‴', w: R(85, 98), dir: 0, fix: { 1: ['Rachen weiter öffnen (Vokal „o“), Druck auf das Blatt verringern und einen Ersatzgriff probieren.'], '-1': ['Zunge höher (Vokal „i“), Luft schneller führen und einen Ersatzgriff probieren.'] } }] },
+    { name: 'Kurze Griffe {67} bis {70}', w: R(67, 70), dir: 1, fix: { 1: ['Zusätzlich Finger der rechten Hand schließen (Resonanzgriff), zum Beispiel Ring- und Mittelfinger rechts, bis der Ton passt.', 'Bleiben nur diese Töne zu hoch, die Birne {mm} mm herausziehen und die übrigen Töne danach neu prüfen. Kurze Griffe reagieren am stärksten auf die Birne.'], '-1': ['Birne ganz hineinschieben und auf den Resonanzgriff verzichten.', 'Blatt prüfen: Ein zu leichtes Blatt lässt die kurzen Griffe absinken.'] } },
+    { name: '{52} und {71} (alle Löcher geschlossen)', w: [52, 71], dir: 0, fix: { 1: ['Becher {mm} mm herausziehen. Das wirkt fast nur auf diese beiden Töne.'], '-1': ['Becher ganz hineinschieben, mehr Luft stützen und den Ansatz nicht nachgeben lassen.'] } },
+    { name: 'Unterstück: {54} bis {61} und {73} bis {80}', w: [...R(54, 61), ...R(73, 80)], dir: 0, fix: { 1: ['Verbindung zwischen Ober- und Unterstück {mm} mm herausziehen, wenn die Töne der linken Hand bereits stimmen.', 'Einzelne Töne mit den Fingern dicht über den nächsten Löchern abschatten.'], '-1': ['Ober- und Unterstück ganz zusammenschieben und dafür lieber die Birne etwas ziehen.'] } },
+    { name: 'Hohe Lage ab {85}', w: R(85, 98), dir: 0, fix: { 1: ['Rachen weiter öffnen (Vokal „o“), Druck auf das Blatt verringern und einen Ersatzgriff probieren.'], '-1': ['Zunge höher (Vokal „i“), Luft schneller führen und einen Ersatzgriff probieren.'] } }] },
   oboe: { len: null, part: null, loud: -1, spots: [
     { name: 'Tiefe Lage b bis f′', w: R(58, 65), dir: -1, fix: { '-1': ['Rohr etwas weiter in den Mund nehmen, Lippen runder schließen und leiser spielen. Mundraum offen lassen.'], 1: ['Rohr etwas weiter herausnehmen und Kiefer senken.'] } },
     { name: 'Halbloch-Töne cis″, d″, es″', w: [73, 74, 75], dir: 1, fix: { 1: ['Kiefer senken und das Rohr ein kleines Stück aus dem Mund rollen.', 'Halbloch weniger weit öffnen. Hilft das nicht, die Einstellung der Halblochklappe prüfen lassen.'], '-1': ['Rohr etwas hineinrollen, Halbloch vollständig öffnen.'] } },
@@ -75,14 +76,17 @@ const WOOD = {
     { name: 'fis und fis′', w: [54, 66], dir: 1, fix: { 1: ['Halbloch weiter öffnen und das Rohr weich polstern, nicht mit den Lippen zusammendrücken.'], '-1': ['Mehr Luft stützen.'] } },
     { name: 'g', w: [55], dir: 1, fix: { 1: ['Resonanzklappe (kleiner Finger links) hinzunehmen.'], '-1': ['Resonanzklappe weglassen und mehr stützen.'] } }] },
   sax: { len: (w, m) => C / (2 * hz(w >= 74 ? m - 12 : m)), part: 'Mundstück', max: 8, loud: -1, spots: [
-    { name: 'cis″ (ohne Finger)', w: [73], dir: -1, fix: { '-1': ['Zunge höher (Vokal „i“), Luft schneller führen und einen Resonanz- oder Ersatzgriff probieren.'], 1: ['Zunge tiefer, Vokal „o“.'] } },
-    { name: 'd″, es″, e″ (mit Oktavklappe)', w: [74, 75, 76], dir: 1, fix: { 1: ['Zunge tiefer, Mundraum weiter (Vokal „o“). Bei langen Tönen einen tieferen Ersatzgriff nehmen, zum Beispiel ohne tiefe Klappen gegenprüfen.'], '-1': ['Oktavklappe und Polster auf Dichtheit prüfen.'] } },
-    { name: 'Palmklappen d‴ bis f‴', w: R(86, 89), dir: 1, fix: { 1: ['Nicht beißen, Kiefer senken, Vokal „o“. Tiefere Ersatzgriffe probieren.'], '-1': ['Luft schneller führen, Blattstärke prüfen.'] } }] },
+    { name: '{73} (ohne Finger)', w: [73], dir: -1, fix: { '-1': ['Zunge höher (Vokal „i“), Luft schneller führen und einen Resonanz- oder Ersatzgriff probieren.'], 1: ['Zunge tiefer, Vokal „o“.'] } },
+    { name: '{74}, {75}, {76} (mit Oktavklappe)', w: [74, 75, 76], dir: 1, fix: { 1: ['Zunge tiefer, Mundraum weiter (Vokal „o“). Bei langen Tönen einen tieferen Ersatzgriff nehmen, zum Beispiel ohne tiefe Klappen gegenprüfen.'], '-1': ['Oktavklappe und Polster auf Dichtheit prüfen.'] } },
+    { name: 'Palmklappen {86} bis {89}', w: R(86, 89), dir: 1, fix: { 1: ['Nicht beißen, Kiefer senken, Vokal „o“. Tiefere Ersatzgriffe probieren.'], '-1': ['Luft schneller führen, Blattstärke prüfen.'] } }] },
 };
 WOOD.altsax = WOOD.sax; WOOD.tenorsax = WOOD.sax;
 
-/** Kurze Übersicht der typischen Stellen für ein Instrument */
-export function knowledge(id) {
+/** {71} in einem Stellennamen ist ein notierter MIDI-Ton; nm(w) liefert den Tonnamen für die Anzeige */
+const spotName = (s, nm) => s.name.replace(/\{(\d+)\}/g, (_, w) => nm(+w));
+
+/** Kurze Übersicht der typischen Stellen für ein Instrument. nm: notierter MIDI-Ton → Tonname */
+export function knowledge(id, nm = midiName) {
   if (BRASS[id]) {
     const b = BRASS[id]; const out = [
       ['5. Naturton', 'von Natur aus etwa 14 Cent zu tief', b.slide ? 'Zug etwas kürzer nehmen als sonst.' : 'Ansatz etwas fester oder einen Ersatzgriff nehmen.'], ['6. Naturton', 'rechnerisch 2 Cent, bei vielen Instrumenten deutlich zu hoch', b.slide ? 'Zug etwas weiter hinaus.' : 'Ansatz lockern, Vokal „o“, Ersatzgriff.'], ['7. Naturton', 'etwa 31 Cent zu tief', b.slide ? 'Zug deutlich kürzer, Töne auf der 1. Position damit meiden.' : 'Nicht verwenden.']];
@@ -92,7 +96,7 @@ export function knowledge(id) {
     out.push(['Dämpfer', 'hebt die Tonhöhe meist an', 'Mit Dämpfer neu stimmen.'], ['Wärme', 'rechnerisch rund 3 Cent höher je Grad wärmerer Luft im Instrument', 'Erst warm spielen, dann stimmen.']); return out;
   }
   const s = WOOD[id]; if (!s) return id === 'gesang' ? [['Lange Töne', 'sinken häufig ab, wenn die Atemstütze nachlässt', 'Kürzere Phrasen, Atmung vorher planen, Ton innerlich weiterwachsen lassen.'], ['Abwärtsschritte', 'werden oft zu groß', 'Abwärts bewusst kleine Schritte singen und mit dem Referenzton prüfen.']] : [];
-  return [...s.spots.map((x) => [x.name, x.dir > 0 ? 'meist zu hoch' : x.dir < 0 ? 'meist zu tief' : 'je nach Instrument verschieden', x.fix[x.dir || 1].map((t) => t.replace('{mm}', '1')).join(' ')]), ['Lautstärke', s.loud > 0 ? 'laut wird höher, leise wird tiefer' : 'laut wird tiefer, leise wird höher', s.loud > 0 ? 'Laut den Luftstrahl tiefer richten, leise höher.' : 'Laut den Ansatz stützen, leise den Druck auf das Blatt verringern.'], ['Wärme', 'rechnerisch rund 3 Cent höher je Grad wärmerer Luft im Instrument', 'Erst warm spielen, dann stimmen.']];
+  return [...s.spots.map((x) => [spotName(x, nm), x.dir > 0 ? 'meist zu hoch' : x.dir < 0 ? 'meist zu tief' : 'je nach Instrument verschieden', x.fix[x.dir || 1].map((t) => t.replace('{mm}', '1')).join(' ')]), ['Lautstärke', s.loud > 0 ? 'laut wird höher, leise wird tiefer' : 'laut wird tiefer, leise wird höher', s.loud > 0 ? 'Laut den Luftstrahl tiefer richten, leise höher.' : 'Laut den Ansatz stützen, leise den Druck auf das Blatt verringern.'], ['Wärme', 'rechnerisch rund 3 Cent höher je Grad wärmerer Luft im Instrument', 'Erst warm spielen, dann stimmen.']];
 }
 
 const mm = (x) => { const r = x < 10 ? Math.max(0.5, Math.round(x * 2) / 2) : Math.round(x); return String(r).replace('.', ','); };
@@ -133,7 +137,7 @@ export function analyse(id, data, { name = (m) => String(m) } = {}) {
     const same = (x) => usable.filter((y) => y.info.d === x.info.d && y.info.side === x.info.side && y.info.h !== x.info.h && !odd(y)); for (const h of [5, 6, 3, 8, 9, 12, 2]) { const g = usable.filter((x) => x.info.h === h); const cnt = g.reduce((a, x) => a + x.n, 0); if (g.length < 2 || cnt < 3) continue; const v = med(g.map((x) => x.c - (same(x).length ? med(same(x).map(rest)) : base))); if (Math.abs(v) < 8) continue; g.forEach((x) => covered.add(x.m)); push({ key: 'h' + h, x: v, title: `${h}. Naturton ${ct(v)}`, why: `Betrifft ${names(g)}.${h === 5 || h === 10 ? ' Dieser Naturton liegt von Natur aus 14 Cent zu tief.' : h === 6 ? ' Dieser Naturton ist bei vielen Instrumenten zu hoch.' : ''}`, fix: B.slide ? [`Auf diesem Naturton den Zug ${mm(slideMm(B.f0, 1, v))} mm ${v > 0 ? 'weiter hinausschieben' : 'weiter einziehen'} als gewohnt.${v < 0 ? ' Auf der 1. Position geht das nicht, dort hilft nur der Ansatz oder eine Ersatzposition.' : ''}`] : [v > 0 ? 'Ansatz lockern, Unterkiefer senken, Vokal „o“ denken und mehr Luft geben.' : 'Mundwinkel fester, Vokal „i“ denken und die Luft schneller führen.', 'Ersatzgriff über den nächsten Naturton probieren, zum Beispiel 1+2 statt leer oder 3 statt 1+2.', ...(B.horn ? [v > 0 ? 'Rechte Hand etwas weiter schließen.' : 'Rechte Hand etwas weiter öffnen.'] : [])] }); }
   } else if (W) {
     const mmPer = W.len ? med(notes.map((x) => W.len(x.w, x.m) * (Math.abs(2 ** (base / 1200) - 1)))) : 0; main('Mittel aller gemessenen Töne', mmPer, W.part);
-    for (const s of W.spots) { const g = notes.filter((x) => s.w.includes(x.w)); const cnt = g.reduce((a, x) => a + x.n, 0); const others = notes.filter((x) => !s.w.includes(x.w)); if (!g.length || cnt < 2 || others.length < 2) continue; const v = med(g.map((x) => x.c)) - med(others.map((x) => x.c)); if (Math.abs(v) < 6) continue; g.forEach((x) => covered.add(x.m)); const sg = v > 0 ? 1 : -1; const way = W.len ? Math.min(W.max, W.len(g[0].w, g[0].m) * (2 ** (Math.abs(v) / 1200) - 1)) : 1; push({ key: s.name, x: v, title: `${s.name}: ${ct(v)}`, why: `${cnt} Messungen auf ${names(g)}, verglichen mit den übrigen Tönen.${s.dir === sg ? ' Das ist eine bekannte Eigenheit dieses Instruments.' : s.dir ? ' Üblich wäre die andere Richtung. Prüfe zuerst Dichtheit, Blatt oder Rohr.' : ''}`, fix: s.fix[sg].map((t) => t.replace('{mm}', mm(way))) }); }
+    for (const s of W.spots) { const g = notes.filter((x) => s.w.includes(x.w)); const cnt = g.reduce((a, x) => a + x.n, 0); const others = notes.filter((x) => !s.w.includes(x.w)); if (!g.length || cnt < 2 || others.length < 2) continue; const v = med(g.map((x) => x.c)) - med(others.map((x) => x.c)); if (Math.abs(v) < 6) continue; g.forEach((x) => covered.add(x.m)); const sg = v > 0 ? 1 : -1; const way = W.len ? Math.min(W.max, W.len(g[0].w, g[0].m) * (2 ** (Math.abs(v) / 1200) - 1)) : 1; push({ key: s.name, x: v, title: `${spotName(s, (w) => name(w + g[0].m - g[0].w))}: ${ct(v)}`, why: `${cnt} Messungen auf ${names(g)}, verglichen mit den übrigen Tönen.${s.dir === sg ? ' Das ist eine bekannte Eigenheit dieses Instruments.' : s.dir ? ' Üblich wäre die andere Richtung. Prüfe zuerst Dichtheit, Blatt oder Rohr.' : ''}`, fix: s.fix[sg].map((t) => t.replace('{mm}', mm(way))) }); }
   } else main('Mittel aller gemessenen Töne', 0, null);
   res.base = base;
   function main(why, way, part) {

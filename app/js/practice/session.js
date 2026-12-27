@@ -20,7 +20,7 @@ export class Session {
   segment(s) {
     if (s.type !== 'pass') return true;
     // Änderungen an Noten und Bewertung gelten ab hier, also ab dem nächsten vollständigen Durchlauf
-    const h = this.o.getHash(); if (h !== this.hash || this.dirty) { const t = this.o.getTimeline(); if (!t.notes.length) return true; this.tl = t; this.player.o.tl = t; s.tl = t; s.len = t.len; if (h !== this.hash) this.prog.resetStreak(); this.hash = h; this.dirty = false; this.o.ui.info('Geänderte Vorgaben gelten ab diesem Durchlauf.'); s.clicks = clicks(t.bars, this.o.click.pulse, this.o.click.accent); }
+    const h = this.o.getHash(); if (h !== this.hash || this.dirty) { const t = this.o.getTimeline(); if (!t.notes.length) return true; this.tl = t; this.player.o.tl = t; s.tl = t; s.len = t.w?.len ?? t.len; if (h !== this.hash) this.prog.resetStreak(); this.hash = h; this.dirty = false; this.o.ui.info('Geänderte Vorgaben gelten ab diesem Durchlauf.'); s.clicks = clicks(t.bars, this.o.click.pulse, this.o.click.accent); }
     if (this.nextRules) { this.rules = this.nextRules; this.nextRules = null; } this.rules ||= structuredClone(this.o.rules);
     this.queue ||= []; this.queue.push({ s, tl: s.tl, rules: structuredClone(this.rules), i: s.pass, state: 'wait', bpm: null, G: new RunningGrade(this.midi ? gradePoly : grade) }); return true;
   }
@@ -47,9 +47,9 @@ export class Session {
   tick() {
     if (!this.player.running) return; const { clock } = this.player; const now = A.ctx.currentTime - this.lat - 0.03; const ev = this.events(); const st = this.mic?.state; if (st) this.o.ui.level(st);
     for (const p of this.queue || []) {
-      const a = clock.time(p.s.start); const b = clock.time(p.s.start + p.tl.len); if (now < a - 0.25 || p.state === 'done') continue;
+      const a = clock.time(p.s.start); const b = clock.time(p.s.start + (p.tl.w?.len ?? p.tl.len)); if (now < a - 0.25 || p.state === 'done') continue;
       if (p.state === 'wait' && now >= a - 0.05) { p.state = 'run'; p.bpm = clock.bpm(a + 0.001) / this.q; this.o.ui.pass({ begin: true, i: p.i, bpm: p.bpm }); }
-      if (p.state !== 'run') continue; const beat = pulse(p.tl.bars[0].time, ['q', 'h'].includes(this.o.click.pulse) ? this.o.click.pulse : 'auto').ticks; const exp = expected(p.tl, (q) => clock.time(p.s.start + q), beat); const lo = a - 0.25; const hi = b + 0.25; const mine = ev.filter((e) => e.on > lo && e.on < hi && (!e.click || exp.some((x) => Math.abs(x.on - e.on) < 0.13 && x.midis.some((m) => Math.abs(m - e.midi) < 0.7)))); const final = now > b + 0.45;
+      if (p.state !== 'run') continue; const beat = pulse(p.tl.bars[0].time, ['q', 'h'].includes(this.o.click.pulse) ? this.o.click.pulse : 'auto').ticks; const exp = expected(p.tl, (q) => clock.time(p.s.start + (p.tl.w ? p.tl.w.at(q) : q)), beat); const lo = a - 0.25; const hi = b + 0.25; const mine = ev.filter((e) => e.on > lo && e.on < hi && (!e.click || exp.some((x) => Math.abs(x.on - e.on) < 0.13 && x.midis.some((m) => Math.abs(m - e.midi) < 0.7)))); const final = now > b + 0.45;
       const res = p.G.update(exp, mine, p.rules, final ? Infinity : now, this.midi ? undefined : { pitched: this.o.profile.pitched !== false, dur: this.o.profile.pitched !== false && !this.o.profile.decay, masked: this.o.profile.pitched === false, noise: this.noisy });
       p.last = res; this.o.ui.notes(p, res, exp); if (final) this.finish(p, res, exp, a, b);
     }

@@ -1,7 +1,9 @@
 import { A, audio, channel, setVolume, loadHits, loadSound, hit, playNote, outLatency } from './engine.js';
-import { TempoClock } from '../core/tempo.js'; import { clicks, pulse } from '../core/timeline.js'; import { PPQ } from '../core/model.js';
+import { TempoClock } from '../core/tempo.js'; import { clicks, pulse } from '../core/timeline.js'; import { PPQ } from '../core/model.js'; import { ornament } from '../core/course.js';
 const AHEAD = 0.2;
 /** Verstärkung zur Lautstärkestufe; mezzoforte entspricht 1 */
+/** Notierter Tick → gespielter Tick, wenn die Zeitachse einen Tempoverlauf hat */
+const at = (s, q) => s.start + (s.tl?.w ? s.tl.w.at(q) : q); const lenOf = (tl) => tl.w?.len ?? tl.len;
 const loud = (l = 0.6) => 0.34 + 1.1 * l;
 /**
  * Plant alle Klänge auf der Audiouhr. Abschnitte: 'count' (Einzählen) und 'pass' (Durchlauf).
@@ -30,7 +32,7 @@ export class Player {
     if (last?.type === 'pass' && o.gap) s = { type: 'pause', start: at, len: Math.round(((this.clock.bpm(this.clock.time(at)) * PPQ) / 60) * o.gap), clicks: [] };
     else if ((!last && o.countIn) || last?.type === 'pause') s = this.countSeg(at); else {
       if (last?.type === 'pass' && !o.loop) return null; if (this.finish) return null;
-      s = { type: 'pass', start: at, len: o.tl.len, pass: this.pass++, tl: o.tl, clicks: clicks(o.tl.bars, o.click.pulse, o.click.accent) };
+      s = { type: 'pass', start: at, len: lenOf(o.tl), pass: this.pass++, tl: o.tl, clicks: clicks(o.tl.bars, o.click.pulse, o.click.accent) };
     }
     s.t = this.clock.time(s.start); s.c = 0; s.n = 0; const r = o.onSegment?.(s, this);
     if (r === false) return null;
@@ -41,13 +43,14 @@ export class Player {
     if (!this.running) return; const { o, clock } = this; const now = A.ctx.currentTime; const hor = now + AHEAD; if (now - this.until > 0.6) { this.shift(now + 0.1 - this.until); } // nach Hintergrundpause weiterführen
     for (let guard = 0; guard < 8; guard++) {
       let s = this.segs[this.qi]; if (!s) { if (this.segs.length && clock.time(this.segs[this.segs.length - 1].start + this.segs[this.segs.length - 1].len) > hor) break; s = this.nextSeg(); if (!s) { const L = this.segs[this.segs.length - 1]; const e = L ? clock.time(L.start + L.len) : now; if (now > e + 0.15) this.stop(true); break; } }
-      for (; s.c < s.clicks.length; s.c++) { const c = s.clicks[s.c]; const t = clock.time(s.start + c.on); if (t >= hor) break; c.t = t; if (o.click.on || (s.type === 'count' && !o.click.visualOnly) || o.mode === 'metronom') this.voices.push(hit(o.click.kind, t, { strong: c.strong, vel: c.level === 1 ? 0.45 : 1 })); }
+      for (; s.c < s.clicks.length; s.c++) { const c = s.clicks[s.c]; const t = clock.time(at(s, c.on)); if (t >= hor) break; c.t = t; if (o.click.on || (s.type === 'count' && !o.click.visualOnly) || o.mode === 'metronom') this.voices.push(hit(o.click.kind, t, { strong: c.strong, vel: c.level === 1 ? 0.45 : 1 })); }
       if (s.type === 'pass') for (; s.n < s.tl.notes.length; s.n++) {
-        const n = s.tl.notes[s.n]; const C = n.ch === undefined ? null : this.ch?.get(n.ch); const set = C?.set || this.set; const up = C ? C.oct * 12 : 0; const bus = C?.bus || 'voice'; const t = clock.time(s.start + n.on); if (t >= hor) break; if (o.silent || o.mode === 'metronom') continue; 
+        const n = s.tl.notes[s.n]; const C = n.ch === undefined ? null : this.ch?.get(n.ch); const set = C?.set || this.set; const up = C ? C.oct * 12 : 0; const bus = C?.bus || 'voice'; const t = clock.time(at(s, n.on)); if (t >= hor) break; if (o.silent || o.mode === 'metronom') continue; 
         if (o.mode === 'rhythmus' || set?.perc) { this.voices.push(hit(o.mode === 'rhythmus' ? 'rhythm' : 'snare', t, { bus: o.mode === 'rhythmus' ? 'rhythm' : 'voice', vel: n.accent ? 1.5 : 1.1 })); continue; }
         n.grace.forEach((g, k) => { const gt = t - 0.09 * (n.grace.length - k); this.voices.push(playNote(set, g.midi + up, gt, gt + 0.085, { vel: 0.8 * loud(n.level), level: n.level, bus })); });
         const play = { staccato: 0.5, staccatissimo: 0.3, marcato: 0.8, portato: 0.75, tenuto: 0.98, legato: 1, plain: 0.93 }[n.art];
-        n.midis.forEach((m, k) => { const et = s.start + n.on + (set?.rel && n.art === 'plain' ? Math.max(n.durs[k] * play, n.durs[k] - PPQ * 0.12) : n.durs[k] * play); /* Gesang: nur kurz absetzen, auch nach langen Tönen */ const v = playNote(set, m + up, t, clock.time(et) + (n.art === 'legato' ? 0.02 : 0), { vel: (loud(n.level) * 0.9) / Math.sqrt(n.midis.length), level: n.level, legato: n.fromPrev, bus }); v.tick = et; this.voices.push(v); });
+        if (n.orn && n.midis.length === 1) { const end = clock.time(at(s, n.on + n.durs[0])); for (const [m, a, d] of ornament(n.orn, n.midis[0], (end - t) * (n.ferm ? 1 : Math.max(play, 0.9)), o.trill)) this.voices.push(playNote(set, m + up, t + a, t + a + d + 0.012, { vel: loud(n.level) * 0.85, level: n.level, legato: a > 0 || n.fromPrev, bus })); continue; }
+        n.midis.forEach((m, k) => { const et = at(s, n.on + (n.ferm ? n.durs[k] : set?.rel && n.art === 'plain' ? Math.max(n.durs[k] * play, n.durs[k] - PPQ * 0.12) : n.durs[k] * play)); /* Gesang: nur kurz absetzen, auch nach langen Tönen */ const v = playNote(set, m + up, t, clock.time(et) + (n.art === 'legato' ? 0.02 : 0), { vel: (loud(n.level) * 0.9) / Math.sqrt(n.midis.length), level: n.level, legato: n.fromPrev, bus }); v.tick = et; this.voices.push(v); });
       }
       if (s.c >= s.clicks.length && (s.type !== 'pass' || s.n >= s.tl.notes.length)) { if (clock.time(s.start + s.len) < hor) this.qi++; else break; } else break;
     }
@@ -57,7 +60,7 @@ export class Player {
   /** Geänderter Schlag oder Akzent gilt ab dem nächsten noch nicht geplanten Klick */
   /** Neue Gruppen je Takt, auch im laufenden Durchlauf */
   regroup(bars) { const g = new Map(bars.map((b) => [b.mi, b.grp])); for (const tl of new Set([this.o.tl, ...this.segs.map((s) => s.tl)])) for (const b of tl?.bars || []) if (g.has(b.mi)) b.grp = g.get(b.mi); this.reclick(); }
-  reclick() { if (!this.running) return; const c = this.o.click; for (const s of this.segs.slice(this.qi)) if (s.type === 'pass') { s.clicks = clicks(s.tl.bars, c.pulse, c.accent); const i = s.clicks.findIndex((x) => this.clock.time(s.start + x.on) >= this.until - 1e-6); s.c = i < 0 ? s.clicks.length : i; } }
+  reclick() { if (!this.running) return; const c = this.o.click; for (const s of this.segs.slice(this.qi)) if (s.type === 'pass') { s.clicks = clicks(s.tl.bars, c.pulse, c.accent); const i = s.clicks.findIndex((x) => this.clock.time(at(s, x.on)) >= this.until - 1e-6); s.c = i < 0 ? s.clicks.length : i; } }
   /** Tempo ab dem noch nicht geplanten Zeitpunkt ändern; Position bleibt stetig */
   setTempo(bpm) { this.o.bpm = bpm; this.o.ramp = null; if (!this.running) return; this.clock.set(this.until, bpm); this.retime(); }
   startRamp(from, to, sec) { this.o.ramp = { from, to, sec }; if (!this.running) return; this.clock.set(this.until, to, from, sec); this.retime(); }
@@ -65,7 +68,7 @@ export class Player {
   /** Hörbarer Zustand für Anzeige und Mitlaufmarke */
   pos(t = A.ctx.currentTime - outLatency()) {
     if (!this.running) return null; const q = this.clock.ticks(t); let s = null; for (const x of this.segs) if (x.start <= q + 1) s = x; if (!s) return { bpm: this.clock.bpm(t), before: true };
-    const tick = q - s.start; let c = null; for (const x of s.clicks) if (x.on <= tick + 1) c = x; const r = { seg: s, tick, bpm: this.clock.bpm(t), click: c, since: c ? this.clock.time(q) - this.clock.time(s.start + c.on) : 9 };
+    const w = s.type === 'pass' && s.tl.w; const tick = w ? w.inv(q - s.start) : q - s.start; let c = null; for (const x of s.clicks) if (x.on <= tick + 1) c = x; const r = { seg: s, tick, bpm: this.clock.bpm(t) * (w ? w.k(tick) : 1), click: c, since: c ? this.clock.time(q) - this.clock.time(at(s, c.on)) : 9 };
     if (s.type === 'pass') { const bars = s.tl.bars; r.bi = bars.findIndex((b) => tick < b.start + b.len); if (r.bi < 0) r.bi = bars.length - 1; r.bar = bars[r.bi]; } return r;
   }
   stop(done = false) { this.stopped = true; if (!this.running) return; this.running = false; clearInterval(this.timer); this.voices.forEach((v) => v.stop()); this.voices = []; this.lock?.release?.(); this.o.onStop?.(done); }

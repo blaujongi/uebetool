@@ -67,11 +67,11 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
         } else if (x.tag === 'print') {
           if (mi && x.attrs['new-page'] === 'yes') M.page = true; else if (mi && x.attrs['new-system'] === 'yes') M.sys = true;
         } else if (x.tag === 'backup') { pos -= ((x.num('duration') || 0) * PPQ) / div; } else if (x.tag === 'forward') { pos += ((x.num('duration') || 0) * PPQ) / div; } else if (x.tag === 'direction' || x.tag === 'sound') {
-          const snd = x.tag === 'sound' ? x : x.get('sound');
+          const later = () => { const at = Math.round(pos + ((x.num('offset') || 0) * PPQ) / div); return at > 0 ? { at } : {}; }; const snd = x.tag === 'sound' ? x : x.get('sound');
           if (snd) {
             const a = snd.attrs;
             if (a.dacapo === 'yes') M.jump = 'dc'; if (a.dalsegno) M.jump = 'ds'; if (a.fine) M.fine = true; if (a.tocoda) M.toCoda = true; if (a.segno) M.segno = true; if (a.coda) M.coda = true;
-            if (a.tempo && !M.tempo) M.tempo = { bpm: Math.round(+a.tempo) };
+            if (a.tempo && !M.tempo) M.tempo = { bpm: Math.round(+a.tempo), ...later() };
           }
           for (const dt of x.all('direction-type')) for (const d of dt.children) {
             if (d.tag === 'dynamics' && d.children[0]) pend.dyn = d.children[0].tag === 'other-dynamics' ? d.children[0].text : d.children[0].tag;
@@ -82,7 +82,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
               ott[st] = d.attrs.type === 'stop' ? 0 : (d.attrs.type === 'down' ? 1 : -1) * (+d.attrs.size || 8);
             } else if (d.tag === 'metronome') {
               const b = TYPES[d.val('beat-unit')] || 4; const dot = d.get('beat-unit-dot') ? 1.5 : 1; const pmn = parseFloat(d.val('per-minute'));
-              if (pmn) M.tempo = { ...(M.tempo || {}), bpm: Math.round(pmn * (4 / b) * dot), unit: b, dot: dot > 1 ? 1 : 0, per: pmn };
+              if (pmn && (!M.tempo || (M.tempo.at || 0) === (later().at || 0))) M.tempo = { ...later(), ...(M.tempo || {}), bpm: Math.round(pmn * (4 / b) * dot), unit: b, dot: dot > 1 ? 1 : 0, per: pmn };
             } else if (d.tag === 'words') {
               const w = d.text.trim(); if (!w) continue;
               if (/^d\.?\s*c\.?|da capo/i.test(w)) M.jump = 'dc'; else if (/^d\.?\s*s\.?|dal segno/i.test(w)) M.jump = 'ds'; else if (/^fine$/i.test(w)) M.fine = true; else if (/^to coda/i.test(w)) M.toCoda = true; else pend.text = pend.text ? pend.text + ' ' + w : w;
@@ -238,7 +238,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
       const cl = !mi ? { ...p.clefs, ...(pm.clef || {}) } : pm.clef; if (cl) for (const [st, c] of Object.entries(cl)) a.push(clefXml(c, +st));
       if (!mi && p.tr) { const oc = Math.trunc(p.tr / 12); const ch = p.tr - oc * 12; a.push(`<transpose><diatonic>${[0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6][Math.abs(ch)] * Math.sign(ch)}</diatonic><chromatic>${ch}</chromatic>${oc ? `<octave-change>${oc}</octave-change>` : ''}</transpose>`); }
       if (a.length) out.push(`<attributes>${a.join('')}</attributes>`);
-      if (!pi && m.tempo) out.push(`<direction placement="above"><direction-type><metronome><beat-unit>${TYPE_OF[m.tempo.unit || 4]}</beat-unit>${m.tempo.dot ? '<beat-unit-dot/>' : ''}<per-minute>${m.tempo.per || m.tempo.bpm}</per-minute></metronome></direction-type><sound tempo="${m.tempo.bpm}"/></direction>`);
+      if (!pi && m.tempo) out.push(`<direction placement="above"><direction-type><metronome><beat-unit>${TYPE_OF[m.tempo.unit || 4]}</beat-unit>${m.tempo.dot ? '<beat-unit-dot/>' : ''}<per-minute>${m.tempo.per || m.tempo.bpm}</per-minute></metronome></direction-type>${m.tempo.at ? `<offset>${Math.round(m.tempo.at)}</offset>` : ''}<sound tempo="${m.tempo.bpm}"/></direction>`);
       if (!pi && m.mark) out.push(`<direction placement="above"><direction-type><rehearsal>${esc(m.mark)}</rehearsal></direction-type></direction>`);
       if (m.segno) out.push('<direction placement="above"><direction-type><segno/></direction-type><sound segno="1"/></direction>');
       if (m.coda) out.push('<direction placement="above"><direction-type><coda/></direction-type><sound coda="1"/></direction>');

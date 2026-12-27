@@ -17,7 +17,7 @@ export function expected(tl, time, beatTicks = PPQ) {
     // Klingt noch ein früherer Ton oder ein Akkord, ist eine einzelne Tonhöhe über das Mikrofon nicht sicher messbar
     const multi = n.midis.length > 1 || ring > n.on + 10 || (tl.notes[i + 1] && tl.notes[i + 1].on < n.on + n.dur - 10); ring = Math.max(ring, n.on + n.dur);
     const on = time(n.on); const end = time(n.on + n.dur); const nx = tl.notes[i + 1]; const beat = time(n.on + beatTicks) - on;
-    return { i, multi, on, end, len: end - on, midis: n.midis, midi: n.midis[0], ids: n.ids, mi: n.mi, bar: n.bar, art: n.art, beat, nextOn: nx ? time(nx.on) : null, rest: !nx || nx.on > n.on + n.dur + 10, samePrev: i > 0 && tl.notes[i - 1].midis[0] === n.midis[0], legatoIn: n.fromPrev };
+    return { i, multi, on, end, len: end - on, midis: n.midis, midi: n.midis[0], ids: n.ids, mi: n.mi, bar: n.bar, art: n.art, beat, nextOn: nx ? time(nx.on) : null, rest: !nx || nx.on > n.on + n.dur + 10, samePrev: i > 0 && tl.notes[i - 1].midis[0] === n.midis[0], legatoIn: n.fromPrev, ...(n.orn ? { orn: [n.orn.up, n.orn.lo] } : {}), ...(n.ferm ? { ferm: true } : {}) };
   });
 }
 export const onsetTol = (r, beat) => (r.onsetUnit === 'beat' ? (beat * r.onsetPct) / 100 : r.onset / 1000);
@@ -33,7 +33,7 @@ export function align(exp, ev, { pitched = true } = {}) {
       const v = ev[j - 1]; let best = D[i - 1][j] + SKIP_E; let b = 1; const s = D[i][j - 1] + SKIP_V; if (s < best) { best = s; b = 2; }
       const dt = Math.abs(v.on - e.on);
       if (dt < win) {
-        let c = (dt / win) * 0.9; if (pitched && Number.isFinite(v.midi)) { const d = Math.min(...e.midis.map((m) => Math.abs(v.midi - m))); c += d < 0.7 ? 0 : d < 1.5 ? 0.35 : 0.5; }
+        let c = (dt / win) * 0.9; if (pitched && Number.isFinite(v.midi)) { const d = Math.min(...e.midis.map((m) => Math.abs(v.midi - m)), ...(e.orn || []).map((m) => Math.abs(v.midi - m))); c += d < 0.7 ? 0 : d < 1.5 ? 0.35 : 0.5; }
         const m = D[i - 1][j - 1] + c; if (m < best) { best = m; b = 3; }
       }
       D[i][j] = best; B[i][j] = b;
@@ -69,6 +69,7 @@ export function grade(exp, ev, r, now = Infinity, cfg = {}) {
     if (cfg.masked && v.masked) { unsure = true; hint.push('Metronomklick überdeckt den Einsatz. Kopfhörer oder sichtbaren Puls nutzen.'); }
     if (r.useOnset) { d.on = v.on - e.on; const u = v.legato ? Math.min(0.03, 1.5 / hz(e.midi)) : 0.012; if (Math.abs(d.on) > tolOn + u) { bad = true; why.push(d.on > 0 ? 'zu spät' : 'zu früh'); } }
     if (pitched && e.multi) { unsure = true; hint.push('Mehrstimmige Stelle: über das Mikrofon wird nur der Einsatz geprüft. Für die Töne ein MIDI-Klavier verbinden.'); } else if (pitched) {
+      if (e.orn && e.orn.some((m) => Math.abs(v.midi - m) < 0.8)) return { state: bad ? 'bad' : 'ok', why, hint, d }; // Verzierung: auch die Nebennote ist richtig
       const enough = v.n >= 3 && v.c >= 0.8 && v.spread < 45;
       if (!enough) { const over = v.off !== null || now > e.end; if (!over && now < e.on + Math.max(0.35, 6 / hz(e.midi))) pend = true; else { unsure = true; const need = 5 / hz(e.midi) + 0.05; hint.push(e.len < need ? `Ton zu kurz, um ${midiName(e.midi)} sicher zu messen` : v.spread >= 45 ? 'Tonhöhe schwankt zu stark' : 'Tonhöhe nicht klar erkennbar. Näher ans Mikrofon oder lauter spielen.'); } } else {
         const near = e.midis.reduce((a, m) => (Math.abs(v.midi - m) < Math.abs(v.midi - a) ? m : a), e.midis[0]); d.cents = (v.midi - near) * 100; d.midi = v.midi; const a = Math.abs(d.cents);
@@ -77,7 +78,7 @@ export function grade(exp, ev, r, now = Infinity, cfg = {}) {
         } else if (v.off === null && now < e.on + Math.min(0.18, e.len * 0.6)) pend = true;
       }
     }
-    if (r.useDur && cfg.dur !== false && !e.multi) {
+    if (r.useDur && cfg.dur !== false && !e.multi && !e.orn && !e.ferm) {
       const T = r.dur / 100; const lo = e.len * (A.min - T); const hi = e.len * (A.max + T);
       const slack = 0.03;
       if (v.off === null) { const held = now - v.on; if (held > hi + slack + 0.04 && e.rest) { bad = true; why.push('zu lang'); d.len = held / e.len; } else pend = true; } else {
@@ -88,7 +89,7 @@ export function grade(exp, ev, r, now = Infinity, cfg = {}) {
     return { state: bad ? 'bad' : pend ? null : unsure ? 'unsure' : 'ok', why, hint, d };
   });
   notes.forEach((n, i) => { if (n.state === 'bad' && notes[i - 1]?.short && n.why.every((w) => /früh|spät|lang|kurz/.test(w)) && ev[n.d.ev]?.legato) { n.state = 'unsure'; n.why = []; n.hint = ['Tonwechsel davor nicht sicher getrennt']; } });
-  const ex = extra.map((k) => ev[k]).filter((v) => now > v.on + 0.35 && !v.masked && (cfg.pitched === false || (solid(v) && !resumed(v, ev, exp)))).map((v) => ({ on: v.on, midi: v.midi, i: nearest(exp, v.on) }));
+  const ex = extra.map((k) => ev[k]).filter((v) => now > v.on + 0.35 && !v.masked && !exp.some((e) => e.orn && v.on > e.on - 0.06 && v.on < e.end) && (cfg.pitched === false || (solid(v) && !resumed(v, ev, exp)))).map((v) => ({ on: v.on, midi: v.midi, i: nearest(exp, v.on) }));
   return { notes, extra: ex };
 }
 /** Derselbe Ton läuft nach einer winzigen Lücke weiter, etwa weil ein Metronomklick ihn kurz überdeckt: kein neuer Einsatz */

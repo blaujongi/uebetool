@@ -1,4 +1,4 @@
-# Prüfstand Version 0.24.0 (27.12.2026)
+# Prüfstand Version 0.25.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,14 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.25.0
+
+- **Handy im Querformat:** Leiste links, Bedienung rechts, alle Knöpfe frei antippbar, die Noten behalten die Höhe (geprüft bei 763×336).
+- **Tempoverlauf:** Tempowechsel, rit., rall., accel., a tempo, Tempo I, più und meno mosso, Fermaten und Verzierungen (Triller, Praller, Mordent, Doppelschlag) werden gespielt, auch mit Bewertung (`tests/unit/verlauf.test.mjs`, `tests/e2e/verlauf.mjs`).
+- **Mitschnitt beim Üben:** aufnehmen, sofort über den Noten anhören, behalten oder verwerfen.
+- **Grenzen:** Wie stark ein rit. bremst (auf etwa 70 %) und wie lang eine Fermate hält, ist ein Vorschlag. Ohne „a tempo“ gilt nach einem rit. zwei Takte später wieder das alte Tempo. Tempowörter ohne Zahl wie „Allegro“ ändern nichts. Bei Verzierungen zählt mit Bewertung der Einsatz, nicht die Ausführung.
+- **Nicht geprüft:** Mitschnitt mit echtem Mikrofon; echtes Handy im Querformat.
 
 ## Neu in 0.24.0
 

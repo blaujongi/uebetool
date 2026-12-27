@@ -1,5 +1,5 @@
 // Eine gemeinsame Zeitachse für Wiedergabe, Rhythmus, Metronom, Anzeige und Bewertung.
-import { accentLevels } from './metro.js'; import { choices, groupsOf, groupText, isUneven } from './groups.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ } from './model.js';
+import { accentLevels } from './metro.js'; import { choices, groupsOf, groupText, isUneven } from './groups.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ, stepIndex, fromStepIndex, keyAlter } from './model.js';
 
 /** Abspielreihenfolge der Takte innerhalb eines Bereichs. */
 export function playOrder(score, from = 0, to = score.measures.length - 1, repeats = false) {
@@ -99,7 +99,7 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
             const a = articulation(ev, willSlur); if (g.art === 'plain') g.art = a;
             g.accent ||= (ev.art || []).some((x) => x === 'accent' || x === 'marcato');
             if (grace.length) g.grace.push(...grace.map((e) => ({ id: e.id, midi: soundingMidi(e.p[0], part, e) })));
-            g.perc ||= !!ev.x;
+            g.perc ||= !!ev.x; if (ev.orn) g.orn = neighbours(v, ev, p, bar.key, part, ev.orn); if (ev.ferm) g.ferm = true;
           }
           g.midis.push(midi); g.durs.push(d); g.written.push(p); g.dur = Math.max(g.dur, d);
           if (ev.tie) nextOpen.push({ g, k: g.midis.length - 1, midi, end: pos + d });
@@ -112,6 +112,11 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
   const notes = [...groups.values()].sort((a, b) => a.on - b.on); loudness(notes, part, bars, lens);
   notes.forEach((n, i) => { n.i = i; delete n.ev0; });
   return { bars, notes, len: t };
+}
+
+/** Nebennoten einer Verzierung, klingend: Tonart und Vorzeichen desselben Takts gelten */
+function neighbours(v, ev, p, key, part, k) {
+  const near = (d) => { const q = fromStepIndex(stepIndex(p) + d); q.a = keyAlter(key, q.s); for (const e of v.ev) { if (e === ev) break; for (const x of e.p || []) if (x.s === q.s && x.o === q.o) q.a = x.a; } return soundingMidi(q, part, ev); }; return { k, up: near(1), lo: near(-1) };
 }
 
 export const DYN_LEVEL = { ppp: 0.08, pp: 0.18, p: 0.32, mp: 0.46, mf: 0.6, f: 0.76, ff: 0.9, fff: 1, sf: 0.85, sfz: 0.88, fp: 0.76 };

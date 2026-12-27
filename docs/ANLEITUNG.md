@@ -122,7 +122,22 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
    **Gruppen in 5/8, 7/8, 5/4, 7/4 …**: Reiter **Tempo**, Zeile **Gruppen**. Vorgeschlagen wird die Einteilung Takt für Takt aus den Balken und Notenwerten, zum Beispiel 2+3 und 3+2 im Wechsel. Antippen zum Ändern: eine Einteilung für alle Takte, im Wechsel, als eigenes Muster (`2+3 2+3 3+2`) oder einen einzelnen Takt antippen, bis es passt. Es gilt der gewählte Taktbereich. **Wie in den Noten** holt den Vorschlag zurück. Bei **Ein Schlag ist** klickt **nur Gruppen** allein die Gruppenanfänge.
 2. Darunter Reiter: **Stimmen**, **Takte**, **Tempo**, **Metronom**, **Mehr**. Antippen öffnet, nochmal antippen schließt. So bleibt der Platz den Noten.
 3. Mit Bewertung heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
-4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten.
+4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten. Im Querformat steht die Bedienung rechts neben den Noten.
+
+### Tempowechsel, Fermaten und Triller
+
+- Stehen sie in den Noten, werden sie gespielt. Das eingestellte Tempo gilt am Anfang des gewählten Bereichs, spätere Wechsel folgen im selben Verhältnis. So stimmt es auch im langsamen Übetempo.
+- Reiter **Tempo** (mit Bewertung: **Stufen**): **Tempowechsel und Fermaten spielen** aus- und einschalten, Fermate **kurz**, **mittel** oder **lang**. Der Schalter erscheint nur, wenn im Bereich etwas davon steht.
+- Fehlt etwas in den Noten: unter **Bearbeiten** Tempoangabe, Fermate oder einen Text wie „rit.“ und „a tempo“ an der Note ergänzen.
+
+### Beim Üben aufnehmen und sofort anhören
+
+1. Den Knopf mit dem **roten Kreis** neben dem Tempo antippen. Er bleibt an, bis du ihn wieder ausschaltest.
+2. **Start** oder **Üben starten**. Ein roter Punkt zeigt die laufende Aufnahme.
+3. Nach **Stopp** erscheint **Anhören**. Beim Abspielen läuft die Marke in den Noten mit.
+4. **Behalten** legt die Aufnahme mit allen Takten unter **Aufnahmen** ab, **Verwerfen** löscht sie. Die nächste Aufnahme ersetzt eine nicht behaltene.
+
+Mit Kopfhörern oder **Nur Metronom** ist auf der Aufnahme nur dein Spiel, sonst auch der Lautsprecher.
 
 ## Startseite
 

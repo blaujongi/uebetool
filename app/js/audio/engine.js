@@ -1,12 +1,18 @@
 // Klangerzeugung: ein gemeinsamer AudioContext, getrennte Busse, Begrenzer am Ausgang.
-import { getBlob } from '../store.js';
+import { getBlob } from '../store.js'; import { steady, level as even } from './steady.js';
 export const A = { ctx: null, bus: {}, a4: 443, level: 100 };
 
+/** Töne und Klick haben je einen eigenen Begrenzer: Sonst drückt jeder Schlag den gehaltenen Ton kurz weg, und er pulsiert im Takt */
+export function wire(ctx, out) {
+  // Fallen Ton- und Klickspitze zusammen, rundet eine weiche Kennlinie nur die Spitze ab: bis 0,75 unverändert, höchstens 1
+  const half = ctx.createGain(); half.gain.value = 0.5; const soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({ length: 4097 }, (_, i) => { const x = (i / 2048 - 1) * 2; const a = Math.abs(x); return a <= 0.75 ? x : Math.sign(x) * (0.75 + 0.25 * Math.tanh((a - 0.75) / 0.25)); }); half.connect(soft).connect(out);
+  const limiter = () => { const l = ctx.createDynamicsCompressor(); l.threshold.value = -7; l.knee.value = 5; l.ratio.value = 16; l.attack.value = 0.002; l.release.value = 0.12; l.connect(half); return l; };
+  const tones = limiter(); const beat = limiter(); for (const [b, l] of [['voice', tones], ['rhythm', beat], ['click', beat]]) { const g = ctx.createGain(); g.connect(l); A.bus[b] = g; }
+}
 export async function audio() {
   if (!A.ctx) {
-    const ctx = new AudioContext({ latencyHint: 'interactive' }); A.ctx = ctx; const lim = ctx.createDynamicsCompressor(); Object.assign(lim.threshold, { value: -7 }); lim.knee.value = 5; lim.ratio.value = 16; lim.attack.value = 0.002; lim.release.value = 0.12;
-    const out = ctx.createGain(); out.gain.value = 0.86 * (A.level / 100) ** 2; lim.connect(out).connect(ctx.destination); A.out = out;
-    for (const b of ['voice', 'rhythm', 'click']) { const g = ctx.createGain(); g.connect(lim); A.bus[b] = g; }
+    const ctx = new AudioContext({ latencyHint: 'interactive' }); A.ctx = ctx;
+    const out = ctx.createGain(); out.gain.value = 0.86 * (A.level / 100) ** 2; out.connect(ctx.destination); A.out = out; wire(ctx, out);
   }
   if (A.ctx.state !== 'running') await A.ctx.resume(); return A.ctx;
 }
@@ -30,6 +36,13 @@ function findLoop(x, sr, f, from, till) {
   return { data: y, start: best.p / sr, end: e / sr, r: best.r };
 }
 const sets = new Map();
+/** Gehaltene Töne werden gerade: Bläser und eigene Aufnahmen mit gleichmäßigem Ton, Gesang mit gleichmäßiger Lautstärke. Einmal je Aufnahme, erst wenn sie gebraucht wird. */
+function hold(n) {
+  if (!n.todo) return n; n.todo = false; const sr = n.buf.sampleRate; const x = n.buf.getChannelData(0); const f = 440 * 2 ** ((n.m + n.c / 100 - 69) / 12); const s = n.ls ? { data: even(x, sr, n.ls, n.le, n.on), start: n.ls, end: n.le } : steady(x, sr, f, n.on || 0) || makeLoop(x, sr, f); if (!s) return n;
+  n.raw = n.buf; n.buf = A.ctx.createBuffer(1, s.data.length, sr); n.buf.copyToChannel(s.data, 0); n.ls = s.start; n.le = s.end; return n;
+}
+/** Vor dem Start: Aufnahmen für diese Töne vorbereiten, damit beim Spielen nichts stockt */
+export async function prepare(set, list) { let t = performance.now(); for (const [midi, level] of list) { const n = set?.notes.length ? pickSample(set.notes, midi, level) : null; if (!n?.todo) continue; hold(n); if (performance.now() - t > 40) { await new Promise((r) => setTimeout(r)); t = performance.now(); } } }
 export const forgetSound = (key) => sets.delete(key);
 /** Lädt Einzeltöne: mitgeliefert ('samples') oder eigene Aufnahmen ('eigen') */
 export async function loadSound(profile) {
@@ -42,7 +55,7 @@ export async function loadSound(profile) {
   } else if (src === 'eigen') {
     for (const s of profile.own || []) { const b = await getBlob(s.blob); if (!b) continue; const pcm = new Float32Array(await b.arrayBuffer()); const buf = A.ctx.createBuffer(1, pcm.length, s.sr); buf.copyToChannel(pcm, 0); notes.push({ m: s.m, c: s.c, on: s.on, buf }); }
   }
-  if (!profile.decay) for (const n of notes) { if (n.ls) continue; const f = 440 * 2 ** ((n.m + n.c / 100 - 69) / 12); const l = makeLoop(n.buf.getChannelData(0), n.buf.sampleRate, f); if (l) { n.buf.copyToChannel(l.data, 0); n.ls = l.start; n.le = l.end; } }
+  if (!profile.decay && profile.pitched !== false) for (const n of notes) n.todo = true;
   const set = { src, rel: src === 'samples' ? profile.rel : 0, notes: notes.sort((a, b) => a.m - b.m), decay: !!profile.decay, gain: profile.gain || 1, perc: profile.pitched === false }; sets.set(key, set); return set;
 }
 export function activeSource(p) { if (p.pitched === false) return 'schlag'; if (p.source === 'eigen' && p.own?.length) return 'eigen'; if (p.source === 'synth' || !p.sound) return p.own?.length && p.source !== 'synth' ? 'eigen' : 'synth'; return 'samples'; }
@@ -55,10 +68,10 @@ export function pickSample(notes, midi, level = 0.6) { let best = null; let cost
 export function playNote(set, midi, t, end, { vel = 1, bus = 'voice', legato = false, level = 0.6 } = {}) {
   const { ctx } = A; const g = ctx.createGain(); g.connect(A.bus[bus]); const tune = 1200 * Math.log2(A.a4 / 440); let node; let lead = 0; const amp = vel * set.gain;
   if (set.notes.length) {
-    const s = pickSample(set.notes, midi, level); node = ctx.createBufferSource(); node.buffer = s.buf; const rate = 2 ** ((midi - s.m - s.c / 100 + tune / 100) / 12); node.playbackRate.value = rate;
+    const s = hold(pickSample(set.notes, midi, level)); node = ctx.createBufferSource(); node.buffer = s.buf; const rate = 2 ** ((midi - s.m - s.c / 100 + tune / 100) / 12); node.playbackRate.value = rate;
     if (s.ls) { node.loop = true; node.loopStart = s.ls; node.loopEnd = s.le; }
     // Einschwingzeit vorziehen, damit der hörbare Einsatz auf dem Schlag liegt
-    const off = legato ? Math.min(s.on + 0.04, s.buf.duration / 3) : Math.max(0, s.on - 0.045 * rate); lead = legato ? 0.012 : (s.on - off) / rate; const st = Math.max(ctx.currentTime, t - lead); node.connect(g); node.start(st, off);
+    const off = legato ? Math.min(s.on + 0.04, (s.raw || s.buf).duration / 3) : Math.max(0, s.on - 0.045 * rate); lead = legato ? 0.012 : (s.on - off) / rate; const st = Math.max(ctx.currentTime, t - lead); node.connect(g); node.start(st, off);
     g.gain.setValueAtTime(legato ? 0 : amp, st); if (legato) g.gain.linearRampToValueAtTime(amp, st + 0.03);
   } else {
     node = ctx.createOscillator(); const real = new Float32Array([0, 1, 0.55, 0.32, 0.2, 0.1, 0.05, 0.03]); node.setPeriodicWave(ctx.createPeriodicWave(real, new Float32Array(8))); node.frequency.value = A.a4 * 2 ** ((midi - 69) / 12); node.connect(g); const st = Math.max(ctx.currentTime, t); node.start(st); g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(amp * 0.2, st + 0.02);
@@ -83,7 +96,7 @@ const R = { ctx: null, out: null, now: null };
 export function steadyTone(set, midi, parts = [1], level = 1) {
   R.now?.stop(); if (!R.ctx) { R.ctx = new AudioContext({ latencyHint: 'playback' }); R.out = R.ctx.createGain(); R.out.gain.value = refLevel(); R.out.connect(R.ctx.destination); } const { ctx } = R; clearTimeout(R.sleep); if (ctx.state !== 'running') ctx.resume();
   const s = set.notes.length ? pickSample(set.notes, midi, 0.6) : null; const f = A.a4 * 2 ** ((midi - 69) / 12); let amp = Float32Array.from([0, 1, 0.55, 0.32, 0.2, 0.1, 0.05, 0.03]);
-  if (s) { s.harm ||= harmonics(s.buf.getChannelData(0), s.buf.sampleRate, 440 * 2 ** ((s.m + s.c / 100 - 69) / 12), 40, set.decay ? (s.on || 0) + 0.35 : null); amp = s.harm; } const e = Math.sqrt(amp.reduce((a, v) => a + v * v, 0));
+  if (s) { s.harm ||= harmonics((s.raw || s.buf).getChannelData(0), s.buf.sampleRate, 440 * 2 ** ((s.m + s.c / 100 - 69) / 12), 40, set.decay ? (s.on || 0) + 0.35 : null); amp = s.harm; } const e = Math.sqrt(amp.reduce((a, v) => a + v * v, 0));
   // Verschiedene Phasen halten die Spitzen niedrig; so klingt der Ton voll, ohne zu übersteuern
   const re = new Float32Array(amp.length); const im = new Float32Array(amp.length); for (let k = 1; k < amp.length; k++) { const ph = (Math.PI * k * (k - 1)) / amp.length; re[k] = (amp[k] / e) * Math.sin(ph); im[k] = (amp[k] / e) * Math.cos(ph); }
   const wave = ctx.createPeriodicWave(re, im, { disableNormalization: true }); const oscs = parts.map((r) => { const osc = ctx.createOscillator(); osc.setPeriodicWave(wave); osc.frequency.value = f * r; return osc; }); const g = ctx.createGain(); const t = ctx.currentTime + 0.02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((0.29 * level) / parts.length ** 0.7, t + 0.08); g.connect(R.out); for (const x of oscs) { x.connect(g); x.start(t); }

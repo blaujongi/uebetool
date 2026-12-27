@@ -1,4 +1,4 @@
-# Prüfstand Version 0.33.2 (27.12.2026)
+# Prüfstand Version 0.33.3 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.33.3
+
+- Lange Töne klingen gerade. Zwei Ursachen behoben: Kurze Aufnahmen wurden als Schleife wiederholt und schwankten dabei (tiefe Tuba bis 3 dB, Horn bis 5 dB), und jeder Metronomschlag drückte den gehaltenen Ton kurz um etwa 3 dB weg. Jetzt bleibt der Einsatz die Aufnahme, danach folgt ein gleichmäßiger Ton mit derselben Klangfarbe. Klick und Töne haben getrennte Begrenzer.
+- Gesang behält Stimme und Vibrato, nur die Lautstärke ist ausgeglichen. Klavier, Gitarre und andere gezupfte oder angeschlagene Töne klingen natürlich aus.
+- Gemessen in `tests/e2e/gerade.mjs`; mit dem Ohr an einem echten Gerät noch nicht geprüft.
 
 ## Neu in 0.33.2
 

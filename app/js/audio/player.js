@@ -1,4 +1,4 @@
-import { A, audio, channel, setVolume, loadHits, loadSound, hit, playNote, outLatency } from './engine.js';
+import { A, audio, channel, setVolume, loadHits, loadSound, hit, playNote, prepare, outLatency } from './engine.js';
 import { TempoClock } from '../core/tempo.js'; import { clicks, pulse } from '../core/timeline.js'; import { PPQ } from '../core/model.js'; import { ornament } from '../core/course.js';
 const AHEAD = 0.2;
 /** Verstärkung zur Lautstärkestufe; mezzoforte entspricht 1 */
@@ -13,7 +13,7 @@ const loud = (l = 0.6) => 0.34 + 1.1 * l;
 export class Player {
   constructor(o) { this.o = o; this.segs = []; this.voices = []; this.running = false; }
   async start() {
-    const { o } = this; await audio(); await loadHits(); this.set = o.mode === 'stimme' && !o.mix ? await loadSound(o.profile) : null; if (o.mix) await this.setMix(o.mix, true); if (this.stopped) return;
+    const { o } = this; await audio(); await loadHits(); this.set = o.mode === 'stimme' && !o.mix ? await loadSound(o.profile) : null; if (o.mix) await this.setMix(o.mix, true); if (o.mode === 'stimme' && !o.silent) for (const [k, set, up] of this.ch ? [...this.ch].map(([k, c]) => [k, c.set, c.oct * 12]) : [[undefined, this.set, 0]]) await prepare(set, (o.tl?.notes || []).filter((n) => k === undefined || n.ch === k).flatMap((n) => n.midis.map((m) => [m + up, n.level]))); if (this.stopped) return;
     if (A.player !== this && A.player?.running) A.player.stop(); A.player = this; this.running = true; const t0 = A.ctx.currentTime + 0.12; this.clock = new TempoClock(t0, o.ramp ? o.ramp.from : o.bpm); this.until = t0; this.tickEnd = 0; this.pass = 0; this.qi = 0;
     this.timer = setInterval(() => this.fill(), 25); this.fill(); try { this.lock = await navigator.wakeLock?.request('screen'); } catch { /* ohne Bildschirmsperre-Schutz weiter */ }
   }

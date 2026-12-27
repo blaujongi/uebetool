@@ -20,7 +20,7 @@ export class Session {
   segment(s) {
     if (s.type !== 'pass') return true;
     // Änderungen an Noten und Bewertung gelten ab hier, also ab dem nächsten vollständigen Durchlauf
-    const h = this.o.getHash(); if (h !== this.hash || this.dirty) { const t = this.o.getTimeline(); if (!t.notes.length) return true; this.tl = t; this.player.o.tl = t; s.tl = t; s.len = t.len; if (h !== this.hash) this.prog.resetStreak(); this.hash = h; this.dirty = false; this.o.ui.info('Geänderte Vorgaben gelten ab diesem Durchlauf.'); s.clicks = clicks(t.bars, this.o.click.pulse, this.o.click.accent, this.o.click.grp); }
+    const h = this.o.getHash(); if (h !== this.hash || this.dirty) { const t = this.o.getTimeline(); if (!t.notes.length) return true; this.tl = t; this.player.o.tl = t; s.tl = t; s.len = t.len; if (h !== this.hash) this.prog.resetStreak(); this.hash = h; this.dirty = false; this.o.ui.info('Geänderte Vorgaben gelten ab diesem Durchlauf.'); s.clicks = clicks(t.bars, this.o.click.pulse, this.o.click.accent); }
     if (this.nextRules) { this.rules = this.nextRules; this.nextRules = null; } this.rules ||= structuredClone(this.o.rules);
     this.queue ||= []; this.queue.push({ s, tl: s.tl, rules: structuredClone(this.rules), i: s.pass, state: 'wait', bpm: null, G: new RunningGrade(this.midi ? gradePoly : grade) }); return true;
   }

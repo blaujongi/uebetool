@@ -310,3 +310,5 @@ svg .umkreis{fill:#1a5fa814;stroke:var(--pri);stroke-width:2;stroke-dasharray:7 
 /* Schlag wählen: Notenzeichen und „in 1“, „in 2“ … */
 .nz{height:1.15em;width:auto;vertical-align:-.12em}.schlag{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.schlag .seg button{gap:6px;min-height:44px;min-width:58px}.schlag .nz{height:20px}.bpmnow{gap:0}.bpmnow,.zahl{white-space:pre}
 .hud .tempohud{border:0;background:none;color:inherit;padding:0 4px;min-height:44px;gap:0;white-space:pre;font-weight:400}.tempohud .big{text-decoration:underline dashed 1.5px var(--mut);text-underline-offset:4px}
+/* Gruppen im zusammengesetzten Takt */
+.gruppen .row{gap:6px}.gruppen .tog{min-height:44px;padding:6px 10px}.gruppen input{flex:1;min-width:0}.taktgruppen{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:min(230px,28dvh);overflow:auto}.taktgruppen button{flex-direction:column;gap:0;min-height:48px;padding:3px 4px;line-height:1.25}dialog:has(>.gruppen){max-height:95dvh}

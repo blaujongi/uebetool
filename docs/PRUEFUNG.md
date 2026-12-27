@@ -1,4 +1,4 @@
-# Prüfstand Version 0.19.0 (27.12.2026)
+# Prüfstand Version 0.20.0 (27.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,12 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.20.0
+
+- **Gruppen im zusammengesetzten Takt**, für jeden Takt einzeln (`core/groups.js`, `ui/groups.js`): vorgeschlagen aus den Balken der Originalseite (`js/beams.js`), den Balken einer MusicXML-Datei oder den Notenwerten; sonst die übliche Einteilung. Änderbar für alle Takte, als Muster oder je Takt, auch beim Spielen. Klick und Balken im Notenbild folgen.
+- Geprüft an einer selbst gesetzten 5/8-Seite mit 16 wechselnden Takten: alle 16 richtig, auch nach Weichzeichnen, Schatten, Rauschen und leichter Drehung. **Nicht geprüft: eine echte gedruckte 5/8-Seite.** Balken werden nur bei Taktarten in Achteln oder kleiner gelesen, 5/4 und 7/4 richten sich nach den Notenwerten.
+- Tests: `tests/e2e/gruppen.mjs`, `tests/unit/gruppen.test.mjs`.
 
 ## Neu in 0.19.0
 

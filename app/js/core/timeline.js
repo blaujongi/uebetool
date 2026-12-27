@@ -1,5 +1,5 @@
 // Eine gemeinsame Zeitachse für Wiedergabe, Rhythmus, Metronom, Anzeige und Bewertung.
-import { accentGroups, accentLevels, groupings } from './metro.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ } from './model.js';
+import { accentLevels } from './metro.js'; import { choices, groupsOf, groupText, isUneven } from './groups.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ } from './model.js';
 
 /** Abspielreihenfolge der Takte innerhalb eines Bereichs. */
 export function playOrder(score, from = 0, to = score.measures.length - 1, repeats = false) {
@@ -54,12 +54,12 @@ export function articulation(ev, slurred) {
  * @returns {{bars, notes, len}} notes: Einsätze mit ids, on, dur (Ticks, Haltebögen verbunden), midis (klingend), durs, art, accent
  */
 export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = score.measures.length - 1, repeats = false } = {}) {
-  const part = score.parts[pi]; const lens = measureTicks(score); const ctx = contexts(score, part);
+  const part = score.parts[pi]; const lens = measureTicks(score); const ctx = contexts(score, part); const metre = groupsOf(score, ctx);
   const order = playOrder(score, from, to, repeats);
   const bars = []; let t = 0;
   for (const mi of order) {
     const c = ctx[mi];
-    bars.push({ mi, n: score.measures[mi].n, start: t, len: lens[mi], time: c.time, key: c.key, pickup: !!score.measures[mi].pickup });
+    bars.push({ mi, grp: metre[mi]?.g || null, n: score.measures[mi].n, start: t, len: lens[mi], time: c.time, key: c.key, pickup: !!score.measures[mi].pickup });
     t += lens[mi];
   }
   const groups = new Map(); // Einsatzzeit → Gruppe (Akkorde über Stimmen hinweg)
@@ -127,10 +127,10 @@ function loudness(notes, part, bars, lens) {
 
 /** Namen der Schläge nach ihrer Länge in Vierteln */
 export const BEAT_NAME = { 0.25: 'Sechzehntel', 0.5: 'Achtel', 0.75: 'punktierte Achtel', 1: 'Viertel', 1.5: 'punktierte Viertel', 2: 'Halbe', 3: 'punktierte Halbe', 4: 'Ganze', 6: 'punktierte Ganze' };
-/** Grundpuls: Vielfaches einer Viertel. mode 'auto' | 'q' (Viertel) | 'h' (Halbe) | 'n' (Nenner der Taktart) | 'd' (drei Nenner) | 'bar' (ganzer Takt, „in 1“); passt die Wahl nicht zur Taktart, gilt 'auto' */
+/** Grundpuls: Vielfaches einer Viertel. mode 'auto' | 'q' (Viertel) | 'h' (Halbe) | 'n' (Nenner der Taktart) | 'd' (drei Nenner) | 'g' (nur Gruppenanfänge, Tempo in Nennern) | 'bar' (ganzer Takt, „in 1“); passt die Wahl nicht zur Taktart, gilt 'auto' */
 export function pulse(time, mode = 'auto') {
   const beat = (PPQ * 4) / time.bt; const own = (ticks) => ({ ticks, name: BEAT_NAME[ticks / PPQ] || 'Takte', q: ticks / PPQ });
-  if (mode === 'bar') return own(beat * time.b); if (mode === 'n') return own(beat); if (mode === 'd' && time.b % 3 === 0 && time.b > 3) return own(beat * 3);
+  if (mode === 'bar') return own(beat * time.b); if (mode === 'n' || (mode === 'g' && isUneven(time))) return own(beat); if (mode === 'd' && time.b % 3 === 0 && time.b > 3) return own(beat * 3);
   if (mode === 'h' && canAllaBreve(time)) return { ticks: PPQ * 2, name: 'Halbe', q: 2 };
   if (mode === 'q' && time.bt <= 4) return { ticks: PPQ, name: 'Viertel', q: 1 };
   if (time.bt >= 8 && time.b % 3 === 0 && time.b > 3) return { ticks: beat * 3, name: time.bt === 8 ? 'punktierte Viertel' : 'punktierte Achtel', q: (beat * 3) / PPQ };
@@ -142,29 +142,24 @@ export function pulse(time, mode = 'auto') {
 export function beatChoices(time) {
   const full = (PPQ * 4 * time.b) / time.bt; const out = [];
   for (const mode of time.bt <= 4 ? ['q', 'n', 'd', 'h', 'bar'] : ['n', 'd', 'bar']) { if (mode === 'h' && !canAllaBreve(time)) continue; if (mode === 'd' && (time.b % 3 || time.b <= 3)) continue; const p = pulse(time, mode); const n = full / p.ticks; if (Number.isInteger(n) && !out.some((x) => x.q === p.q)) out.push({ mode, q: p.q, name: p.name, n }); }
-  return out.sort((a, b) => a.q - b.q);
+  out.sort((a, b) => a.q - b.q); if (isUneven(time)) { const n = out[time.bt === 2 ? 1 : 0]; out.splice(1, 0, { mode: 'g', q: n.q, name: n.name, n: 0 }); } return out;
 }
 export const canAllaBreve = (time) => (time.bt === 4 && time.b % 2 === 0) || time.bt === 2;
 export const canAccent13 = (time, mode) => {
   const n = ((PPQ * 4 * time.b) / time.bt) / pulse(time, mode).ticks;
   return n === 4;
 };
-/** Taktarten wie 5/8, 7/8, 8/8, 5/4 oder 7/4, die aus Gruppen bestehen und eine wählbare Zählweise haben */
-export const groupChoices = (time, mode = 'auto') => { if (mode === 'bar' || (mode === 'h' && canAllaBreve(time)) || (mode === 'd' && time.b % 3 === 0)) return []; if (time.bt === 4 && time.b !== 6) return accentGroups(time.b, 4); return time.bt >= 8 && time.b > 4 && time.b % 3 ? groupings(time.b, time.bt).filter((g) => g.some((x) => x > 1)) : []; };
-const time3 = (t) => t.bt >= 8 && t.b > 3 && t.b % 3 === 0;
-/** Metronomschläge einer Taktfolge. accent: 'one' | '13' | 'equal'; grp: gewählte Zählweise je Taktart, zum Beispiel {'7/8': '2+2+3'}. level: 3 Taktanfang, 2 Schlag oder Gruppenanfang, 1 Unterteilung */
-export function clicks(bars, mode = 'auto', accent = 'one', grp = {}) {
+/** Metronomschläge einer Taktfolge. accent: 'one' | '13' | 'equal'; bars[].grp: Gruppen des Taktes, sonst die übliche. level: 3 Taktanfang, 2 Schlag oder Gruppenanfang, 1 Unterteilung */
+export function clicks(bars, mode = 'auto', accent = 'one') {
   const out = [];
   bars.forEach((bar, bi) => {
-    const p = pulse(bar.time, mode); const full = (PPQ * 4 * bar.time.b) / bar.time.bt;
+    const { time } = bar; const p = pulse(time, mode); const beat = (PPQ * 4) / time.bt; const full = beat * time.b; const whole = mode === 'bar' || (mode === 'h' && canAllaBreve(time)); const C = whole ? [] : choices(time); const g = C.length ? C.find((x) => groupText(x) === groupText(bar.grp || [])) || (bar.grp?.reduce((a, x) => a + x, 0) === time.b ? bar.grp : C[0]) : null;
     // Beim Auftakt zählt der Puls vom Taktende rückwärts.
-    const G = accent === 'equal' ? [] : groupChoices(bar.time, mode); const g = G.find((x) => x.join('+') === grp?.[`${bar.time.b}/${bar.time.bt}`]) || G[0] || (mode === 'n' && accent !== 'equal' && time3(bar.time) ? Array(bar.time.b / 3).fill(3) : null); const lv = g && accentLevels(g);
-    const off = bar.pickup && bar.len < full ? full - bar.len : 0;
-    for (let k = 0; k * p.ticks < off + bar.len - 1; k++) {
-      const at = k * p.ticks - off; if (at < 0) continue;
-      const strong = accent === 'equal' ? false : k === 0 || (accent === '13' && canAccent13(bar.time, mode) && k === 2);
-      out.push({ on: bar.start + at, strong, level: strong ? 3 : lv ? Math.min(2, lv[k] ?? 1) : 2, beat: k, bar: bi });
-    }
+    const off = bar.pickup && bar.len < full ? full - bar.len : 0; const end = off + bar.len - 1; const at = [];
+    // Nur Gruppenanfänge: gewählt, oder weil der Schlag im zusammengesetzten Takt ohnehin die Gruppe ist (6/8, 9/8)
+    const starts = g && (mode === 'g' || (time.bt >= 8 && time.b % 3 === 0 && p.ticks === beat * 3)); if (starts) { let x = 0; for (let i = 0; x * beat < end; i++) { at.push([x * beat, i ? 2 : 3]); x += g[i % g.length]; } }
+    else { const lv = g && p.ticks === beat ? accentLevels(g) : null; for (let k = 0; k * p.ticks < end; k++) at.push([k * p.ticks, k ? (lv ? Math.min(2, lv[k] ?? 1) : 2) : 3]); }
+    at.forEach(([x, lv], k) => { if (x < off) return; const strong = accent === 'equal' ? false : k === 0 || (accent === '13' && canAccent13(time, mode) && k === 2); out.push({ on: bar.start + x - off, strong, level: strong ? 3 : accent === 'equal' ? 2 : lv === 3 ? 2 : lv, beat: k, bar: bi }); });
   });
   return out;
 }

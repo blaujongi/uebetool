@@ -51,7 +51,7 @@ export function guessCompound(score) {
  * Taktarten einer neuen Lesung in ein schon gespeichertes Stück übernehmen. Passt der Inhalt eines Takts zur bisherigen Taktart und nicht zur neuen,
  * bleibt dort die bisherige: Sie ist dann von Hand richtiggestellt. Liefert die Zahl der Takte mit neuer Taktart.
  */
-export function takeTimes(score, fresh) {
+export function takeTimes(score, fresh) { delete score.gbRead; // neue Taktarten: Balken danach neu lesen
   const M = score.measures; if (fresh.measures.length !== M.length) return 0; const near = (a, b) => Math.abs(a - b) <= 2; const alone = (v) => v.ev.length === 1 && v.ev[0].k === 'r' && (v.ev[0].full || (v.ev[0].dur.b === 1 && !v.ev[0].dur.d)); const old = contexts(score, score.parts[0]).map((c) => c.time); const now = contexts(fresh, fresh.parts[0]).map((c) => c.time); const same = (a, b) => a.b === b.b && a.bt === b.bt; let n = 0;
   const pick = M.map((_, i) => { const lens = score.parts.flatMap((p) => p.m[i].v.filter((v) => v.ev.length && !alone(v)).map((v) => v.ev.reduce((a, e) => a + eventTicks(e, 0), 0))); const fits = (t) => lens.every((l) => near(l, timeTicks(t))); return same(old[i], now[i]) || (lens.length && fits(old[i]) && !fits(now[i])) ? old[i] : now[i]; });
   pick.forEach((t, i) => { if (!same(t, old[i])) { n++; for (const p of score.parts) for (const v of p.m[i].v) if (alone(v)) v.ev[0].full = true; } if (!i || !same(t, pick[i - 1])) M[i].time = same(t, old[i]) && M[i].time ? M[i].time : clone(t); else if (M[i].time && !same(old[i], t)) delete M[i].time; else if (M[i].time && i && same(t, pick[i - 1]) && !same(old[i], old[i - 1])) delete M[i].time; }); return n;

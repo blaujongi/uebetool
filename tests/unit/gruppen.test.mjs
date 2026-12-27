@@ -1,0 +1,15 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { parse } from '../fixtures/pieces.mjs'; import { renumber, PPQ as Q } from '../../app/js/core/model.js'; import { groupsOf, setGroups, readPattern, takeBeams, choices } from '../../app/js/core/groups.js'; import { buildTimeline, clicks } from '../../app/js/core/timeline.js'; import { importMusicXml, exportMusicXml } from '../../app/js/core/musicxml.js'; import { matchBeams } from '../../app/js/beams.js';
+const S = (str, b, bt) => { const s = parse(str, { time: { b, bt } }); renumber(s); return s; }; const G = (s) => groupsOf(s).map((x) => (x ? x.g.join('') + (x.from === 'vor' ? '*' : '') : '-')).join(' '); const A = 'C4:8 D4:8 E4:8 F4:8 G4:8';
+test('Gruppen aus den Notenwerten; ohne Hinweis gilt die Voreinstellung', () => {
+  assert.equal(G(S(`C4:4 D4:4. | C4:4. D4:4 | ${A} | C4:8 D4:4 E4:4`, 5, 8)).split(' ').slice(0, 2).join(' '), '23 32'); assert.match(G(S(A, 5, 8)), /\*$/); assert.equal(G(S('C4:2. D4:1 | C4:1 D4:2.', 7, 4)), '34 43*'.replace('*', '')); assert.equal(G(S('C4:4 D4:4 E4:4', 3, 4)), '-');
+});
+test('5/8 abwechselnd 2+3 und 3+2: Balken, Klick und Gruppenanfänge folgen Takt für Takt', () => {
+  const s = S([A, A, A, A].join(' | '), 5, 8); const joins = new Map(); s.parts[0].m.forEach((m, mi) => m.v[0].ev.forEach((e, i) => joins.set(e.id, i > 0 && i !== (mi % 2 ? 3 : 2)))); assert.equal(takeBeams(s, joins), 4); assert.equal(G(s), '23 32 23 32'); const T = buildTimeline(s);
+  assert.deepEqual(clicks(T.bars, 'n').slice(0, 10).map((c) => c.level), [3, 1, 2, 1, 1, 3, 1, 1, 2, 1]); assert.deepEqual(clicks(T.bars, 'g').map((c) => (c.on / Q) * 2), [0, 2, 5, 8, 10, 12, 15, 18]);
+  const back = importMusicXml(exportMusicXml(s)); assert.equal(G(back), '23 32 23 32');
+});
+test('Von Hand: Muster, einzelner Takt, zurück zu den Noten', () => {
+  const s = S([A, A, A].join(' | '), 5, 8); const t = { b: 5, bt: 8 }; setGroups(s, [0, 1, 2], readPattern('2+3, 32', t)); assert.equal(G(s), '23 32 23'); s.measures[1].grp = '2+3'; assert.equal(G(s), '23 23 23'); setGroups(s, [0, 1, 2], null); assert.match(G(s), /^\d\d\* /); assert.throws(() => readPattern('3+3', t), /Summe muss 5/); assert.deepEqual(readPattern('2+2+3', { b: 7, bt: 8 }), [[2, 2, 3]]);
+});
+test('9/8 als 2+2+2+3 schlägt ungleiche Gruppen, 6/8 bleibt wie bisher', () => { const bar = (b, grp) => [{ start: 0, len: (Q * b) / 2, time: { b, bt: 8 }, grp }]; assert.deepEqual(clicks(bar(9, [2, 2, 2, 3])).map((c) => (c.on / Q) * 2), [0, 2, 4, 6]); assert.deepEqual(clicks(bar(9)).map((c) => (c.on / Q) * 2), [0, 3, 6]); assert.deepEqual(clicks(bar(6)).map((c) => (c.on / Q) * 2), [0, 3]); assert.ok(choices({ b: 9, bt: 8 }).some((g) => g.join('') === '2223')); });
+test('Balken der Seite zuordnen, auch wenn eine Notenstelle falsch gelesen ist', () => { const n = [10, 50, 100, 20, 180].map((x, i) => ({ id: 'n' + i, x, mi: 0, can: true })); const j = new Map(); matchBeams(n, [{ x: [10, 50] }, { x: [100, 140, 180] }], 12, j); assert.deepEqual([...j].sort().map((x) => x[1]), [false, true, false, true, true]); });

@@ -1,5 +1,5 @@
 import { PPQ, openSlurs, newEvent, newPart, uid, renumber, eventTicks, timeTicks, checkMeasures, SCHEMA, contexts, keyAlter, ottavaSemis, fromStepIndex, stepIndex } from './model.js';
-import { parseXml, esc } from './xml.js';
+import { parseXml, esc } from './xml.js'; import { groupsOf, takeBeams } from './groups.js';
 
 const TYPES = { breve: 0.5, whole: 1, half: 2, quarter: 4, eighth: 8, '16th': 16, '32nd': 32, '64th': 64 };
 const TYPE_OF = Object.fromEntries(Object.entries(TYPES).map(([a, b]) => [b, a]));
@@ -24,6 +24,7 @@ export function splitTicks(t) {
  * @param {{symbols?: Array, pageIndex?: number, minConf?: number}} opt symbols: Sicherheiten der Fotoerkennung
  */
 export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 } = {}) {
+  const joins = new Map(); const alone = [];
   const root = parseXml(src);
   if (!root || root.tag !== 'score-partwise') throw new Error('Diese Datei enthält kein lesbares MusicXML (score-partwise).');
   const title = root.path('work', 'work-title')?.text.trim() || root.val('movement-title') || '';
@@ -119,6 +120,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
           if (x.val('stem') === 'up') ev.stem = 1; else if (x.val('stem') === 'down') ev.stem = -1;
           if (x.all('tie').some((t) => t.attrs.type === 'start')) ev.tie = true;
           const ly = x.get('lyric'); if (ly?.val('text')) ev.lyr = ly.val('text') + (['begin', 'middle'].includes(ly.val('syllabic')) ? '-' : '');
+          const bm = x.all('beam').find((q) => (q.attrs.number || '1') === '1')?.text.trim(); if (bm && !chord) joins.set(ev.id, bm !== 'begin'); else if (ev.k === 'n' && ev.dur.b >= 8 && !grace) alone.push(ev.id);
           readNot(x, ev); mark(x, ev);
           if (pend.clef?.[st]) { ev.clef = pend.clef[st]; delete pend.clef[st]; }
           if (pend.dyn) ev.dyn = pend.dyn; if (pend.hp) ev.hp = pend.hp; if (pend.text) ev.text = pend.text;
@@ -156,6 +158,8 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
   }
   groupTuplets(score); dedupe(score);
   detectPickup(score); renumber(score);
+  // Balken aus der Datei zeigen die Gruppen in 5/8, 7/8 …
+  if (joins.size) { for (const id of alone) joins.set(id, false); takeBeams(score, joins); score.gbRead = true; }
   return score;
 }
 const addArt = (ev, a) => { ev.art = [...new Set([...(ev.art || []), a])]; };
@@ -209,9 +213,9 @@ function detectPickup(score) {
 }
 
 /** Balkenangaben für Takte, in denen von Hand getrennt oder verbunden wurde; sonst setzt sie das andere Programm selbst */
-function handBeams(v, time, bar) {
-  const out = new Map(); if (!v.ev.some((e) => e.bm)) return out; const unit = time.bt >= 8 && time.b % 3 === 0 ? (PPQ * 12) / time.bt : PPQ; const runs = []; let at = 0; let prev = null;
-  for (const e of v.ev) { if (e.gr) continue; const can = e.k === 'n' && !e.full && e.dur.b >= 8; const beat = Math.floor((at + 1) / unit); if (!can) prev = null; else { if (prev && (e.bm === 'j' || (e.bm !== 's' && beat === prev.beat))) runs[runs.length - 1].push(e); else runs.push([e]); prev = { beat }; } at += eventTicks(e, bar); }
+function handBeams(v, time, bar, g) {
+  const own = g && time.bt >= 8; const out = new Map(); if (!own && !v.ev.some((e) => e.bm)) return out; const starts = []; if (own) { let x = 0; for (const n of g) { starts.push((x * PPQ * 4) / time.bt); x += n; } } const unit = time.bt >= 8 && time.b % 3 === 0 ? (PPQ * 12) / time.bt : PPQ; const runs = []; let at = 0; let prev = null;
+  for (const e of v.ev) { if (e.gr) continue; const can = e.k === 'n' && !e.full && e.dur.b >= 8; const beat = own ? starts.filter((x) => x <= at + 1).length : Math.floor((at + 1) / unit); if (!can) prev = null; else { if (prev && (e.bm === 'j' || (e.bm !== 's' && beat === prev.beat))) runs[runs.length - 1].push(e); else runs.push([e]); prev = { beat }; } at += eventTicks(e, bar); }
   for (const r of runs) if (r.length > 1) r.forEach((e, i) => out.set(e.id, i ? (i === r.length - 1 ? 'end' : 'continue') : 'begin')); return out;
 }
 /** Notenmodell → MusicXML 4.0 */
@@ -220,7 +224,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
     `<work><work-title>${esc(score.title || '')}</work-title></work>`, score.subtitle ? `<movement-title>${esc(score.subtitle)}</movement-title>` : '', `<identification>${score.composer ? `<creator type="composer">${esc(score.composer)}</creator>` : ''}<encoding><software>Uebetool</software></encoding></identification>`, '<part-list>'];
   score.parts.forEach((p, i) => out.push(`<score-part id="P${i + 1}"><part-name>${esc(p.name)}</part-name></score-part>`)); out.push('</part-list>');
   score.parts.forEach((p, pi) => {
-    out.push(`<part id="P${pi + 1}">`); const ctx = contexts(score, p); const ott = {}; let slurNo = 0; const loose = Array.from({ length: Math.max(...p.m.map((m) => m.v.length)) }, (_, i) => openSlurs(p, i));
+    out.push(`<part id="P${pi + 1}">`); const ctx = contexts(score, p); const metre = groupsOf(score, ctx); const ott = {}; let slurNo = 0; const loose = Array.from({ length: Math.max(...p.m.map((m) => m.v.length)) }, (_, i) => openSlurs(p, i));
     score.measures.forEach((m, mi) => {
       const pm = p.m[mi]; const bar = timeTicks(ctx[mi].time);
       out.push(`<measure number="${m.n}"${m.pickup || m.irr ? ' implicit="yes"' : ''}>`);
@@ -239,7 +243,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
       if (m.segno) out.push('<direction placement="above"><direction-type><segno/></direction-type><sound segno="1"/></direction>');
       if (m.coda) out.push('<direction placement="above"><direction-type><coda/></direction-type><sound coda="1"/></direction>');
       pm.v.forEach((v, vi) => {
-        let len = 0; const vn = vi + 1; const alt = {}; const beams = handBeams(v, ctx[mi].time, bar);
+        let len = 0; const vn = vi + 1; const alt = {}; const beams = handBeams(v, ctx[mi].time, bar, metre[mi]?.g);
         v.ev.forEach((e, ei) => {
           if (e.clef) out.push(`<attributes>${clefXml(e.clef, v.st)}</attributes>`);
           const st = p.staves > 1 ? `<staff>${v.st + 1}</staff>` : ''; const dir = (x) => out.push(`<direction placement="below"><direction-type>${x}</direction-type>${st}</direction>`);

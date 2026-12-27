@@ -1,5 +1,5 @@
 // Zeichnet das Notenmodell mit VexFlow (globales Skript vendor/vexflow-bravura.js) als SVG.
-import { contexts, eventTicks, timeTicks, stepIndex, fromStepIndex, keyAlter, openSlurs, PPQ, measureTicks } from '../core/model.js';
+import { groupsOf } from '../core/groups.js'; import { contexts, eventTicks, timeTicks, stepIndex, fromStepIndex, keyAlter, openSlurs, PPQ, measureTicks } from '../core/model.js';
 import { tiedFrom } from '../core/musicxml.js'; import { staffNames, shortVoice } from '../core/choir.js';
 
 const MAJ = { '-7': 'Cb', '-6': 'Gb', '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#', 7: 'C#' };
@@ -21,7 +21,7 @@ const clefAnn = (c) => (c.o ? (c.o > 0 ? '8va' : '8vb') : undefined);
  */
 export function drawScore(host, score, o = {}) {
   const VF = window.VexFlow; const { pi = 0, from = 0, to = score.measures.length - 1, scale = 1, keepBreaks = true, voices = null } = o;
-  const part = score.parts[pi]; const ctx = contexts(score, part); const lens = measureTicks(score);
+  const part = score.parts[pi]; const ctx = contexts(score, part); const metre = groupsOf(score, ctx); const lens = measureTicks(score);
   const W = Math.max(260, Math.floor((o.width || host.clientWidth || 800) / scale) - 18); const L = 8;
   host.replaceChildren();
   const box = document.createElement('div'); box.className = 'vf'; host.append(box);
@@ -86,7 +86,7 @@ export function drawScore(host, score, o = {}) {
       }
       const anchors = new Map([[0, x0 + 4]]);
       for (const v of b.voices) {
-        const beams = makeBeams(VF, v, { groups: beamGroups(VF, ctx[mi].time), ...(v.dir ? { stemDirection: v.dir } : {}), flatBeams: false });
+        const beams = makeBeams(VF, v, { groups: beamGroups(VF, ctx[mi].time, metre[mi]?.g), ...(v.dir ? { stemDirection: v.dir } : {}), flatBeams: false });
         v.vf.draw(g, v.stave); beams.forEach((bm) => bm.setContext(g).draw());
         // Beim Balkensetzen dreht VexFlow die Ziffer auf die Balkenseite; hier gilt wieder die gewählte Seite, sonst rutscht sie in die Zeile darunter
         v.tuplets.forEach(({ vf, id, loc }) => { vf.setTupletLocation(loc); const bs = vf.getNotes().map((n) => n.getBeam?.()); vf.setBracketed(!bs[0] || bs.some((x) => x !== bs[0]) || bs[0].getNotes().length !== bs.length); const el = g.openGroup('tup'); vf.setContext(g).draw(); g.closeGroup(); const tx = [...el.querySelectorAll('text')]; const bb = tx[0]?.getBBox(); reg('tup', id, tx, { below: loc < 0, x: bb ? bb.x + bb.width / 2 : 0, y: +(tx[0]?.getAttribute('y') || 0) - 5 }); });
@@ -145,7 +145,7 @@ function makeBeams(VF, v, opt) {
   for (const r of runs) { if (!r) continue; const ds = r.flatMap((n) => n.vf.getKeyProps().map((k) => k.line - 3)); const far = ds.reduce((a, d) => (Math.abs(d) > Math.abs(a) ? d : a), 0); const dir = opt.stemDirection || (far >= 0 ? -1 : 1); r.forEach((n) => n.vf.setStemDirection(dir)); if (r.length > 1) out.push(new VF.Beam(r.map((n) => n.vf))); }
   return out;
 }
-function beamGroups(VF, t) { if (t.bt >= 8 && t.b % 3 === 0) return [new VF.Fraction(3, t.bt)]; return [new VF.Fraction(1, 4)]; }
+function beamGroups(VF, t, g) { if (g && t.bt >= 8) return g.map((n) => new VF.Fraction(n, t.bt)); if (t.bt >= 8 && t.b % 3 === 0) return [new VF.Fraction(3, t.bt)]; return [new VF.Fraction(1, 4)]; }
 function extent(part, sys, st, ctx, voices) {
   let up = 0; let down = 0; let dyn = false; let lyr = false;
   const open = {};

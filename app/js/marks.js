@@ -1,6 +1,6 @@
 // Gedruckte Abschnittszeichen (Studierziffern, Buchstaben) über den Notenzeilen finden: im Rahmen, im Kreis oder als frei stehender Großbuchstabe
 /** Dunkle Bildpunkte eines Ausschnitts (1 = dunkel) */
-function ink(bmp, x, y, w, h) {
+export function ink(bmp, x, y, w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bmp, x, y, w, h, 0, 0, w, h); const a = g.getImageData(0, 0, w, h).data; const L = new Uint8Array(w * h); const hist = new Uint32Array(256);
   for (let i = 0; i < L.length; i++) { L[i] = (a[i * 4] * 77 + a[i * 4 + 1] * 151 + a[i * 4 + 2] * 28) >> 8; hist[L[i]]++; } let n = 0; let paper = 255; for (let v = 255; v >= 0; v--) { n += hist[v]; if (n > L.length * 0.3) { paper = v; break; } }
   const cut = paper * 0.62; const D = new Uint8Array(w * h); for (let i = 0; i < L.length; i++) D[i] = L[i] < cut ? 1 : 0; return D;

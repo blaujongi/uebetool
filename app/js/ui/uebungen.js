@@ -1,7 +1,7 @@
 // Übungen: selbst erzeugte Einspielübungen und Tonleitern je Instrument, dazu eigene Einträge (Foto, PDF, Datei, Noten, Text) in derselben Liste
 import { h, fill, icon, head, toast, undoToast, dialog, select, num, fileButton, onHold, isExpert } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { drawScore } from './notation.js';
 import { all, putBlob, setting, saveSetting } from '../store.js'; import { myInsts, newPiece, savePiece, loadPiece, profiles, isSheet } from '../data.js'; import { uid, newScore, midiName } from '../core/model.js'; import { festigenStart } from '../practice/modes.js'; import { baseName } from '../core/naming.js';
-import { scales, warmup, textPage } from './uebwahl.js'; import { KINDS, GROUPS, kindsFor, choices, tidy, titleOf, build, sheetId, rangeOf, wideRange, nextKey, keysOf } from '../core/uebungen.js';
+import { scales, warmup, textPage } from './uebwahl.js'; import { KINDS, GROUPS, kindsFor, choices, tidy, titleOf, build, sheetId, renew, rangeOf, wideRange, nextKey, keysOf } from '../core/uebungen.js';
 
 /** Alles Eigene an der Sammlung: Einträge, Reihenfolge und Ausgeblendetes je Instrument, letzte Einstellungen, Tonumfang */
 export const loadBook = async () => ({ own: [], order: {}, off: {}, last: {}, range: {}, ...await setting('uebungen', {}) }); const saveBook = (b) => saveSetting('uebungen', b);
@@ -10,7 +10,7 @@ const lastOf = (b, p, kind) => b.last[p.id + ':' + kind] || {};
 /** Übungsblatt mit diesen Einstellungen holen oder anlegen. Gleiche Einstellungen führen immer zum selben Blatt. */
 export async function sheet(p, kind, opts, bpm) {
   const b = await loadBook(); const R = rangeOf(p, b.range[p.id]); const o = tidy(kind, opts, p, R); const id = sheetId(kind, o, p, R); const old = await loadPiece(id); const had = lastOf(b, p, kind); const from = had.id && had.id !== id ? await loadPiece(had.id) : null; const q = bpm || old?.practice?.bpm || had.bpm || KINDS[kind].bpm;
-  const x = old || newPiece(build(kind, o, p, R), { id, ue: { gen: kind, o, cat: KINDS[kind].cat } });
+  const x = (old && renew(old, p, R)) || newPiece(build(kind, o, p, R), { id, ue: { gen: kind, o, cat: KINDS[kind].cat } });
   // Neue Tonart: Ansicht, Metronom und Stufen wie zuletzt bei dieser Übung
   if (!x.practice) { const { from: a, to: z, sec, base, pi, voices, ...rest } = from?.practice || {}; void a; void z; void sec; void base; void pi; void voices; x.practice = { view: 'hoeren', ...rest, inst: p.id, bpm: q }; }
   if (!old || (bpm && bpm !== x.practice.bpm)) { x.practice.bpm = q; x.practice.program = { ...x.practice.program, target: q, start: festigenStart(q) }; }

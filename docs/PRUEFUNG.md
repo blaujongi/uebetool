@@ -50,6 +50,7 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 ## Neu in 0.37.0
 
 - Übungen mit den Reitern Einspielen, Tonleitern, Eigene (`tests/e2e/tonleitern.mjs`, `tests/unit/uebungen.test.mjs`, `tests/unit/einspielen.test.mjs`): Alle Übungsformen für jedes Instrument, alle Tonarten und ein bis drei Oktaven haben volle Takte und bleiben im Bereich des Instruments. Das Muster „Tonleiter auf jeder Stufe“ ist Ton für Ton geprüft.
+- Nachtrag nach Michaels Vorgabe: Jeder Takt hat eine Achtel und 14 Sechzehntel, auch der oberste (c defgahchagfedc, h cdefgahagfedch, a …). Blätter aus 0.37.0 bekommen beim nächsten Öffnen über „Übungen“ die neuen Noten, Tempo und Aufnahmen bleiben.
 - Oberfläche bei 360×640, 384×763, 800×1280 und 1280×720, dazu einfache Bedienung bei 385×763: kein Überstand, Tippflächen mindestens 40 Pixel hoch. Folge, Wechsel, Standard nach Neustart, eigene Textübung und Eintrag im Übetagebuch laufen. Mit Bewertung startet und wechselt die Folge ebenfalls (nur mit nachgebildetem Mikrofon geprüft).
 - Behoben: In der Leiste beim gemischten Üben verdeckte „Weiter“ den Namen der Stelle.
 - Unverändert offen: `tests/e2e/plan.mjs` meldet „Woche: 12 Übungen“, schon seit 0.35.0 oder früher.

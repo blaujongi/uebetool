@@ -126,18 +126,18 @@ function fillBars(notes, rh, art, each = 1) {
   if (bar.length) bars.push(bar); return bars;
 }
 /**
- * Tonleiter auf jeder Stufe: Achtel, dann Sechzehntel eine Oktave auf und ab, im nächsten Takt eine Stufe höher. Der oberste Takt
- * hat nur Sechzehntel und dreht um, danach beginnt jeder Takt eine Stufe tiefer.
+ * Tonleiter auf jeder Stufe: Achtel, dann 14 Sechzehntel eine Oktave auf und ab, im nächsten Takt eine Stufe höher. Nach dem Takt,
+ * der den höchsten Ton erreicht, beginnt jeder Takt eine Stufe tiefer.
  */
 function rolling(p, R, o) {
   const n = Math.min(+o.oct || 1, Math.max(...octaves(p, R, o.f, o.mode))); const top = 7 * n; let t = place(p, R, o.f, o.mode, top); if (t === null) t = stepIndex(run('leiter', p, R, { ...o, oct: 1 })[0]);
   const seq = (a, b) => Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => a + Math.sign(b - a) * i); const S = { b: 16, d: 0 };
-  const bar = (s, turn) => {
-    const l = turn ? [...seq(s, s + 8).map((d) => [d]), ...seq(s + 7, s + 1).map((d) => [d, true])] : [...seq(s, s + 7).map((d) => [d]), ...seq(s + 6, s).map((d) => [d, true])]; const ev = l.map(([d, down], i) => note(degree(t, d, o.f, o.mode, down), !turn && !i ? { b: 8, d: 0 } : S));
+  const bar = (s) => {
+    const l = [...seq(s, s + 7).map((d) => [d]), ...seq(s + 6, s).map((d) => [d, true])]; const ev = l.map(([d, down], i) => note(degree(t, d, o.f, o.mode, down), i ? S : { b: 8, d: 0 }));
     if (o.art === 'kurz') for (const e of ev) e.art = ['staccato']; if (o.art === 'bind') { ev[0].sl = 1; ev[ev.length - 1].se = 1; }
-    if (o.art === 'zwei') ev.forEach((e, i) => { const q = turn ? i % 4 : i ? (i + 1) % 4 : 0; if (!turn && !i) return; if (!turn && i < 3) { e[i === 1 ? 'sl' : 'se'] = 1; return; } if (q === 0) e.sl = 1; else if (q === 1) e.se = 1; else e.art = ['staccato']; }); return ev;
+    if (o.art === 'zwei') ev.forEach((e, i) => { const q = (i + 1) % 4; if (!i) return; if (i < 3) { e[i === 1 ? 'sl' : 'se'] = 1; return; } if (q === 0) e.sl = 1; else if (q === 1) e.se = 1; else e.art = ['staccato']; }); return ev;
   };
-  const bars = n < 2 ? [bar(0)] : [...seq(0, top - 9).map((s) => bar(s)), bar(top - 8, true), ...seq(top - 8, 0).map((s) => bar(s))]; return [...bars, [note(degree(t, 0, o.f, o.mode), LONG[4])]];
+  const bars = [...seq(0, top - 7), ...(n > 1 ? seq(top - 8, 0) : [])].map(bar); return [...bars, [note(degree(t, 0, o.f, o.mode), LONG[4])]];
 }
 function drums(kind) {
   const P = { s: 'C', a: 0, o: 5 }; const hit = (rh, n, f = () => ({})) => { let g; return Array.from({ length: n }, (_, i) => { const [, per, d] = RH[rh]; if (i % per === 0) g = uid('t'); const e = note(P, d, f(i)); if (e.dur.t) e.dur.t.g = g; return e; }); };
@@ -196,6 +196,11 @@ export function build(kind, opts, p, R = rangeOf(p)) {
   const measures = bars.map((_, i) => ({ id: uid('m'), ...(i ? {} : { time: { b: 4, bt: 4 } }), ...(i === bars.length - 1 ? { bar: 'final' } : {}) })); const empty = () => [newEvent({ k: 'r', full: true, dur: { b: 1, d: 0 } })];
   const m = bars.map((ev, i) => ({ ...(i ? {} : { key }), v: two ? [{ st: 0, ev: o.hand === 'l' ? empty() : ev }, { st: 1, ev: o.hand === 'r' ? empty() : left[i] }] : [{ st: 0, ev }] }));
   const s = { schema: SCHEMA, id: uid('s'), title, subtitle, composer: '', none: { subtitle: true, composer: true }, parts: [{ id: uid('p'), name: p.name, inst: p.id, tr: p.tr || 0, staves: two ? 2 : 1, clefs: structuredClone(two ? p.clefs : [p.clef]), m }], measures }; renumber(s); return s;
+}
+/** Bis 0.37.0 hatte „Tonleiter auf jeder Stufe“ oben einen Takt nur aus Sechzehnteln. Solche Blätter bekommen die neuen Noten, alles andere am Blatt bleibt. */
+export function renew(x, p, R) {
+  if (x.ue?.gen !== 'roll' || !x.score.parts[0].m.some((m) => m.v.some((v) => v.ev.length === 16))) return x;
+  const s = build('roll', x.ue.o, p, R); const old = x.score.measures; const same = x.score.parts[0].m.findIndex((m) => m.v.some((v) => v.ev.length === 16)); s.id = x.score.id; s.measures.forEach((m, i) => { if (i < same) m.id = old[i].id; }); x.score = s; return x;
 }
 /** Kennung der Übung mit diesen Einstellungen: gleiche Einstellungen, gleiches Übungsblatt mit Tempo, Aufnahmen und Anmerkungen */
 export function sheetId(kind, opts, p, R) { const o = tidy(kind, opts, p, R); const keys = KINDS[kind].opts.map((k) => (k === 'key' ? 'f' : k.replace(/\d$/, ''))); return ['ue', p.id, kind, ...keys.map((k) => o[k]), ...R].join('_').replace(/[^\w-]/g, '-'); }

@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { build, kindsFor, keysOf, rangeOf, ticksOk, titleOf, tidy, choices, octaves, sheetId, partials, KINDS, FORMS, STANDARD, setOf } from '../../app/js/core/uebungen.js'; import { PROFILES, } from '../../app/js/practice/profiles.js'; import { writtenMidi, checkMeasures, pitchName } from '../../app/js/core/model.js'; import { buildTimeline } from '../../app/js/core/timeline.js';
+import { build, kindsFor, keysOf, rangeOf, ticksOk, titleOf, tidy, choices, octaves, sheetId, partials, KINDS, FORMS, STANDARD, setOf, renew } from '../../app/js/core/uebungen.js'; import { PROFILES, } from '../../app/js/practice/profiles.js'; import { writtenMidi, checkMeasures, pitchName } from '../../app/js/core/model.js'; import { buildTimeline } from '../../app/js/core/timeline.js';
 const P = (id) => ({ id, ...PROFILES[id] }); const names = (s, n = 99) => s.parts[0].m.flatMap((m) => m.v[0].ev).filter((e) => e.k === 'n').slice(0, n).map((e) => pitchName(e.p[0])).join(' ');
 test('jede Übung, jedes Instrument, jede Einstellung: volle Takte, im Umfang, spielbar', () => {
   let n = 0; for (const id of Object.keys(PROFILES)) { const p = P(id); const R = rangeOf(p); const full = [p.range[0] - p.tr, p.range[1] - p.tr];
@@ -23,12 +23,16 @@ test('Namen, Auswahl, Kennung', () => {
 test('Tonleiterformen nach Michaels Vorgabe', () => {
   const o = P('oboe'); const c = (k, x = {}) => names(build(k, { f: 0, oct: 1, rh: '8', ...x }, o)).replace(/[′″‴]/g, '');
   const t = P('klavier'); const roll = build('roll', { f: 0, oct: 2 }, t); const bars = roll.parts[0].m.map((m) => m.v[0].ev); const nm = (b) => b.map((e) => pitchName(e.p[0]).replace(/[′″‴]/g, '')).join('');
-  assert.equal(bars.length, 15); assert.equal(nm(bars[0]), 'cdefgahchagfedc'); assert.equal(nm(bars[1]), 'defgahcdchagfed'); assert.deepEqual(bars[1].map((e) => e.dur.b), [8, ...Array(14).fill(16)]);
-  assert.equal(nm(bars[6]), 'hcdefgahchagfedc'); assert.ok(bars[6].every((e) => e.dur.b === 16)); assert.equal(nm(bars[7]).slice(0, 3), 'hcd'); assert.equal(bars[7][0].dur.b, 8); assert.equal(nm(bars[8])[0], 'a'); assert.equal(nm(bars[13])[0], 'c');
+  assert.equal(bars.length, 16); assert.ok(bars.slice(0, 15).every((b) => b.length === 15 && b[0].dur.b === 8 && b.slice(1).every((e) => e.dur.b === 16))); assert.equal(nm(bars[0]), 'cdefgahchagfedc'); assert.equal(nm(bars[1]), 'defgahcdchagfed'); assert.deepEqual(bars[1].map((e) => e.dur.b), [8, ...Array(14).fill(16)]);
+  assert.equal(nm(bars[7]), 'cdefgahchagfedc'); assert.equal(writtenMidi(bars[7][7].p[0]), writtenMidi(bars[0][0].p[0]) + 24); assert.equal(nm(bars[8]), 'hcdefgahagfedch'); assert.equal(nm(bars[9]), 'ahcdefgagfedcha'); assert.equal(nm(bars[14]), 'cdefgahchagfedc');
   assert.match(c('tri'), /^c d e d e f e f g f g a g a h a h c c h a h a g/); assert.equal(c('drei3'), 'c e g e g c c g e g e c c'); assert.match(names(build('drei4', { f: 0, oct: 2 }, t)).replace(/[′″‴]/g, ''), /^c e g c e g c e g c e g c e g c c g e c/);
   assert.match(c('terzen'), /^c e d f e g/); assert.match(c('quarten'), /^c f d g e a/); assert.match(c('quinten'), /^c g d a e h/); assert.match(c('sept'), /^c e g b c/); assert.match(names(build('verm', { f: 0, oct: 1 }, t)).replace(/[′″‴]/g, ''), /^h d f as h/);
 });
 test('Auswahl als Folge', () => {
   const x = { keys: [0, 1], dm: 'beide', moll: ['moll', 'harm', 'mel'], forms: STANDARD, oct: 2, art: 'bind' }; const l = setOf(x); assert.equal(l.length, 2 * (5 + 6 + 3)); assert.deepEqual(l.slice(5, 8).map((y) => [y.kind, y.o.mode, y.o.f]), [['roll', 'moll', 0], ['roll', 'harm', 0], ['roll', 'mel', 0]]);
   assert.equal(setOf({ ...x, dm: 'moll', forms: ['terzen'] }).length, 0); assert.equal(setOf({ ...x, dm: 'beide', forms: ['chrom'] }).length, 2);
+});
+test('Blätter aus 0.37.0 bekommen die neuen Noten, Anmerkungen am Anfang behalten ihren Takt', () => {
+  const t = P('klavier'); const R = rangeOf(t); const o = tidy('roll', { oct: 2 }, t, R); const x = { ue: { gen: 'roll', o }, score: build('roll', o, t, R), practice: { bpm: 70 } }; const S = { b: 16, d: 0 }; const ev = x.score.parts[0].m[6].v[0].ev; ev[0].dur = S; ev.push(structuredClone(ev[1])); assert.equal(ev.length, 16); const ids = x.score.measures.map((m) => m.id);
+  renew(x, t, R); assert.ok(x.score.parts[0].m.every((m) => m.v[0].ev.length !== 16)); assert.deepEqual(x.score.measures.slice(0, 6).map((m) => m.id), ids.slice(0, 6)); assert.equal(x.practice.bpm, 70); const again = x.score; renew(x, t, R); assert.equal(x.score, again);
 });

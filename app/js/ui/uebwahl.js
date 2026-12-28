@@ -1,6 +1,6 @@
 // Übungen: Reiter „Tonleitern“ und „Einspielen“. Zeilen zeigen, was eingestellt ist; Antippen ändert es. Start übt alles nacheinander.
 import { h, fill, icon, toast, dialog, seg, setFree } from './dom.js'; import { drawScore } from './notation.js'; import { loadPiece, savePiece, newPiece } from '../data.js'; import { setting } from '../store.js'; import { startSet } from './mischen.js';
-import { KINDS, FORMS, STANDARD, setOf, keyLabel, build, tidy, titleOf, sheetId, rangeOf, wideRange, octaves, defaults, choices, kindsFor } from '../core/uebungen.js'; import { focusFor, program, NEW } from '../core/einspielen.js';
+import { KINDS, FORMS, STANDARD, setOf, keyLabel, build, tidy, titleOf, sheetId, renew, rangeOf, wideRange, octaves, defaults, choices, kindsFor } from '../core/uebungen.js'; import { focusFor, program, NEW } from '../core/einspielen.js';
 
 const CIRCLE = [0, 1, 2, 3, 4, 5, 6, -5, -4, -3, -2, -1]; const ART = { bind: 'gebunden', stoss: 'gestoßen', kurz: 'staccato', zwei: '2 gebunden, 2 kurz' }; const HAND = { r: 'rechte Hand', l: 'linke Hand', b: 'beide Hände' }; const MOLL = [['moll', 'natürlich (äolisch)'], ['harm', 'harmonisch'], ['mel', 'melodisch']];
 const oktaven = (n) => (n > 1 ? `${n} Oktaven` : '1 Oktave'); const minuten = (n) => (n === 1 ? '1 Minute' : `${n} Minuten`); const dauer = (n) => (n < 90 ? minuten(n) : `${Math.floor(n / 60)} Stunden${n % 60 ? ` ${n % 60} Minuten` : ''}`.replace(/^1 Stunden/, '1 Stunde')); const inst = (p) => (p.decay || p.poly ? { ...ART, stoss: 'einzeln' } : ART);
@@ -12,7 +12,7 @@ const pickOne = (title, list, now) => dialog(title, (c) => [h('div.col', list.ma
 
 /** Übungsblatt holen oder anlegen und so einstellen, dass „Start“ genau das Gewählte tut */
 async function prepare(p, R, { kind, o }, s) {
-  const x0 = tidy(kind, o, p, R); const id = sheetId(kind, x0, p, R); const x = (await loadPiece(id)) || newPiece(build(kind, x0, p, R), { id, ue: { gen: kind, o: x0, cat: KINDS[kind].cat } }); const { from, to, fromAt, toAt, sec, voices, base, pi, ...rest } = x.practice || {}; void from; void to; void fromAt; void toAt; void sec; void voices; void base; void pi;
+  const x0 = tidy(kind, o, p, R); const id = sheetId(kind, x0, p, R); const old = await loadPiece(id); const x = (old && renew(old, p, R)) || newPiece(build(kind, x0, p, R), { id, ue: { gen: kind, o: x0, cat: KINDS[kind].cat } }); const { from, to, fromAt, toAt, sec, voices, base, pi, ...rest } = x.practice || {}; void from; void to; void fromAt; void toAt; void sec; void voices; void base; void pi;
   const up = s.metro === 'steigernd'; const train = up || s.mic; const { eigen, ...prog } = rest.program || {}; void eigen;
   x.practice = { ...rest, inst: p.id, view: train ? 'trainer' : 'hoeren', mode: s.hear, loop: true, ramp: false, bpm: s.bpm, mikro: !!s.mic, ...(s.hear === 'metronom' ? {} : { mit: { mikro: false, ...rest.mit, hoeren: true, selbst: true } }), program: { ...prog, mode: 'standard', start: s.bpm, target: up ? Math.max(s.ziel, s.bpm) : s.bpm, step: 5, need: up ? 2 : 1 } };
   await savePiece(x); return x;

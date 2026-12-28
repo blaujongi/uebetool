@@ -32,7 +32,7 @@ export class Session {
   back() { this.prog.back(); this.pendTempo = this.prog.bpm; this.o.ui.tempo(this.prog); this.o.ui.info(`Eine Stufe zurück: ${this.prog.bpm} BPM. Die Serie beginnt neu.`); }
   events() {
     const L = this.lat; if (this.midi) return this.midi.events.map((e) => ({ ...e, on: e.on - L, off: e.off === null ? null : e.off - L })).sort((a, b) => a.on - b.on);
-    const cal = this.o.profile.cal || {}; const clicks = this.o.click.on ? this.player.segs.flatMap((s) => s.clicks.map((c) => c.t).filter(Boolean)) : [];
+    const cal = this.o.profile.cal || {}; const clicks = this.player.segs.flatMap((s) => s.clicks.filter((c) => this.o.click.on || c.fill).map((c) => c.t).filter(Boolean));
     const tune = 12 * Math.log2(A.a4 / 440); const perc = this.o.profile.pitched === false;
     // Der Holzblock liegt weit über tiefen Stimmen; dort darf sein Nachklang länger sein, ohne als gespielter Ton zu gelten
     const tones = (this.queue || []).flatMap((p) => p.tl.notes.flatMap((n) => n.midis)); const far = (m) => tones.length > 0 && Number.isFinite(m) && tones.every((t) => Math.abs(t - m) > 7);

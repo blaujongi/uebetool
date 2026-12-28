@@ -1,13 +1,24 @@
 // Gemeinsame Ansicht für Notenpult und Üben: Notengröße, Scrollen oder Umblättern, Wischen mit dem Finger
 import { h, seg } from './dom.js'; import { setting, saveSetting } from '../store.js';
 /** Notengröße in Prozent der ursprünglichen Darstellung (Rückmeldung aus dem Praxistest: 60 %) */
-export const VIEW = { size: 60, mode: 'scroll', loaded: false };
-export async function loadView() { if (VIEW.loaded) return VIEW; VIEW.size = await setting('notengroesse', innerWidth < 600 ? 70 : 60); VIEW.mode = await setting('blaettern', 'scroll'); VIEW.ring = await setting('umkreis', 'rect'); VIEW.unter = await setting('unterNoten', ''); VIEW.loaded = true; return VIEW; }
+export const VIEW = { size: 60, auto: true, mode: 'scroll', loaded: false };
+export async function loadView() { if (VIEW.loaded) return VIEW; { const v = await setting('notengroesse', null); VIEW.auto = !Number.isFinite(v); VIEW.size = VIEW.auto ? (innerWidth < 600 ? 70 : 60) : v; } VIEW.mode = await setting('blaettern', 'scroll'); VIEW.ring = await setting('umkreis', 'rect'); VIEW.unter = await setting('unterNoten', ''); VIEW.loaded = true; return VIEW; }
+/** Auf Tablet und PC passt sich die Notengröße dem Platz an, solange keine Größe von Hand gewählt ist */
+const roomy = () => Math.min(innerWidth, innerHeight) >= 600; const best = new Map();
+/**
+ * Zeichnet mit der größten Stufe, bei der alles auf den Bildschirm passt. 0,92 entspricht etwa gedruckten Noten; passt es auch bei 0,76 nicht, wird gescrollt.
+ * key: was gezeichnet wird (die Größe bleibt dafür gleich, auch wenn sich das Bedienfeld ändert), draw(scale): zeichnet und liefert die Höhe in Bildschirmpixeln
+ */
+export function fitted(scr, key, draw) {
+  if (!VIEW.auto || !roomy()) return draw(noteScale()); const k = `${key}|${scr.clientWidth}|${innerHeight}`; const known = best.get(k); if (known) { VIEW.now = known; return draw(known); }
+  const room = scr.clientHeight - 6; let s = 1.1; let at = s; const fits = (x) => { at = x; return draw(x) <= room; }; const h = draw(s); if (h <= room) s = fits(1.3) ? 1.3 : fits(1.2) ? 1.2 : 1.1; else { const guess = 1.1 * Math.sqrt(room / h); s = [1, 0.92, 0.84, 0.76].find((x) => x < guess * 1.1 && x > guess * 0.8 && fits(x)) || 0.96; }
+  if (at !== s) draw(s); if (best.size > 60) best.clear(); if (scr.clientHeight > 100) best.set(k, s); VIEW.now = s;
+}
 export const noteScale = () => ((innerWidth < 600 ? 1 : 1.2) * VIEW.size) / 100;
 const MIN = 40; const MAX = 200;
-export function setSize(v) { VIEW.size = Math.max(MIN, Math.min(MAX, v)); saveSetting('notengroesse', VIEW.size); }
+export function setSize(v) { VIEW.auto = false; VIEW.size = Math.max(MIN, Math.min(MAX, v)); saveSetting('notengroesse', VIEW.size); }
 /** Kleiner / größer, wirkt in allen Notenansichten */
-export function sizeButtons(on) { const out = h('span.small.pc', VIEW.size + ' %'); const b = (d, l, t) => h('button', { 'aria-label': t, title: t, onclick: () => { setSize(VIEW.size + d); out.textContent = VIEW.size + ' %'; on(); } }, l); return h('div.sizer', b(-10, 'A−', 'Noten kleiner'), out, b(10, 'A+', 'Noten größer')); }
+export function sizeButtons(on) { const text = () => (VIEW.auto && roomy() ? 'passend' : VIEW.size + ' %'); const out = roomy() ? h('button.pc', { title: 'Größe an den Bildschirm anpassen', onclick: () => { VIEW.auto = true; saveSetting('notengroesse', null); out.textContent = text(); on(); } }, text()) : h('span.small.pc', text()); const b = (d, l, t) => h('button', { 'aria-label': t, title: t, onclick: () => { setSize((VIEW.auto && roomy() && VIEW.now ? Math.round(VIEW.now / 0.12) * 10 : VIEW.size) + d); out.textContent = text(); on(); } }, l); return h('div.sizer', b(-10, 'A−', 'Noten kleiner'), out, b(10, 'A+', 'Noten größer')); }
 export const modeChoice = (on) => seg([['scroll', 'Scrollen'], ['seiten', 'Umblättern']], VIEW.mode, (v) => { VIEW.mode = v; saveSetting('blaettern', v); on(); });
 
 /**

@@ -28,3 +28,7 @@ test('Verschieben und Vergleichen', () => {
   assert.ok(covers({ from: 3, to: 5 }, { from: 3, to: 5, fromAt: E8 })); assert.ok(!covers({ from: 3, to: 5, fromAt: E8 }, { from: 3, to: 5 }));
 });
 test('Auftakt und 6/8 zählen richtig', () => { const s = piece(6, 8); assert.deepEqual(one('Takt 2, Zählzeit 4 bis Takt 3, Zählzeit 2', s), { from: 1, to: 2, fromAt: 3 * E8, toAt: E8 }); assert.deepEqual(clicks(buildTimeline(s, { from: 1, to: 2, fromAt: 3 * E8 }).bars).map((x) => x.on / E8), [0, 3, 6]); });
+test('Angefangene Takte bleiben ganz, davor und danach klickt nur das Metronom', () => {
+  const t = buildTimeline(S, { from: 3, to: 5, fromAt: 3 * E8, toAt: 3 * E8, fill: true }); assert.equal(t.len, 24 * E8); assert.deepEqual(t.bars.map((b) => b.start), [0, 8 * E8, 16 * E8]); assert.equal(t.notes.length, 5 + 8 + 4); assert.equal(t.notes[0].on, 3 * E8); assert.equal(t.notes.at(-1).on, 19 * E8);
+  const c = clicks(t.bars); assert.equal(c.length, 12); assert.deepEqual(c.filter((x) => x.fill).map((x) => x.on / E8), [0, 2, 20, 22]); assert.ok(!clicks(buildTimeline(S, { from: 3, to: 5, fill: true }).bars).some((x) => x.fill));
+});

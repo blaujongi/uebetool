@@ -30,11 +30,11 @@ const pack = (a, z) => ({ from: a.b.mi, to: z.b.mi, fromAt: a.i ? a.t : null, to
 const trimTo = (bars, r, lo, hi) => { const A = bars.find((b) => b.mi === r.from); const Z = bars.find((b) => b.mi === r.to); const i = A.anchors.findIndex(([, x]) => x >= lo - 5); const j = Z.anchors.findLastIndex(([, x]) => x <= hi + 5); return i < 0 || j < 0 || (A === Z && i > j) ? r : pack({ b: A, t: A.anchors[i][0], i }, { b: Z, t: Z.anchors[j][0], i: j }); };
 /** So nah am Rand der Noten (Bildschirmpixel) beginnt beim Ziehen das Weiterscrollen */
 const EDGE = 36;
-/** Auswahl einschalten. o: { sheet, scr, res(), shape() 'rect' | 'frei', turn(d) blättern statt schieben oder null, on(range, tapped) }. Liefert die Funktion zum Ausschalten. */
+/** Auswahl einschalten. o: { sheet, scr, res(), shape() 'rect' | 'frei', turn(d) blättern statt schieben oder null, on(range, tapped), grab(Punkt) beim Aufsetzen auf einen Griff: Funktion für jede Bewegung oder null, done() danach }. Liefert die Funktion zum Ausschalten. */
 export function encircle(o) {
   const { sheet, scr } = o; const fingers = new Map(); let ring = null; let two = null; const edge = { raf: 0, since: 0 }; const old = sheet.style.touchAction; sheet.style.touchAction = 'none'; const stop = []; const on = (t, f) => { sheet.addEventListener(t, f, true); stop.push(() => sheet.removeEventListener(t, f, true)); }; const mid = () => [...fingers.values()].reduce((a, y) => a + y, 0) / fingers.size;
   const drop = () => { cancelAnimationFrame(edge.raf); edge.raf = 0; edge.since = 0; ring?.el.remove(); ring = null; }; const outline = () => { const [a] = ring.P; const z = ring.P[ring.P.length - 1]; return ring.rect ? [a, [z[0], a[1]], z, [a[0], z[1]]] : ring.P; };
-  const paint = () => ring.el.setAttribute('d', 'M' + outline().map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z');
+  const paint = () => ring.grab ? ring.grab({ x: ring.P[ring.P.length - 1][0], y: ring.P[ring.P.length - 1][1] }) : ring.el.setAttribute('d', 'M' + outline().map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z');
   /** Liegt der Finger beim Ziehen am oberen oder unteren Rand, laufen die Noten von selbst weiter und der Umriss wächst mit */
   const follow = (now) => {
     edge.raf = 0; if (!ring) return; const r = scr.getBoundingClientRect(); const [x, y] = ring.last; const low = y - (r.bottom - EDGE); const up = r.top + EDGE - y; const d = low > 0 && y - ring.at[1] > 24 ? low : up > 0 && ring.at[1] - y > 24 ? -up : 0; edge.raf = requestAnimationFrame(follow); const dt = Math.min(50, now - (edge.now || now)); edge.now = now;
@@ -44,14 +44,14 @@ export function encircle(o) {
   };
   on('pointerdown', (e) => {
     if (e.button > 0) return; e.stopPropagation(); e.preventDefault(); if (e.pointerType === 'touch') { fingers.set(e.pointerId, e.clientY); if (fingers.size > 1) { drop(); two = { y: mid(), top: scr.scrollTop, d: 0 }; return; } }
-    const p = o.res().toLocal(e); const el = document.createElementNS(NS, 'path'); el.setAttribute('class', 'umkreis'); o.res().svg.append(el); ring = { id: e.pointerId, el, P: [[p.x, p.y]], rect: o.shape() === 'rect', at: [e.clientX, e.clientY], last: [e.clientX, e.clientY], far: 0 }; try { sheet.setPointerCapture(e.pointerId); } catch { /* schon losgelassen */ }
+    const p = o.res().toLocal(e); const grab = o.grab?.(p) || null; const el = document.createElementNS(NS, 'path'); el.setAttribute('class', 'umkreis'); o.res().svg.append(el); ring = { id: e.pointerId, el, P: [[p.x, p.y]], rect: o.shape() === 'rect', grab, at: [e.clientX, e.clientY], last: [e.clientX, e.clientY], far: 0 }; try { sheet.setPointerCapture(e.pointerId); } catch { /* schon losgelassen */ }
   });
   on('pointermove', (e) => {
     if (fingers.has(e.pointerId)) fingers.set(e.pointerId, e.clientY); if (two) { e.stopPropagation(); two.d = two.y - mid(); if (!o.turn()) scr.scrollTop = two.top + two.d; return; } if (!ring || ring.id !== e.pointerId) return; e.stopPropagation(); e.preventDefault();
-    for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = o.res().toLocal(c); ring.P.push([p.x, p.y]); } ring.far = Math.max(ring.far, Math.hypot(e.clientX - ring.at[0], e.clientY - ring.at[1])); ring.last = [e.clientX, e.clientY]; if (ring.far > 8) { paint(); edge.raf ||= requestAnimationFrame(follow); }
+    for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = o.res().toLocal(c); ring.P.push([p.x, p.y]); } ring.far = Math.max(ring.far, Math.hypot(e.clientX - ring.at[0], e.clientY - ring.at[1])); ring.last = [e.clientX, e.clientY]; if (ring.far > (ring.grab ? 4 : 8)) { paint(); edge.raf ||= requestAnimationFrame(follow); }
   });
   const end = (e) => {
-    fingers.delete(e.pointerId); if (two) { e.stopPropagation(); if (!fingers.size) { const t = o.turn(); if (t && Math.abs(two.d) > 45) t(two.d > 0 ? 1 : -1); two = null; } return; } if (!ring || ring.id !== e.pointerId) return; e.stopPropagation(); const r = ring; const P = outline(); drop(); if (e.type === 'pointercancel') return;
+    fingers.delete(e.pointerId); if (two) { e.stopPropagation(); if (!fingers.size) { const t = o.turn(); if (t && Math.abs(two.d) > 45) t(two.d > 0 ? 1 : -1); two = null; } return; } if (!ring || ring.id !== e.pointerId) return; e.stopPropagation(); const r = ring; const P = outline(); drop(); if (r.grab) { if (r.far > 4) o.done(); return; } if (e.type === 'pointercancel') return;
     if (r.far <= 8) { const b = o.res().barAt(o.res().toLocal(e)); if (b) o.on({ from: b.mi, to: b.mi }, true); return; } const hit = spotsIn([...o.res().bars.values()], P, r.rect); if (hit) o.on(hit, false);
   }; on('pointerup', end); on('pointercancel', end); on('click', (e) => { e.stopPropagation(); e.preventDefault(); });
   return () => { drop(); stop.forEach((f) => f()); sheet.style.touchAction = old; };

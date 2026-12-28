@@ -52,9 +52,10 @@ export function articulation(ev, slurred) {
 
 /**
  * fromAt, toAt: Beginn und Ende mitten im Takt (siehe stelle.js); pad: Länge eines Schlags in Ticks, auf ganze Schläge wird mit Stille aufgefüllt, damit der Puls beim Wiederholen gleichmäßig bleibt
+ * fill: Angefangene Takte bleiben ganz; was vor dem Anfang und nach dem Ende liegt, sind nur Metronomschläge (Klicks tragen fill)
  * @returns {{bars, notes, len}} notes: Einsätze mit ids, on, dur (Ticks, Haltebögen verbunden), midis (klingend), durs, art, accent
  */
-export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = score.measures.length - 1, repeats = false, fromAt = null, toAt = null, pad = 0 } = {}) {
+export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = score.measures.length - 1, repeats = false, fromAt = null, toAt = null, pad = 0, fill = false } = {}) {
   const part = score.parts[pi]; const lens = measureTicks(score); const ctx = contexts(score, part); const metre = groupsOf(score, ctx);
   const order = playOrder(score, from, to, repeats);
   const bars = []; let t = 0;
@@ -112,11 +113,12 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
   }
   const notes = [...groups.values()].sort((a, b) => a.on - b.on); loudness(notes, part, bars, lens);
   notes.forEach((n, i) => { n.i = i; delete n.ev0; });
-  return fromAt || toAt !== null ? cut({ bars, notes, len: t }, score, { from, to, fromAt: fromAt || 0, toAt, pad }) : { bars, notes, len: t };
+  return fromAt || toAt !== null ? cut({ bars, notes, len: t }, score, { from, to, fromAt: fromAt || 0, toAt, pad, fill }) : { bars, notes, len: t };
 }
 /** Zeitachse auf einen Bereich mitten im Takt kürzen. Der erste Takt trägt mit off, wie viel vorn fehlt. */
-function cut(tl, score, { from, to, fromAt, toAt, pad }) {
+function cut(tl, score, { from, to, fromAt, toAt, pad, fill }) {
   const { bars } = tl; const a = bars[0]; const z = bars[bars.length - 1]; const lo = a.mi === from && fromAt < a.len ? fromAt : 0; const end = z.mi === to ? z.start + endTick(score, to, toAt) : tl.len; const len = end - lo; if (len <= 0) return tl;
+  if (fill) { const notes = tl.notes.filter((n) => n.on >= lo - 2 && n.on < end - 2); notes.forEach((n, i) => { const rest = end - n.on; n.dur = Math.min(n.dur, rest); n.durs = n.durs.map((d) => Math.min(d, rest)); n.i = i; }); if (lo) a.sound = lo; if (end < tl.len - 2) z.mute = end - z.start; return { bars, notes, len: tl.len }; }
   for (const b of [a, z]) b.whole = b.len; z.len = end - z.start; if (lo) { a.off = lo; a.len -= lo; for (const b of bars) if (b !== a) b.start -= lo; }
   const notes = tl.notes.filter((n) => n.on >= lo - 2 && n.on < end - 2); notes.forEach((n, i) => { const rest = end - n.on; n.dur = Math.min(n.dur, rest); n.durs = n.durs.map((d) => Math.min(d, rest)); n.on = Math.max(0, n.on - lo); n.i = i; });
   const more = pad ? (pad - (len % pad)) % pad : 0; const rest = more > 4 && more < pad - 4 ? more : 0; z.len += rest; return { bars, notes, len: len + rest };
@@ -180,5 +182,6 @@ export function clicks(bars, mode = 'auto', accent = 'one', sub = 1) {
     at.forEach(([x, lv], k) => { if (x < off) return; const strong = accent === 'equal' ? false : k === 0 || (accent === '13' && canAccent13(time, mode) && k === 2); out.push({ on: bar.start + x - off, strong, level: strong ? 3 : accent === 'equal' ? 2 : lv === 3 ? 2 : lv, beat: k, bar: bi }); });
     if (sub > 1 && subChoices(time, mode).some((x) => x.n === sub)) { const step = (mode === 'g' && isUneven(time) ? p.ticks * 2 : p.ticks) / sub; for (let i = 0; i * step < end; i++) { const x = i * step; if (x < off || at.some(([y]) => Math.abs(y - x) < 2)) continue; out.push({ on: bar.start + x - off, strong: false, level: 1, beat: at.findLastIndex(([y]) => y < x), bar: bi, sub: true }); } }
   });
+  for (const c of out) { const b = bars[c.bar]; const x = c.on - b.start; if ((b.sound && x < b.sound - 2) || (b.mute !== undefined && x >= b.mute - 2)) c.fill = true; }
   return sub > 1 ? out.sort((a, b) => a.on - b.on) : out;
 }

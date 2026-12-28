@@ -48,7 +48,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 **Einkreisen**
 
 1. Unter **Üben** steht direkt über den Noten **Du übst: …**. Daneben auf **Takte wählen** tippen.
-2. Mit Finger, Stift oder Maus ein Rechteck um die Noten ziehen, oder **Freihand** wählen und sie einkreisen. Es zählt jede Note im Umriss, Anfang und Ende dürfen mitten im Takt liegen. Ein Tipp wählt einen ganzen Takt, ein weiterer Tipp erweitert die Auswahl bis dorthin.
+2. Mit Finger, Stift oder Maus ein Rechteck um die Noten ziehen, oder **Freihand** wählen und sie einkreisen. Es zählt jede Note im Umriss, Anfang und Ende dürfen mitten im Takt liegen. Ein Tipp wählt einen ganzen Takt, ein weiterer Tipp erweitert die Auswahl bis dorthin. **Weiter unten liegende Takte:** Beim Ziehen den Finger am unteren Rand der Noten halten, dann laufen sie von selbst weiter. Oder mit **zwei Fingern** beziehungsweise **▲ ▼** scrollen und dort den letzten Takt antippen.
 3. Nicht genau getroffen? **‹ Anfang ›** und **‹ Ende ›** verschieben um je eine Note. **Ganze Takte** rundet auf.
 4. Mit zwei Fingern verschiebst du die Noten.
 5. **Start** oder **Abschnitt speichern**. **Eintippen** und deine gespeicherten Abschnitte findest du an derselben Stelle.
@@ -147,6 +147,16 @@ Zuerst das Ziel antippen, dann **Start**. Vom Reiter **Noten** aus führen die K
 4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten. Im Querformat steht die Bedienung rechts neben den Noten.
 5. Auf dem Tablet im Querformat klappt das Zeichen am Ende der Reiter die rechte Spalte ein. Die Noten nutzen dann die ganze Breite, die Bedienung liegt in einer Zeile darunter. Dasselbe Zeichen holt die Spalte zurück.
 
+### Runden: Zwischentakt, Mitspielen, Klick, Dauer
+
+Alle Knöpfe stehen im Reiter **Üben** direkt bei **Start**.
+
+1. **Zwischentakt:** Vor jeder Wiederholung kommt ein Takt Pause mit Klick. Mit Mikrofon wird vor jeder Runde ohnehin ein Takt gezählt, deshalb erscheint der Knopf dort nur bei **Gleitend schneller**.
+2. **Übetool spielt mit / Nur du spielst:** Ein Tipp schaltet um. Der Klick bleibt davon unberührt. Mit Mikrofon am besten Kopfhörer benutzen, sonst hört das Mikrofon das Übetool. Der Knopf merkt sich Anhören, Üben mit und Üben ohne Mikrofon getrennt.
+3. **Klick:** Antippen und **Viertel**, **Achtel**, **Triolen**, **Sechzehntel** oder **Klick aus** wählen. Das Tempo bleibt auf den Schlag bezogen: Viertel = 80 bleibt 80, die Achtel klicken leiser dazwischen. Im 6/8-Takt gibt es Achtel und Sechzehntel.
+4. **Dauer bei Gleitend schneller:** **−** und **+** neben der Zeit. Ein Tipp auf die Zeit zeigt 1 bis 20 Minuten zur Auswahl, darunter lässt sich eine eigene Dauer eintippen, zum Beispiel 4:30.
+5. **Nur die gewählten Takte** stehen im Notenbild. Passen sie nicht auf den Bildschirm, erscheint im letzten Teil einer Runde oben schon die erste Zeile der **nächsten Runde**.
+
 ### Zeichen an den Noten bei der Bewertung
 
 - **Grün** ist richtig, **rot** falsch, **grau** nicht sicher erkannt. Am roten Ton steht, was war: Pfeil nach **oben** zu hoch, nach **unten** zu tief, nach **links** zu früh, nach **rechts** zu spät, **Kreuz** fehlt. Darunter steht es in Worten. Antippen zeigt die genauen Werte.
@@ -192,17 +202,35 @@ Mit Kopfhörern oder **Nur Metronom** ist auf der Aufnahme nur dein Spiel, sonst
 **Im einfachen Modus** hat sie vier Felder: **Heute üben**, **Meine Stücke**, **Stimmen**, **Metronom**. Darunter stehen dein Instrument (antippen zum Ändern) und **Mehr** mit allen übrigen Funktionen. **Im Expertenmodus:**
 
 1. **Start** (Haus-Symbol) ist auf jeder Seite in der Leiste, daneben **Stücke**, **Metronom**, **Stimmgerät**, **Instrumente** und **Mehr**. Handy und Tablet hochkant: unten. Tablet quer und PC: am linken Rand.
-2. **Weiterüben** öffnet das zuletzt benutzte Stück.
-3. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übeplan, Übetagebuch, Ziele. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
+2. Drei farbige Bereiche. **Noten** (blau): Foto oder PDF, Stücke, Datei, Weiteres. **Werkzeuge** (grün): Stimmgerät, Metronom, Instrumente, Übeplan, Übetagebuch, Ziele. **Optionen** (grau): Lautstärke, Sicherung, Offline-Nutzung, Update, Installation, Einstellungen.
+3. Darunter öffnet **Weiterüben** das zuletzt benutzte Stück.
 
 ## Übungen: Tonleitern, Einspielen, eigene Übungen
 
-1. Startseite → **Übungen**. Oben das Instrument wählen. Daneben steht dein **Tonumfang**: antippen und den tiefsten und höchsten Ton einstellen, dann wird keine Übung zu hoch oder zu tief.
-2. Eine Übung antippen, zum Beispiel **Tonleiter**. Art, Tonart, Umfang, Notenwerte, Artikulation und Tempo wählen. **Nächste** geht im Quintenzirkel weiter, **Zufall** würfelt eine Tonart. Bei transponierenden Instrumenten gilt die Tonart wie notiert.
-3. **Anhören**, **Tempo erreichen** oder **Festigen**. Das Dreieck in der Liste startet gleich mit den letzten Einstellungen.
+Startseite → **Übungen**. Oben das Instrument wählen, daneben steht der **Tonumfang**: antippen und den tiefsten und höchsten Ton einstellen, dann wird keine Übung zu hoch oder zu tief. Darüber drei Reiter. Bei transponierenden Instrumenten gelten die Tonarten wie notiert.
+
+### Tonleitern
+
+1. Jede Zeile zeigt, was eingestellt ist. Antippen ändert es, **Start** beginnt.
+2. **Tonart:** Dur, Moll oder **Dur + Moll** (auf C-Dur folgt a-Moll). Tonarten im Kreis antippen, auch mehrere, oder mit **♯ bis** und **♭ bis** einen Bereich wählen, etwa 3 ♯ bis 2 ♭. **D1** wählt bis 3 ♯ und 3 ♭, **D2** bis 4 ♯ und 4 ♭. Bei mehreren: **Der Reihe nach**, **Gemischt** oder **Eine per Zufall**.
+3. **Übungsform:** mehrere antippen. Standard sind Tonleiter auf jeder Stufe (Achtel, dann Sechzehntel), Tonleiter in Triolen, Dreiklang, Dreiklang in Triolen und in Sechzehnteln. Weitere: einfache Tonleiter, Terzen, Quarten, Quinten, Sexten, chromatisch, Viererkette, fünf Töne, Dominantseptakkord, verminderter Septakkord. In Moll gibt es Tonleitern (natürlich, harmonisch, melodisch) und Dreiklänge.
+4. **Tonumfang** in ganzen Oktaven, **Artikulation**, am Klavier **Hände**. Passt eine Tonart nicht über zwei Oktaven in deinen Tonumfang, erklingt sie über eine.
+5. **Metronom:** gleich bleibend oder steigernd, mit Tönen oder nur mit Klick. **Rückmeldung** schaltet die Bewertung über das Mikrofon ein.
+6. Bei mehreren Übungen läuft jede so lange wie unter **Je Übung** gewählt. Oben zeigt eine Leiste Restzeit und nächste Übung, **Weiter** wechselt sofort, **Ende** beendet.
+7. **Als Standard** merkt sich alles für dieses Instrument. So öffnet sich die Seite beim nächsten Mal.
+
+### Einspielen
+
+1. **Schwerpunkt** und **Dauer** wählen: Das Programm steht darunter. **Alles** mischt die Bereiche.
+2. Eine Übung antippen: Minuten, Tempo, Einstellungen, Platz im Ablauf, entfernen. **Übung hinzufügen** nimmt fertige oder eigene dazu.
+3. **Tonart** gilt für das ganze Programm. **Start** spielt alles nacheinander. **Als Standard** merkt sich dein Programm.
+
+### Eigene
+
+1. **Eigene Übung:** Foto oder PDF mit Notenerkennung, Foto nur als Bild, Notendatei, selbst eingegebene Noten, ein vorhandenes Stück oder nur Text. Du bestimmst Name, Gruppe und Instrument.
+2. Darunter stehen alle fertigen Übungen einzeln. Antippen öffnet die Einstellungen, das Dreieck startet gleich wie zuletzt.
+3. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
 4. Im Übungsblatt wechselt **Tonart** (am Handy das Regler-Zeichen) Tonart, Umfang oder Artikulation. Das Tempo bleibt.
-5. **Eigene Übung** (unten): Foto oder PDF mit Notenerkennung, Foto nur als Bild, Notendatei, selbst eingegebene Noten, ein vorhandenes Stück oder nur Text. Du bestimmst Name, Gruppe und Instrument.
-6. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
 
 Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Naturtonreihe, sie sind aus keiner Schule übernommen. Eigene Einträge bleiben auf dem Gerät und in deiner Sicherung.
 

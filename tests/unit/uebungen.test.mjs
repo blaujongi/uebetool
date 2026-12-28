@@ -1,9 +1,9 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { build, kindsFor, keysOf, rangeOf, ticksOk, titleOf, tidy, choices, octaves, sheetId, partials, KINDS } from '../../app/js/core/uebungen.js'; import { PROFILES, } from '../../app/js/practice/profiles.js'; import { writtenMidi, checkMeasures, pitchName } from '../../app/js/core/model.js'; import { buildTimeline } from '../../app/js/core/timeline.js';
+import { build, kindsFor, keysOf, rangeOf, ticksOk, titleOf, tidy, choices, octaves, sheetId, partials, KINDS, FORMS, STANDARD, setOf } from '../../app/js/core/uebungen.js'; import { PROFILES, } from '../../app/js/practice/profiles.js'; import { writtenMidi, checkMeasures, pitchName } from '../../app/js/core/model.js'; import { buildTimeline } from '../../app/js/core/timeline.js';
 const P = (id) => ({ id, ...PROFILES[id] }); const names = (s, n = 99) => s.parts[0].m.flatMap((m) => m.v[0].ev).filter((e) => e.k === 'n').slice(0, n).map((e) => pitchName(e.p[0])).join(' ');
 test('jede Übung, jedes Instrument, jede Einstellung: volle Takte, im Umfang, spielbar', () => {
   let n = 0; for (const id of Object.keys(PROFILES)) { const p = P(id); const R = rangeOf(p); const full = [p.range[0] - p.tr, p.range[1] - p.tr];
-    for (const k of kindsFor(p)) { const combos = []; const base = tidy(k, {}, p, R); combos.push(base); for (const [f] of keysOf('dur')) for (const mode of ['dur', 'moll', 'harm', 'mel', 'chrom', 'dom']) for (const oct of [1, 2, 3, 'ganz']) combos.push({ ...base, f, mode, oct, rh: ['4', '8', 't', '16'][(n + f + 7) % 4], art: ['bind', 'stoss', 'kurz', 'zwei'][n % 4], hand: ['r', 'l', 'b'][n++ % 3] });
+    for (const k of [...kindsFor(p), ...(p.pitched === false ? [] : FORMS.map(([x]) => x).filter((x) => x !== 'chrom' && !kindsFor(p).includes(x)))]) { const combos = []; const base = tidy(k, {}, p, R); combos.push(base); for (const [f] of keysOf('dur')) for (const mode of ['dur', 'moll', 'harm', 'mel', 'chrom', 'dom']) for (const oct of [1, 2, 3, 'ganz']) combos.push({ ...base, f, mode, oct, rh: ['4', '8', 't', '16'][(n + f + 7) % 4], art: ['bind', 'stoss', 'kurz', 'zwei'][n % 4], hand: ['r', 'l', 'b'][n++ % 3] });
       for (const c of combos) { const s = build(k, c, p, R); const t = `${id} ${k} ${JSON.stringify(c)}`; assert.ok(ticksOk(s), 'Taktlänge ' + t); assert.equal(checkMeasures(s).length, 0, t); if (p.pitched !== false) for (const m of s.parts[0].m) for (const v of m.v) for (const e of v.ev) for (const q of e.p) { const w = writtenMidi(q); assert.ok(w >= full[0] && w <= full[1], `${t}: ${pitchName(q)}`); assert.ok(Math.abs(q.a) <= 2, t); } let open = 0; for (const v of [0, 1]) for (const m of s.parts[0].m) for (const e of m.v[v]?.ev || []) { open += (e.sl || 0) - (e.se || 0); assert.ok(open >= 0 && open < 2, 'Bogen ' + t); } assert.equal(open, 0, 'Bogen offen ' + t); } }
   } assert.ok(n > 5000);
 });
@@ -19,4 +19,16 @@ test('Namen, Auswahl, Kennung', () => {
   for (const id of Object.keys(PROFILES)) for (const k of kindsFor(P(id))) { const p = P(id); const x = tidy(k, {}, p, rangeOf(p)); for (const [key, , l] of choices(k, x, p, rangeOf(p))) assert.ok(l.some(([v]) => String(v) === String(x[key])), `${id} ${k} ${key} ${x[key]}`); assert.ok(titleOf(k, x)[0].startsWith(KINDS[k].name)); }
   assert.ok(octaves(P('klavier'), rangeOf(P('klavier')), 0, 'dur').length >= 2); assert.equal(sheetId('leiter', { f: 1 }, o, R), sheetId('leiter', { f: 1, teil: '4-5' }, o, R)); assert.notEqual(sheetId('leiter', { f: 1 }, o, R), sheetId('leiter', { f: 2 }, o, R));
   const tl = buildTimeline(build('leiter', { f: 0 }, o), { pi: 0, from: 0, to: 1 }); assert.ok(tl.notes.length > 8);
+});
+test('Tonleiterformen nach Michaels Vorgabe', () => {
+  const o = P('oboe'); const c = (k, x = {}) => names(build(k, { f: 0, oct: 1, rh: '8', ...x }, o)).replace(/[′″‴]/g, '');
+  const t = P('klavier'); const roll = build('roll', { f: 0, oct: 2 }, t); const bars = roll.parts[0].m.map((m) => m.v[0].ev); const nm = (b) => b.map((e) => pitchName(e.p[0]).replace(/[′″‴]/g, '')).join('');
+  assert.equal(bars.length, 15); assert.equal(nm(bars[0]), 'cdefgahchagfedc'); assert.equal(nm(bars[1]), 'defgahcdchagfed'); assert.deepEqual(bars[1].map((e) => e.dur.b), [8, ...Array(14).fill(16)]);
+  assert.equal(nm(bars[6]), 'hcdefgahchagfedc'); assert.ok(bars[6].every((e) => e.dur.b === 16)); assert.equal(nm(bars[7]).slice(0, 3), 'hcd'); assert.equal(bars[7][0].dur.b, 8); assert.equal(nm(bars[8])[0], 'a'); assert.equal(nm(bars[13])[0], 'c');
+  assert.match(c('tri'), /^c d e d e f e f g f g a g a h a h c c h a h a g/); assert.equal(c('drei3'), 'c e g e g c c g e g e c c'); assert.match(names(build('drei4', { f: 0, oct: 2 }, t)).replace(/[′″‴]/g, ''), /^c e g c e g c e g c e g c e g c c g e c/);
+  assert.match(c('terzen'), /^c e d f e g/); assert.match(c('quarten'), /^c f d g e a/); assert.match(c('quinten'), /^c g d a e h/); assert.match(c('sept'), /^c e g b c/); assert.match(names(build('verm', { f: 0, oct: 1 }, t)).replace(/[′″‴]/g, ''), /^h d f as h/);
+});
+test('Auswahl als Folge', () => {
+  const x = { keys: [0, 1], dm: 'beide', moll: ['moll', 'harm', 'mel'], forms: STANDARD, oct: 2, art: 'bind' }; const l = setOf(x); assert.equal(l.length, 2 * (5 + 6 + 3)); assert.deepEqual(l.slice(5, 8).map((y) => [y.kind, y.o.mode, y.o.f]), [['roll', 'moll', 0], ['roll', 'harm', 0], ['roll', 'mel', 0]]);
+  assert.equal(setOf({ ...x, dm: 'moll', forms: ['terzen'] }).length, 0); assert.equal(setOf({ ...x, dm: 'beide', forms: ['chrom'] }).length, 2);
 });

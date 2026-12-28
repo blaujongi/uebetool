@@ -17,7 +17,7 @@ export async function mount(root) {
     // Nur als App steht das Übetool im Menü „Teilen“. „Später“ blendet den Hinweis 30 Tage aus.
     const tip = h('div'); const quiet = Date.now() - (await setting('installSpaeter', 0)) < 30 * 864e5; let un2 = () => {}; const later = async () => { fill(tip); un2(); await saveSetting('installSpaeter', Date.now()); };
     un2 = onInstall((s) => fill(tip, s.app || quiet || !(s.can || (s.android && !s.known)) ? null : h('div.note.ok.row.sp', h('span', s.android ? 'Als App installiert erscheint das Übetool im Menü „Teilen“: Screenshots und Noten direkt hineinschicken.' : 'Das Übetool lässt sich als App installieren.'), h('span.row', s.can ? h('button', { onclick: install }, 'Installieren') : h('button', { onclick: go('#/mehr', 'mehrAuf', 'Installation') }, 'So geht es'), h('button.ghost', { onclick: later }, 'Später')))));
-    off = () => { un(); un2(); }; fill(page, head('Übetool', 'home'), tip, wait, cont, h('div.hgrid', expertBlocks(prize)), net);
+    off = () => { un(); un2(); }; fill(page, head('Übetool', 'home'), tip, wait, h('div.hgrid', expertBlocks(prize)), cont, net);
   };
   await draw(); addEventListener('modus', draw); return () => { removeEventListener('modus', draw); off(); };
 }

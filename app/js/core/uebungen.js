@@ -41,7 +41,7 @@ export function kindsFor(p) {
 }
 /** Übungsformen im Bereich Tonleitern: [Kennung, Name, Beispiel in C, auch in Moll?]. Die ersten fünf sind der Standard. */
 export const FORMS = [
-  ['roll', 'Tonleiter auf jeder Stufe', 'Achtel, dann Sechzehntel', 1], ['tri', 'Tonleiter in Triolen', 'cde, def …', 1], ['drei', 'Dreiklang', 'auf und ab', 1], ['drei3', 'Dreiklang in Triolen', 'ceg, egc …', 1], ['drei4', 'Dreiklang in Sechzehnteln', 'cegc, egce …', 1],
+  ['roll', 'Tonleiter auf jeder Stufe', 'c bis c, d bis d …', 1], ['tri', 'Tonleiter in Triolen', 'cde, def …', 1], ['drei', 'Dreiklang', 'auf und ab', 1], ['drei3', 'Dreiklang in Triolen', 'ceg, egc …', 1], ['drei4', 'Dreiklang in Sechzehnteln', 'cegc, egce …', 1],
   ['leiter', 'Tonleiter einfach', 'einmal auf und ab', 1], ['terzen', 'Terzen', 'ce, df, eg …', 0], ['quarten', 'Quarten', 'cf, dg, ea …', 0], ['quinten', 'Quinten', 'cg, da, eh …', 0], ['sexten', 'Sexten', 'ca, dh, ec …', 0], ['chrom', 'Chromatisch', 'alle Halbtöne', 0], ['vierer', 'Viererkette', 'cdef, defg …', 0], ['fuenf', 'Fünf Töne', 'cdefgfed …', 0], ['sept', 'Dominantseptakkord', 'c e g b …', 0], ['verm', 'Verminderter Septakkord', 'h d f as …', 0],
 ];
 export const STANDARD = FORMS.slice(0, 5).map(([k]) => k);

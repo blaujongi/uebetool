@@ -1,4 +1,4 @@
-# Prüfstand Version 0.38.0 (28.12.2026)
+# Prüfstand Version 0.38.1 (28.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.38.1
+
+- Metronom: Rhythmus für einen einzelnen Schlag direkt unter der Taktart, ganzer Takt mit Namen unter **Meine Takte**, zwei Sextolen mit Achtel, Favoriten statt „Gespeichert“. Ein leerer Name speichert jetzt mit dem Vorschlag, vorher wurde ohne Hinweis nichts gespeichert.
+- Geprüft im Testbrowser: Zusammenstellen, Speichern, Neuladen, Wiederfinden, Löschen, alte Bausteine, keine Beschriftung über der Kachel (`tests/e2e/rhythmus.mjs`, Tablet hochkant und quer, Handy, beide Modi). Nicht auf echten Geräten.
 
 ## Neu in 0.38.0
 

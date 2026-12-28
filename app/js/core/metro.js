@@ -6,7 +6,7 @@ export const LEVELS = ['stumm', 'leise', 'normal', 'betont'];
 export const BLOCKS = [
   { id: 'viertel', name: 'Viertel', s: [1], d: [4], k: 1 }, { id: 'achtel', name: 'Achtel', s: [1, 1], d: [2, 2], k: 1 }, { id: 'triole', name: 'Triole', s: [1, 1, 1], d: [2, 2, 2], t: 3, k: 1 }, { id: 'sechzehntel', name: 'Sechzehntel', s: [1, 1, 1, 1], d: [1, 1, 1, 1], k: 1 },
   { id: 'a2s', name: 'Achtel + 2 Sechzehntel', s: [1, 0, 1, 1], d: [2, 1, 1] }, { id: '2sa', name: '2 Sechzehntel + Achtel', s: [1, 1, 1, 0], d: [1, 1, 2] }, { id: 'synk', name: 'Synkope', s: [1, 1, 0, 1], d: [1, 2, 1] }, { id: 'punkt', name: 'Punktierte Achtel + Sechzehntel', s: [1, 0, 0, 1], d: [3, 1] }, { id: 'lomb', name: 'Sechzehntel + punktierte Achtel', s: [1, 1, 0, 0], d: [1, 3] },
-  { id: 'off', name: 'Nachschlag', s: [0, 1], d: [-2, 2] }, { id: 'swing', name: 'Swing-Achtel', s: [1, 0, 1], d: [4, 2], t: 3 }, { id: 'tri12', name: 'Triole kurz-lang', s: [1, 1, 0], d: [2, 4], t: 3 }, { id: 'tri23', name: 'Triole mit Pause vorn', s: [0, 1, 1], d: [-2, 2, 2], t: 3 }, { id: 'quint', name: 'Quintole', s: [1, 1, 1, 1, 1], d: [1, 1, 1, 1, 1], t: 5 }, { id: 'sext', name: 'Sextole', s: [1, 1, 1, 1, 1, 1], d: [1, 1, 1, 1, 1, 1], t: 6 },
+  { id: 'off', name: 'Nachschlag', s: [0, 1], d: [-2, 2] }, { id: 'swing', name: 'Swing-Achtel', s: [1, 0, 1], d: [4, 2], t: 3 }, { id: 'tri12', name: 'Triole kurz-lang', s: [1, 1, 0], d: [2, 4], t: 3 }, { id: 'tri23', name: 'Triole mit Pause vorn', s: [0, 1, 1], d: [-2, 2, 2], t: 3 }, { id: 'quint', name: 'Quintole', s: [1, 1, 1, 1, 1], d: [1, 1, 1, 1, 1], t: 5 }, { id: 'sext', name: 'Sextole', s: [1, 1, 1, 1, 1, 1], d: [1, 1, 1, 1, 1, 1], t: 6 }, { id: 'sexta', name: 'Sextole mit Achtel vorn', s: [1, 0, 1, 1, 1, 1], d: [2, 1, 1, 1, 1], t: 6 }, { id: 'sexte', name: 'Sextole mit Achtel hinten', s: [1, 1, 1, 1, 1, 0], d: [1, 1, 1, 1, 2], t: 6 },
 ];
 /** Bausteine für Schläge aus drei Einheiten (6/8, 9/8, 12/8) */
 export const BLOCKS3 = [
@@ -31,6 +31,23 @@ export const accentLevels = (g) => g.flatMap((n, i) => Array.from({ length: n },
 export const accentOf = (p) => (p.grp.every((g) => g === 1) && accentGroups(p.b, p.bt).find((g) => accentLevels(g).join() === p.lv.join())) || null;
 export const blockOf = (pat, len) => (len === 3 ? BLOCKS3 : BLOCKS).find((b) => b.s.length === pat.length && b.s.every((v, i) => v === pat[i])) || null;
 
+/** Alle Schläge des Takts haben denselben Rhythmus */
+export const isUniform = (p) => p.pat.every((s, i) => p.grp[i] === p.grp[0] && s.join() === p.pat[0].join());
+/** Notenbild zu einem Raster, für len Einheiten und q Viertel je Schlag. null, wenn es sich nicht einfach darstellen lässt */
+export function picture(s, len, q = len === 3 ? 1.5 : 1) {
+  const f = q / (len === 3 ? 1.5 : 1); const [unit, t] = (len === 3 ? { 1: [6], 2: [2, 2], 3: [2], 4: [2, 4], 6: [1] } : { 1: [4], 2: [2], 3: [2, 3], 4: [1], 5: [1, 5], 6: [1, 6], 7: [1, 7] })[s.length] || []; if (!unit || !s.some(Boolean)) return null;
+  const d = []; s.forEach((v, i) => { if (v || !i) d.push(v ? 1 : -1); else d[d.length - 1] += Math.sign(d[d.length - 1]); }); const out = d.map((v) => v * unit * f); return out.every((v) => (v < 0 ? [-1, -2] : [1, 2, 3, 4, 6, 8, 12]).includes(v)) ? { d: out, t } : null;
+}
+
+/** Ein ganzer Takt zum Merken: Taktart, Zählweise, Betonung und Rhythmus, ohne Tempo */
+export const barOf = (p) => structuredClone({ b: p.b, bt: p.bt, grp: p.grp, lv: p.lv, pat: p.pat });
+export const sameBar = (a, b) => JSON.stringify(barOf(a)) === JSON.stringify(barOf(b));
+/** Namensvorschlag aus Taktart und Rhythmus, etwa „2/4 Sextole, Sechzehntel“ */
+export function barName(p, own = []) {
+  const one = (s, g) => { const b = blockOf(s, g); return (b && blocksFor(g, (g * 4) / p.bt).find((x) => x.id === b.id)?.name) || own.find((o) => o.s.join() === s.join())?.name || 'eigener Rhythmus'; };
+  const style = isGrouped(p) && isMixed(p) && styleOf(p); const names = p.pat.map((s, i) => one(s, p.grp[i])); const what = style ? p.grp.join('+') : isUniform(p) ? names[0] : names.length > 4 ? 'gemischt' : names.join(', '); return `${p.b}/${p.bt} ${what}`;
+}
+
 /** Mögliche Gruppierungen einer Taktart; die erste ist die übliche */
 export function groupings(b, bt) {
   const single = Array(b).fill(1); const out = []; if (bt >= 8 && b > 3) {
@@ -46,8 +63,8 @@ export function normalize(p) {
 }
 /** Setzt die Taktart neu und behält einen passenden Rhythmus bei. Gruppen wie 3+3 oder 2+2+3 erklingen zuerst in ihrer Unterteilung */
 export function setTime(p, b, bt, grp) {
-  delete p.free; const pat = p.pat?.[0]; const was = p.grp && p.pat?.length ? { len: p.grp[0], mixed: isMixed(p), grouped: isGrouped(p), style: styleOf(p) } : null; p.b = b; p.bt = bt; p.grp = grp ? [...grp] : null; p.lv = null; p.pat = null; normalize(p); if (!was) return p;
-  if (isGrouped(p) !== was.grouped) return p; if (was.grouped && was.style) return setStyle(p, was.style); if (!was.mixed && !isMixed(p) && (was.len === 3) === (p.grp[0] === 3)) p.pat = p.grp.map(() => [...pat]); return p;
+  delete p.free; const pats = p.pat; const was = p.grp && p.pat?.length ? { len: p.grp[0], mixed: isMixed(p), grouped: isGrouped(p), style: styleOf(p) } : null; p.b = b; p.bt = bt; p.grp = grp ? [...grp] : null; p.lv = null; p.pat = null; normalize(p); if (!was) return p;
+  if (isGrouped(p) !== was.grouped) return p; if (was.grouped && was.style) return setStyle(p, was.style); if (!was.mixed && !isMixed(p) && (was.len === 3) === (p.grp[0] === 3)) p.pat = p.grp.map((_, i) => [...pats[i % pats.length]]); return p;
 }
 /** Einstellungen aus Versionen vor 0.7.3: ungleiche Gruppen klangen dort nur als einzelne, verschieden lange Schläge */
 export function upgrade(p) { if (isMixed(p) && p.pat.every((s) => s.join() === p.pat[0].join())) setStyle(p, 'teile'); if (accentGroups(p.b, p.bt).length && p.grp.length === p.b && p.lv.every((v, i) => v === (i ? 2 : 3))) p.lv = null; return normalize(p); }

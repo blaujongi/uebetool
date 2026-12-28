@@ -1,14 +1,16 @@
 // Übungen: Reiter „Tonleitern“ und „Einspielen“. Zeilen zeigen, was eingestellt ist; Antippen ändert es. Start übt alles nacheinander.
-import { h, fill, icon, toast, dialog, seg, setFree } from './dom.js'; import { drawScore } from './notation.js'; import { loadPiece, savePiece, newPiece } from '../data.js'; import { setting } from '../store.js'; import { startSet } from './mischen.js';
-import { KINDS, FORMS, STANDARD, setOf, keyLabel, build, tidy, titleOf, sheetId, renew, rangeOf, wideRange, octaves, defaults, choices, kindsFor } from '../core/uebungen.js'; import { focusFor, program, NEW } from '../core/einspielen.js';
+import { h, fill, icon, toast, dialog, seg, setFree } from './dom.js'; import { drawScore } from './notation.js'; import { loadPiece, savePiece, newPiece } from '../data.js'; import { startSet } from './mischen.js';
+import { KINDS, FORMS, STANDARD, setOf, keyLabel, build, tidy, titleOf, sheetId, renew, rangeOf, wideRange, octaves, defaults, choices, kindsFor } from '../core/uebungen.js'; import { focusFor, program, NEW } from '../core/einspielen.js'; import { canAdapt, ownSettings, ownText, ownSheets, ownPage } from './eigene.js';
 
 const CIRCLE = [0, 1, 2, 3, 4, 5, 6, -5, -4, -3, -2, -1]; const ART = { bind: 'gebunden', stoss: 'gestoßen', kurz: 'staccato', zwei: '2 gebunden, 2 kurz' }; const HAND = { r: 'rechte Hand', l: 'linke Hand', b: 'beide Hände' }; const MOLL = [['moll', 'natürlich (äolisch)'], ['harm', 'harmonisch'], ['mel', 'melodisch']];
-const oktaven = (n) => (n > 1 ? `${n} Oktaven` : '1 Oktave'); const minuten = (n) => (n === 1 ? '1 Minute' : `${n} Minuten`); const dauer = (n) => (n < 90 ? minuten(n) : `${Math.floor(n / 60)} Stunden${n % 60 ? ` ${n % 60} Minuten` : ''}`.replace(/^1 Stunden/, '1 Stunde')); const inst = (p) => (p.decay || p.poly ? { ...ART, stoss: 'einzeln' } : ART);
-const chip = (on, t, f, x = {}) => h('button.tog' + (on ? '.on' : ''), { 'aria-pressed': String(!!on), onclick: f, ...x }, t);
+const oktaven = (n) => (n > 1 ? `${n} Oktaven` : '1 Oktave');
+export const minuten = (n) => (n === 1 ? '1 Minute' : `${n} Minuten`);
+const dauer = (n) => (n < 90 ? minuten(n) : `${Math.floor(n / 60)} Stunden${n % 60 ? ` ${n % 60} Minuten` : ''}`.replace(/^1 Stunden/, '1 Stunde')); const inst = (p) => (p.decay || p.poly ? { ...ART, stoss: 'einzeln' } : ART);
+export const chip = (on, t, f, x = {}) => h('button.tog' + (on ? '.on' : ''), { 'aria-pressed': String(!!on), onclick: f, ...x }, t);
 /** Zeile mit Beschriftung und Wert. sw: Schalter statt Stift */
-const zeile = (label, value, act, sw = null) => h('button.uezeile', { 'aria-label': `${label}: ${value}`, ...(sw === null ? {} : { role: 'switch', 'aria-checked': String(sw) }), onclick: act }, h('span', h('small', label), h('b', value)), sw === null ? icon('pen') : h('i.schalter' + (sw ? '.an' : '')));
+export const zeile = (label, value, act, sw = null) => h('button.uezeile', { 'aria-label': `${label}: ${value}`, ...(sw === null ? {} : { role: 'switch', 'aria-checked': String(sw) }), onclick: act }, h('span', h('small', label), h('b', value)), sw === null ? icon('pen') : h('i.schalter' + (sw ? '.an' : '')));
 /** Kleine Auswahl: ein Tipp wählt und schließt */
-const pickOne = (title, list, now) => dialog(title, (c) => [h('div.col', list.map(([v, t]) => h('button.wahlzeile' + (v === now ? '.on' : ''), { 'aria-pressed': String(v === now), onclick: () => c(v) }, t))), h('div.act', h('button', { onclick: () => c() }, 'Abbrechen'))]);
+export const pickOne = (title, list, now) => dialog(title, (c) => [h('div.col', list.map(([v, t]) => h('button.wahlzeile' + (v === now ? '.on' : ''), { 'aria-pressed': String(v === now), onclick: () => c(v) }, t))), h('div.act', h('button', { onclick: () => c() }, 'Abbrechen'))]);
 
 /** Übungsblatt holen oder anlegen und so einstellen, dass „Start“ genau das Gewählte tut */
 async function prepare(p, R, { kind, o }, s) {
@@ -18,7 +20,7 @@ async function prepare(p, R, { kind, o }, s) {
   await savePiece(x); return x;
 }
 /** Eine Übung startet direkt, mehrere laufen nacheinander mit der Leiste oben */
-async function launch(list, o) {
+export async function launch(list, o) {
   setFree(true); if (list.length === 1 && list[0].piece) { sessionStorage.setItem('takte', JSON.stringify({ id: list[0].piece, from: 0, to: 1e9 })); sessionStorage.setItem('los', list[0].piece); location.hash = `#/stueck/${list[0].piece}/ueben`; return; } startSet(list, { back: '#/uebungen', ...o });
 }
 /** Zuletzt Eingestelltes und Standard je Instrument. Beim Öffnen gilt der Standard, danach bis zum Schließen der App das Geänderte. */
@@ -30,7 +32,7 @@ const stdButton = (m, draw) => (m.same() ? h('button.std', { disabled: true }, i
 
 /* ---------- Tonart ---------- */
 /** Dur, Moll und Tonarten im Quintenzirkel. one: genau eine Tonart, nur Dur */
-async function askKeys(s0, { one = false, chrom = false, tr = 0, moll = true } = {}) {
+export async function askKeys(s0, { one = false, chrom = false, tr = 0, moll = true } = {}) {
   const s = structuredClone(s0); const keys = new Set(s.keys);
   const ok = await dialog(chrom ? 'Welcher Anfangston?' : one ? 'Welche Tonart?' : 'Welche Tonarten?', (close) => {
     const box = h('div.col.tonwahl'); const done = h('button.pri', { onclick: () => close(true) }, 'Fertig'); const range = (u, d) => { keys.clear(); for (let f = -d; f <= u; f++) keys.add(f); draw(); }; const ends = () => [Math.max(0, ...keys), Math.max(0, ...[...keys].map((f) => -f))];
@@ -48,7 +50,7 @@ async function askKeys(s0, { one = false, chrom = false, tr = 0, moll = true } =
   });
   if (!ok) return null; s.keys = [...keys].sort((a, b) => a - b); return s;
 }
-const keyText = (s, chrom) => { const l = s.keys; const n = (f) => (chrom ? keyLabel(f, 'chrom') : keyLabel(f, s.dm === 'moll' ? 'moll' : 'dur')); if (l.length === 1) return s.dm === 'beide' && !chrom ? `${n(l[0])} und ${keyLabel(l[0], 'moll')}` : n(l[0]); const art = chrom ? '' : { dur: ' Dur', moll: ' Moll', beide: ' Dur + Moll' }[s.dm]; const t = l.length > 6 ? `${l.length} Tonarten` : l.map((f) => n(f).replace(/-(Dur|Moll)/, '')).join(' '); return (s.order === 'eine' ? 'Zufall aus ' : '') + t + (l.length > 6 ? ',' : '') + art; };
+export const keyText = (s, chrom) => { const l = s.keys; const n = (f) => (chrom ? keyLabel(f, 'chrom') : keyLabel(f, s.dm === 'moll' ? 'moll' : 'dur')); if (l.length === 1) return s.dm === 'beide' && !chrom ? `${n(l[0])} und ${keyLabel(l[0], 'moll')}` : n(l[0]); const art = chrom ? '' : { dur: ' Dur', moll: ' Moll', beide: ' Dur + Moll' }[s.dm]; const t = l.length > 6 ? `${l.length} Tonarten` : l.map((f) => n(f).replace(/-(Dur|Moll)/, '')).join(' '); return (s.order === 'eine' ? 'Zufall aus ' : '') + t + (l.length > 6 ? ',' : '') + art; };
 
 /* ---------- Metronom ---------- */
 const metroText = (s) => (s.metro === 'steigernd' ? `${s.bpm} bis ${s.ziel}, steigernd` : `${s.bpm}, gleich bleibend`) + (s.hear === 'metronom' ? ', nur Klick' : '');
@@ -71,9 +73,9 @@ async function askForms(p, R, s) {
 const formText = (s) => { const l = s.forms; const n = (k) => FORMS.find(([x]) => x === k)[1]; if (l.length === 1) return n(l[0]); if (l.length === 5 && STANDARD.every((k) => l.includes(k))) return 'Standard: Tonleitern, Dreiklänge'; return `${l.length} Formen: ${l.map(n).join(', ')}`; };
 
 /** Tablet: Platz für vier Takte in größeren Noten */
-const tablet = () => innerWidth >= 700 && innerHeight >= 700;
+export const tablet = () => innerWidth >= 700 && innerHeight >= 700;
 const preview = (score) => { const e = h('div.uebild'); const go = () => { if (e.isConnected && e.clientWidth) drawScore(e, score, { pi: 0, width: e.clientWidth, scale: tablet() ? 0.9 : 0.72, head: false, to: Math.min(score.measures.length - 1, tablet() ? 3 : e.clientWidth > 600 ? 1 : 0) }); }; requestAnimationFrame(go); return e; };
-const shuffle = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const shuffle = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const shortName = (kind, o) => { const [t] = titleOf(kind, o); const n = kind === 'leiter' && o.mode === 'chrom' ? `Chromatisch ab ${keyLabel(o.f, 'chrom')}` : t.replace('Tonleiter auf jeder Stufe', 'Jede Stufe').replace(/^Tonleiter in /, ''); return n + ({ moll: ' natürlich', harm: ' harmonisch', mel: ' melodisch' }[['roll', 'tri', 'leiter'].includes(kind) ? o.mode : ''] || ''); };
 
 /** Reiter „Tonleitern“ */
@@ -94,17 +96,18 @@ export function scales(p, b, keep) {
 }
 
 /** Reiter „Einspielen“ */
-export function warmup(p, b, keep) {
+export function warmup(p, b, keep, pieces = new Map()) {
   const body = h('div.uebwahl'); const span = (k) => (NEW.includes(k) ? wideRange : rangeOf)(p, b.range[p.id]); const F = focusFor(p); const mem = memory(b, 'einspiel', p, () => ({ focus: 'alles', total: 10, items: null, keys: [defaults('leiter', p).f], bpm: 60, mic: false }), keep); const s = mem.s; if (!F.some(([k]) => k === s.focus)) s.focus = 'alles';
   const own = (id) => b.own.find((x) => x.id === id); const list = () => (s.items || program(p, s.focus, s.total)).filter((x) => x.own ? own(x.own) : KINDS[x.kind]); const sum = (l) => l.reduce((a, x) => a + x.min, 0); const optsOf = (x) => tidy(x.kind, { ...x.o, ...(KINDS[x.kind].opts.includes('key') ? { f: s.keys[0] } : {}) }, p, span(x.kind));
   const change = async (x) => { if (x) { Object.assign(s, x); await mem.save(); draw(); } };
-  const label = (x) => { if (x.own) { const o = own(x.own); return [o.name, o.text ? o.text.split('\n')[0] : 'Eigene Übung']; } const [, sub] = titleOf(x.kind, optsOf(x)); return [KINDS[x.kind].name, (sub || KINDS[x.kind].info)]; };
-  const start = async () => { const l = []; for (const x of list()) { if (x.own) { const o = own(x.own); const q = o.piece ? await loadPiece(o.piece) : null; if (o.piece && !q) continue; l.push({ name: o.name, min: x.min, ...(q && !q.ue?.bild ? { piece: q.id } : { hash: q ? `#/stueck/${q.id}/original` : `#/uebungen/text/${o.id}` }) }); continue; } const o = optsOf(x); const q = await prepare(p, span(x.kind), { kind: x.kind, o }, { ...s, bpm: x.bpm || KINDS[x.kind].bpm, metro: 'gleich', hear: 'stimme' }); l.push({ piece: q.id, name: shortName(x.kind, o), min: x.min }); } if (!l.length) return toast('Das Programm ist leer. Füge eine Übung hinzu.', true); await mem.save(); await launch(l, { title: 'Einspielen', cat: 'grund', inst: p.id }); };
+  const label = (x) => { if (x.own) { const o = own(x.own); const q = pieces.get(o.piece); return [o.name, o.text ? o.text.split('\n')[0] : canAdapt(o, q, p) ? (x.ton === 'prog' ? `Eigene Übung, ${keyLabel(s.keys[0], ownSettings(o, q, p).dm)}` : `Eigene Übung, ${ownText(o, q, p)}`) : 'Eigene Übung']; } const [, sub] = titleOf(x.kind, optsOf(x)); return [KINDS[x.kind].name, (sub || KINDS[x.kind].info)]; };
+  const start = async () => { const l = []; for (const x of list()) { if (x.own) { const o = own(x.own); const q = o.piece ? await loadPiece(o.piece) : null; if (o.piece && !q) continue; if (canAdapt(o, q, p)) { l.push(...(await ownSheets(o, q, p, b, { one: true, f: x.ton === 'prog' ? s.keys[0] : undefined })).map((y) => ({ ...y, min: x.min }))); continue; } l.push({ name: o.name, min: x.min, ...(q && !q.ue?.bild ? { piece: q.id } : { hash: q ? `#/stueck/${q.id}/original` : `#/uebungen/text/${o.id}` }) }); continue; } const o = optsOf(x); const q = await prepare(p, span(x.kind), { kind: x.kind, o }, { ...s, bpm: x.bpm || KINDS[x.kind].bpm, metro: 'gleich', hear: 'stimme' }); l.push({ piece: q.id, name: shortName(x.kind, o), min: x.min }); } if (!l.length) return toast('Das Programm ist leer. Füge eine Übung hinzu.', true); await mem.save(); await launch(l, { title: 'Einspielen', cat: 'grund', inst: p.id }); };
   /** Eine Übung des Programms ändern: Zeit, Tempo, Einstellungen, Platz */
   const edit = async (i) => {
     const l = structuredClone(list()); const x = l[i]; const v = await dialog(label(x)[0], (c) => {
       const box = h('div.col.uewahl'); const steps = (t, get, set) => h('div.vz', h('span', t), h('div.step', h('button', { 'aria-label': `${t} weniger`, onclick: () => { set(-1); draw2(); } }, '−'), h('b', get()), h('button', { 'aria-label': `${t} mehr`, onclick: () => { set(1); draw2(); } }, '+')));
       const draw2 = () => { const o = x.own ? null : optsOf(x); fill(box, steps('Minuten', () => x.min, (d) => { x.min = Math.max(1, Math.min(30, x.min + d)); }), x.own ? null : steps('Tempo', () => x.bpm || KINDS[x.kind].bpm, (d) => { x.bpm = Math.max(20, Math.min(240, (x.bpm || KINDS[x.kind].bpm) + 4 * d)); }),
+        x.own && canAdapt(own(x.own), pieces.get(own(x.own).piece), p) ? h('div', h('div.small.mut', 'Tonart'), h('div.chips', [['', 'Wie bei der Übung'], ['prog', 'Wie im Programm']].map(([w, n]) => chip((x.ton || '') === w, n, () => { if (w) x.ton = w; else delete x.ton; draw2(); })))) : null,
         x.own ? null : choices(x.kind, o, p, span(x.kind)).filter(([k]) => k !== 'f').map(([k, t, q]) => h('div', h('div.small.mut', t), h('div.chips', q.map(([w, n]) => chip(String(o[k]) === String(w), n, () => { x.o = { ...x.o, [k]: w }; draw2(); }))))),
         h('div.chips', h('button', { disabled: !i, onclick: () => c('up') }, icon('up'), 'Früher'), h('button', { disabled: i === l.length - 1, onclick: () => c('down') }, icon('down'), 'Später'), h('button.danger', { onclick: () => c('weg') }, icon('trash'), 'Entfernen'))); };
       draw2(); return [box, h('div.act', h('button', { onclick: () => c() }, 'Abbrechen'), h('button.pri', { onclick: () => c('ok') }, 'Fertig'))];
@@ -124,5 +127,5 @@ export function warmup(p, b, keep) {
       h('div.uestart', stdButton(mem, draw), h('button.pri', { disabled: !l.length, onclick: start }, icon('play'), `Start, ${minuten(min)}`)));
   }; draw(); return body;
 }
-/** Eigene Übung, die nur aus Text besteht, groß auf einer Seite */
-export async function textPage(root, id) { const x = (await setting('uebungen', {})).own?.find((y) => y.id === id); root.append(h('div.page.uebtext', x ? [h('h1', x.name), h('p', x.text)] : h('p.empty', 'Diese Übung gibt es nicht mehr.'), h('a.btn', { href: '#/uebungen' }, 'Zu den Übungen'))); return () => {}; }
+/** Eigene Übung groß auf einer Seite: nur Text oder Noten mit Tonart und Oktavlage */
+export async function textPage(root, id, b, keep, askRange) { const x = b.own.find((y) => y.id === id); if (x?.piece) return ownPage(root, x, b, keep, askRange); root.append(h('div.page.uebtext', x ? [h('h1', x.name), h('p', x.text)] : h('p.empty', 'Diese Übung gibt es nicht mehr.'), h('a.btn', { href: '#/uebungen' }, 'Zu den Übungen'))); return () => {}; }

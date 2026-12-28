@@ -41,6 +41,13 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 
+## Neu in 0.39.0 (eigene Übungen transponieren)
+
+- Eigene Übungen mit Noten in jede Tonart, einzeln, mehrere nacheinander oder per Zufall. Das Original bleibt unverändert (`js/core/anpassen.js`, `js/ui/eigene.js`).
+- Oktavlage: ganze Übung, sonst ganze Phrasen. Phrasen enden an Pausen, langen Tönen, Atemzeichen, Fermaten, Doppelstrichen und Wiederholungen, nie unter einem Bogen. Sonst Hinweis mit Vorschlag.
+- Geprüft: alle Teststücke mit allen Instrumenten in vier Tonarten, dazu Phrasen, Moll, Tonartwechsel und Schlüssel (`tests/unit/anpassen.test.mjs`), ganzer Ablauf im Testbrowser in Tablet- und Handygröße (`tests/e2e/eigene.mjs`).
+- Nicht geprüft: echte Geräte und der ganze Weg vom echten Foto bis zur transponierten Übung. Die Erkennung selbst ist unverändert.
+
 ## Neu in 0.2.1
 
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).

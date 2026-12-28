@@ -228,9 +228,15 @@ Startseite → **Übungen**. Oben das Instrument wählen, daneben steht der **To
 ### Eigene
 
 1. **Eigene Übung:** Foto oder PDF mit Notenerkennung, Foto nur als Bild, Notendatei, selbst eingegebene Noten, ein vorhandenes Stück oder nur Text. Du bestimmst Name, Gruppe und Instrument.
-2. Darunter stehen alle fertigen Übungen einzeln. Antippen öffnet die Einstellungen, das Dreieck startet gleich wie zuletzt.
-3. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
-4. Im Übungsblatt wechselt **Tonart** (am Handy das Regler-Zeichen) Tonart, Umfang oder Artikulation. Das Tempo bleibt.
+2. **Eigene Übung in andere Tonarten setzen:** Übung in der Liste antippen. Mit erkannten Noten geht das immer, mit „Foto nur als Bild“ und „Nur Text“ nicht.
+   - **Tonart:** eine oder mehrere im Quintenzirkel antippen, der Reihe nach, gemischt oder eine per Zufall. Dur oder Moll bleibt wie im Original.
+   - **Oktavlage:** „passend zum Tonumfang“ setzt die ganze Übung in die Oktave, die zu deinem Instrument passt. Reicht das nicht, wechseln ganze Phrasen die Oktave, nie einzelne Töne. Die Seite nennt dann die Takte.
+   - Passt eine Tonart gar nicht, steht dort ein Hinweis mit Vorschlägen: andere Tonarten oder **Tonumfang ändern**.
+   - **Start** übt die gewählten Tonarten nacheinander. **Original** zeigt das unveränderte Blatt. Korrigierst du dort eine Note, gilt sie auch in allen Tonarten.
+   - Im Einspielprogramm: Übung antippen und **Wie bei der Übung** oder **Wie im Programm** wählen. Bei mehreren Tonarten kommt je Durchgang eine dran.
+3. Darunter stehen alle fertigen Übungen einzeln. Antippen öffnet die Einstellungen, das Dreieck startet gleich wie zuletzt.
+4. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
+5. Im Übungsblatt wechselt **Tonart** (am Handy das Regler-Zeichen) Tonart, Umfang oder Artikulation. Das Tempo bleibt.
 
 Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Naturtonreihe, sie sind aus keiner Schule übernommen. Eigene Einträge bleiben auf dem Gerät und in deiner Sicherung.
 

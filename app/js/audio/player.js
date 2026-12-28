@@ -23,7 +23,7 @@ export class Player {
   }
   levels(mix) { const k = Math.min(1, 1.5 / Math.sqrt(mix.length)); for (const c of mix) { const x = this.ch?.get(c.id); if (x) setVolume(x.bus, c.gain * Math.sqrt(k)); } }
   countSeg(at) {
-    const b = this.o.tl.bars[0]; const full = (PPQ * 4 * b.time.b) / b.time.bt; const two = full / pulse(b.time, this.o.click.pulse).ticks < 2; /* „in 1“: ein Schlag allein gibt kein Tempo vor */ const len = b.pickup && b.len < full ? 2 * full - b.len : two ? 2 * full : full;
+    const b = this.o.tl.bars[0]; const full = (PPQ * 4 * b.time.b) / b.time.bt; const two = full / pulse(b.time, this.o.click.pulse).ticks < 2; /* „in 1“: ein Schlag allein gibt kein Tempo vor */ const own = b.whole ?? b.len; const lead = (b.pickup && own < full ? full - own : 0) + (b.off || 0); /* vor einem Auftakt oder einem Beginn mitten im Takt wird bis dorthin weitergezählt */ const len = lead ? full + lead : two ? 2 * full : full;
     const list = clicks([{ start: 0, len: full, time: b.time, grp: b.grp }, ...(len > full ? [{ start: full, len: full, time: b.time, grp: b.grp }] : [])], this.o.click.pulse, this.o.click.accent).filter((c) => c.on < len - 1);
     return { type: 'count', start: at, len, clicks: list, time: b.time };
   }

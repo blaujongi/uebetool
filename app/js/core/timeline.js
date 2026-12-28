@@ -1,5 +1,5 @@
 // Eine gemeinsame Zeitachse für Wiedergabe, Rhythmus, Metronom, Anzeige und Bewertung.
-import { accentLevels } from './metro.js'; import { choices, groupsOf, groupText, isUneven } from './groups.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ, stepIndex, fromStepIndex, keyAlter } from './model.js';
+import { accentLevels } from './metro.js'; import { choices, groupsOf, groupText, isUneven } from './groups.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ, stepIndex, fromStepIndex, keyAlter } from './model.js'; import { endTick } from './stelle.js';
 
 /** Abspielreihenfolge der Takte innerhalb eines Bereichs. */
 export function playOrder(score, from = 0, to = score.measures.length - 1, repeats = false) {
@@ -51,9 +51,10 @@ export function articulation(ev, slurred) {
 }
 
 /**
+ * fromAt, toAt: Beginn und Ende mitten im Takt (siehe stelle.js); pad: Länge eines Schlags in Ticks, auf ganze Schläge wird mit Stille aufgefüllt, damit der Puls beim Wiederholen gleichmäßig bleibt
  * @returns {{bars, notes, len}} notes: Einsätze mit ids, on, dur (Ticks, Haltebögen verbunden), midis (klingend), durs, art, accent
  */
-export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = score.measures.length - 1, repeats = false } = {}) {
+export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = score.measures.length - 1, repeats = false, fromAt = null, toAt = null, pad = 0 } = {}) {
   const part = score.parts[pi]; const lens = measureTicks(score); const ctx = contexts(score, part); const metre = groupsOf(score, ctx);
   const order = playOrder(score, from, to, repeats);
   const bars = []; let t = 0;
@@ -111,7 +112,14 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
   }
   const notes = [...groups.values()].sort((a, b) => a.on - b.on); loudness(notes, part, bars, lens);
   notes.forEach((n, i) => { n.i = i; delete n.ev0; });
-  return { bars, notes, len: t };
+  return fromAt || toAt !== null ? cut({ bars, notes, len: t }, score, { from, to, fromAt: fromAt || 0, toAt, pad }) : { bars, notes, len: t };
+}
+/** Zeitachse auf einen Bereich mitten im Takt kürzen. Der erste Takt trägt mit off, wie viel vorn fehlt. */
+function cut(tl, score, { from, to, fromAt, toAt, pad }) {
+  const { bars } = tl; const a = bars[0]; const z = bars[bars.length - 1]; const lo = a.mi === from && fromAt < a.len ? fromAt : 0; const end = z.mi === to ? z.start + endTick(score, to, toAt) : tl.len; const len = end - lo; if (len <= 0) return tl;
+  for (const b of [a, z]) b.whole = b.len; z.len = end - z.start; if (lo) { a.off = lo; a.len -= lo; for (const b of bars) if (b !== a) b.start -= lo; }
+  const notes = tl.notes.filter((n) => n.on >= lo - 2 && n.on < end - 2); notes.forEach((n, i) => { const rest = end - n.on; n.dur = Math.min(n.dur, rest); n.durs = n.durs.map((d) => Math.min(d, rest)); n.on = Math.max(0, n.on - lo); n.i = i; });
+  const more = pad ? (pad - (len % pad)) % pad : 0; const rest = more > 4 && more < pad - 4 ? more : 0; z.len += rest; return { bars, notes, len: len + rest };
 }
 
 /** Nebennoten einer Verzierung, klingend: Tonart und Vorzeichen desselben Takts gelten */
@@ -160,7 +168,7 @@ export function clicks(bars, mode = 'auto', accent = 'one') {
   bars.forEach((bar, bi) => {
     const { time } = bar; const p = pulse(time, mode); const beat = (PPQ * 4) / time.bt; const full = beat * time.b; const whole = mode === 'bar' || (mode === 'h' && canAllaBreve(time)); const C = whole ? [] : choices(time); const g = C.length ? C.find((x) => groupText(x) === groupText(bar.grp || [])) || (bar.grp?.reduce((a, x) => a + x, 0) === time.b ? bar.grp : C[0]) : null;
     // Beim Auftakt zählt der Puls vom Taktende rückwärts.
-    const off = bar.pickup && bar.len < full ? full - bar.len : 0; const end = off + bar.len - 1; const at = [];
+    const own = bar.whole ?? bar.len; const off = (bar.pickup && own < full ? full - own : 0) + (bar.off || 0); const end = off + bar.len - 1; const at = [];
     // Nur Gruppenanfänge: gewählt, oder weil der Schlag im zusammengesetzten Takt ohnehin die Gruppe ist (6/8, 9/8)
     const starts = g && (mode === 'g' || (time.bt >= 8 && time.b % 3 === 0 && p.ticks === beat * 3)); if (starts) { let x = 0; for (let i = 0; x * beat < end; i++) { at.push([x * beat, i ? 2 : 3]); x += g[i % g.length]; } }
     else { const lv = g && p.ticks === beat ? accentLevels(g) : null; for (let k = 0; k * p.ticks < end; k++) at.push([k * p.ticks, k ? (lv ? Math.min(2, lv[k] ?? 1) : 2) : 3]); }

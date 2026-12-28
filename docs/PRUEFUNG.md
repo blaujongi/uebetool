@@ -1,4 +1,4 @@
-# Prüfstand Version 0.35.0 (28.12.2026)
+# Prüfstand Version 0.36.0 (28.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,13 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.36.0
+
+- Übetakte: Zeile „Du übst: …“ mit „Takte wählen“ direkt über den Noten, in jedem Übeziel, auch im geführten Üben. Geprüft in fünf Bildschirmgrößen, einfach und Experte (`tests/e2e/mitte.mjs`).
+- Übeabschnitte beginnen und enden auf jeder Note: einkreisen, eintippen („Takt 4, Zählzeit 2 und bis Takt 6, Zählzeit 3“), notenweise verschieben. Wiedergabe, Vorzählen, Schleife, Markierung und Speichern geprüft. Bewertung mit nachgebildetem Mikrofon: falscher, fehlender und verspäteter Ton richtig erkannt (`tests/e2e/trainer.mjs klarinette mitte`).
+- Schaltflächen heißen „Mikrofon einschalten“ und „Mikrofon ausschalten“, die Auswahl beim Üben „Mit Mikrofon“ und „Ohne Mikrofon“.
+- Vorhandene Abschnitte bleiben unverändert. Nicht geprüft: echte Geräte und echtes Mikrofon.
 
 ## Neu in 0.35.0
 

@@ -14,6 +14,20 @@ export function barsIn(bars, P, rect = false) {
   if (rect && new Set(L.map((b) => b.sys)).size > 1) { const [p, q] = P[0][1] <= P[2][1] ? [P[0], P[2]] : [P[2], P[0]]; const s = L.map((b) => b.sys); const near = (sys, x) => bars.filter((b) => b.sys === sys).sort((a, b) => Math.max(a.x - x, x - a.x - a.w, 0) - Math.max(b.x - x, x - b.x - b.w, 0))[0].mi; const a = near(Math.min(...s), p[0]); const z = near(Math.max(...s), q[0]); return { from: Math.min(a, z), to: Math.max(a, z) }; }
   const m = L.map((b) => b.mi); return { from: Math.min(...m), to: Math.max(...m) };
 }
+/**
+ * Wie barsIn, aber auf die Note genau: Es zählt, was im Umriss beginnt. bars[].anchors: [[Tick, x der Notenmitte + 5]], bars[].len.
+ * Liefert { from, to, fromAt, toAt } (siehe core/stelle.js) oder null.
+ */
+export function spotsIn(bars, P, rect = false) {
+  const N = 40; const got = []; const rows = new Set(); let one = null;
+  for (const b of bars) { let lo = null; let hi = null; for (let i = 0; i <= N; i++) { const x = b.x + (i / N) * b.w; let hit = false; for (let k = 0; k <= 8 && !hit; k++) hit = inside(P, x, b.top + (k / 8) * (b.bottom - b.top)); if (hit) { lo ??= x; hi = x; } } if (lo === null) continue; rows.add(b.sys); if (!one || hi - lo > one.w) one = { b, w: hi - lo }; b.anchors.forEach(([t, x], i) => { if (x >= lo - 5 && x <= hi + 5) got.push({ b, t, i }); }); }
+  if (!rows.size) { const r = barsIn(bars, P, rect); if (!r) return null; const xs = P.map((p) => p[0]); return trimTo(bars, r, Math.min(...xs), Math.max(...xs)); }
+  // Über mehrere Zeilen: von der Ecke oben bis zur Ecke unten, wie beim Markieren von Text
+  if (rect && rows.size > 1) { const r = barsIn(bars, P, true); const [p, q] = P[0][1] <= P[2][1] ? [P[0], P[2]] : [P[2], P[0]]; const top = Math.min(...rows); const low = Math.max(...rows); const L = bars.flatMap((b) => b.anchors.map(([t, x], i) => ({ b, t, i, x }))); const a = L.find((s) => s.b.sys === top && s.x >= p[0] - 5) || null; const z = L.findLast((s) => s.b.sys === low && s.x <= q[0] + 5) || null; return a && z ? pack(a, z) : r; }
+  if (!got.length) return { from: one.b.mi, to: one.b.mi }; got.sort((a, b) => a.b.mi - b.b.mi || a.t - b.t); return pack(got[0], got[got.length - 1]);
+}
+const pack = (a, z) => ({ from: a.b.mi, to: z.b.mi, fromAt: a.i ? a.t : null, toAt: z.i < z.b.anchors.length - 1 ? z.t : null });
+const trimTo = (bars, r, lo, hi) => { const A = bars.find((b) => b.mi === r.from); const Z = bars.find((b) => b.mi === r.to); const i = A.anchors.findIndex(([, x]) => x >= lo - 5); const j = Z.anchors.findLastIndex(([, x]) => x <= hi + 5); return i < 0 || j < 0 || (A === Z && i > j) ? r : pack({ b: A, t: A.anchors[i][0], i }, { b: Z, t: Z.anchors[j][0], i: j }); };
 /** Auswahl einschalten. o: { sheet, scr, res(), shape() 'rect' | 'frei', turn(d) blättern statt schieben oder null, on(range, tapped) }. Liefert die Funktion zum Ausschalten. */
 export function encircle(o) {
   const { sheet, scr } = o; const fingers = new Map(); let ring = null; let two = null; const old = sheet.style.touchAction; sheet.style.touchAction = 'none'; const stop = []; const on = (t, f) => { sheet.addEventListener(t, f, true); stop.push(() => sheet.removeEventListener(t, f, true)); }; const mid = () => [...fingers.values()].reduce((a, y) => a + y, 0) / fingers.size;
@@ -28,7 +42,7 @@ export function encircle(o) {
   });
   const end = (e) => {
     fingers.delete(e.pointerId); if (two) { e.stopPropagation(); if (!fingers.size) { const t = o.turn(); if (t && Math.abs(two.d) > 45) t(two.d > 0 ? 1 : -1); two = null; } return; } if (!ring || ring.id !== e.pointerId) return; e.stopPropagation(); const r = ring; const P = outline(); drop(); if (e.type === 'pointercancel') return;
-    if (r.far <= 8) { const b = o.res().barAt(o.res().toLocal(e)); if (b) o.on({ from: b.mi, to: b.mi }, true); return; } const hit = barsIn([...o.res().bars.values()], P, r.rect); if (hit) o.on(hit, false);
+    if (r.far <= 8) { const b = o.res().barAt(o.res().toLocal(e)); if (b) o.on({ from: b.mi, to: b.mi }, true); return; } const hit = spotsIn([...o.res().bars.values()], P, r.rect); if (hit) o.on(hit, false);
   }; on('pointerup', end); on('pointercancel', end); on('click', (e) => { e.stopPropagation(); e.preventDefault(); });
   return () => { drop(); stop.forEach((f) => f()); sheet.style.touchAction = old; };
 }

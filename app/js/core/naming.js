@@ -1,4 +1,5 @@
 // Einheitliche Bezeichnung der Übestücke: Titel. Untertitel (Vorname NACHNAME), Takt x - y
+import { beatName } from './stelle.js';
 const SMALL = /^(von|vom|van|de|den|der|del|della|di|da|du|la|le|zu|zur|zum|ten|ter|y|e|und)$/i;
 const NONE = /^(trad\.?|traditional|traditionell|volkslied|volksweise|anonym(us)?|unbekannt|überliefert)\b/i;
 const tidy = (t) => String(t || '').replace(/\s+/g, ' ').trim();
@@ -19,11 +20,17 @@ export function baseName(s) {
 }
 /** Taktnummern eines Bereichs; der Auftakt zählt zum ersten vollen Takt */
 export function barRange(s, from = 0, to = s.measures.length - 1) { const n = (i) => s.measures[i]?.n || s.measures[i + 1]?.n || s.firstNumber || 1; return [n(from), Math.max(n(from), s.measures[to]?.n || n(from))]; }
-export const rangeName = (s, from, to) => { const [a, b] = barRange(s, from, to); return a === b ? `Takt ${a}` : `Takt ${a} - ${b}`; };
-export const pieceName = (s, from, to) => `${baseName(s)}, ${rangeName(s, from, to)}`;
+/** „Takt 4 - 6“; at: { fromAt, toAt } für Stellen mitten im Takt, dann „Takt 4 (ab 2 und) - 6 (bis 3)“ */
+export const rangeName = (s, from, to, at = {}) => {
+  const [a, b] = barRange(s, from, to); const lo = at.fromAt ? beatName(s, from, at.fromAt) : ''; const hi = (at.toAt ?? null) !== null ? beatName(s, to, at.toAt) : '';
+  if (a === b && from === to) return `Takt ${a}` + (lo && hi ? ` (${lo === hi ? lo : `${lo} - ${hi}`})` : lo ? ` (ab ${lo})` : hi ? ` (bis ${hi})` : ''); return a === b && !lo && !hi ? `Takt ${a}` : `Takt ${a}${lo ? ` (ab ${lo})` : ''} - ${b}${hi ? ` (bis ${hi})` : ''}`;
+};
+/** Zahlenbereiche mit Bis-Strich, für die Anzeige */
+export const dash = (t) => t.replace(/([\d)a-z]) - (?=\d)/g, '$1–');
+export const pieceName = (s, from, to, at) => `${baseName(s)}, ${rangeName(s, from, to, at)}`;
 /** Kurze Beschriftung eines Übeabschnitts: eigener Name oder die Takte groß, darunter das Stück (Untertitel vor Titel) */
 export function sectionLabel(s, sec) {
-  const last = s.measures.length - 1; const range = rangeName(s, Math.min(sec.from, last), Math.min(sec.to, last)); const own = !/(^|, )Takt \d+( - \d+)?$/.test(tidy(sec.name)); return { main: own ? tidy(sec.name) : range, sub: [own ? range : '', tidy(s.subtitle) || tidy(s.title) || 'Ohne Titel'].filter(Boolean).join(' · ') };
+  const last = s.measures.length - 1; const range = rangeName(s, Math.min(sec.from, last), Math.min(sec.to, last), sec); const own = !/(^|, )Takt \d+( \([^()]*\))?( - \d+( \([^()]*\))?)?$/.test(tidy(sec.name)); return { main: own ? tidy(sec.name) : range, sub: [own ? range : '', tidy(s.subtitle) || tidy(s.title) || 'Ohne Titel'].filter(Boolean).join(' · ') };
 }
 /** Welche Angaben noch offen sind. `score.none` merkt sich, was es bei diesem Stück ausdrücklich nicht gibt. */
 export const missing = (s) => ['title', 'subtitle', 'composer'].filter((k) => (k === 'title' && !s.none?.title && /^(ohne titel|neues stück)$/i.test(tidy(s.title))) || (!tidy(s[k]) && !s.none?.[k]));

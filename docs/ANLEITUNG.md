@@ -42,14 +42,19 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 
 1. **Stücke**, unter dem Stück auf **+ Abschnitt** tippen.
 2. Die Zahlen eintippen, wie sie auf dem Blatt stehen: **287-288**.
-3. **Abschnitt speichern** legt die Stelle unter das Stück. **Start** speichert und spielt sofort.
+3. **Mitten im Takt** geht auch: **Takt 4, Zählzeit 2 und bis Takt 6, Zählzeit 3**, kurz **4:2+ bis 6:3**. Die Note auf der letzten Zählzeit gehört noch dazu. Darunter steht, was verstanden wurde. Gezählt wird in Nennern der Taktart, im 6/8-Takt also in Achteln.
+4. **Abschnitt speichern** legt die Stelle unter das Stück. **Start** speichert und spielt sofort.
 
 **Einkreisen**
 
-1. Unter **Üben** auf das Schlingen-Symbol neben dem Taktbereich tippen, oder beim Eintippen auf **Lieber in den Noten einkreisen**.
-2. **Rechteck** oder **Freihand** wählen und die Takte mit Finger, Stift oder Maus umfahren. Ein Tipp wählt einen einzelnen Takt, ein weiterer Tipp erweitert die Auswahl bis dorthin.
-3. Mit zwei Fingern verschiebst du die Noten.
-4. **Start** oder **Abschnitt speichern**.
+1. Unter **Üben** steht direkt über den Noten **Du übst: …**. Daneben auf **Takte wählen** tippen.
+2. Mit Finger, Stift oder Maus ein Rechteck um die Noten ziehen, oder **Freihand** wählen und sie einkreisen. Es zählt jede Note im Umriss, Anfang und Ende dürfen mitten im Takt liegen. Ein Tipp wählt einen ganzen Takt, ein weiterer Tipp erweitert die Auswahl bis dorthin.
+3. Nicht genau getroffen? **‹ Anfang ›** und **‹ Ende ›** verschieben um je eine Note. **Ganze Takte** rundet auf.
+4. Mit zwei Fingern verschiebst du die Noten.
+5. **Start** oder **Abschnitt speichern**. **Eintippen** und deine gespeicherten Abschnitte findest du an derselben Stelle.
+6. Zurück zum ganzen Stück: **Alles** (am großen Bildschirm **Ganzes Stück**) neben „Du übst“.
+
+Beginnt der Abschnitt mitten im Takt, zählt das Übetool einen Takt vor und dann weiter bis zu deinem Einsatz. Beim Wiederholen bleibt der Schlag gleichmäßig, dafür kann am Ende eine kurze Pause stehen.
 
 **Abschnitte auf dem Blatt (31, 32 oder A, B)**
 
@@ -129,7 +134,7 @@ Zuerst das Ziel antippen, dann **Start**. Vom Reiter **Noten** aus führen die K
 
 - **von** und **Ziel** antippen: Tempo eingeben. Bei **Festigen** ist der Start 80 % des Ziels, abgerundet auf 5.
 - Zeile mit dem Stift antippen: Schritt, Erfolge je Stufe, Dauer, Genauigkeit. Bei **Festigen** auch **Tempofolge selbst eintippen**, zum Beispiel `50 70 55 75 60 80`.
-- **Hört zu**: Das Übetool bewertet, nur geschaffte Durchläufe zählen. Antippen schaltet auf **Mikro aus**: Jeder Durchlauf zählt.
+- **Mit Mikrofon**: Das Übetool bewertet, nur geschaffte Durchläufe zählen. Antippen schaltet auf **Ohne Mikrofon**: Jeder Durchlauf zählt.
 - Ohne Mikrofon springt der Knopf oben, zum Beispiel **→ 70**, nach dem laufenden Durchlauf zum nächsten Tempo. Das letzte Tempo läuft, bis du stoppst.
 - Beim Spielen öffnet das Reglersymbol oben rechts alle Einstellungen.
 - Im einfachen Modus steht **Geführt** davor: anhören, mitspielen, allein spielen.
@@ -477,7 +482,7 @@ Etwa 15 Minuten auf dem Tablet, danach dasselbe kürzer auf dem Handy.
 4. Mikrofon-Testlauf mit deinem Instrument. Notieren, was unsicher blieb.
 5. Eine echte Notenseite fotografieren: Dauer und Fehler notieren.
 6. Mit dem Stift etwas eintragen, mit dem Finger scrollen, durch Tippen blättern.
-7. Vier Takte mit **Tempo erreichen** üben, **Hört zu** ist an: einmal richtig, einmal absichtlich mit falschem Ton, Auslassung und verspätetem Einsatz.
+7. Vier Takte mit **Tempo erreichen** üben, **Mit Mikrofon** ist gewählt: einmal richtig, einmal absichtlich mit falschem Ton, Auslassung und verspätetem Einsatz.
 8. Dasselbe mit Klick über den Lautsprecher und nur mit sichtbarem Puls.
 9. Metronom: Blitz, Vibration und Laufbalken ausprobieren. Manche Tablets haben keinen Vibrationsmotor, und nicht jedes Gerät gibt das Kameralicht frei.
 10. Stimmgerät: mit einem zweiten Stimmgerät vergleichen, dann **Fehler finden** mit deinem Instrument.

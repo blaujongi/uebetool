@@ -20,7 +20,7 @@ export async function mount(root, tab = 'tag') {
 
   /* ---------- Hinterlegte Noten: ein gespeichertes Stück, ganz oder ein Übeabschnitt ---------- */
   const pieceOf = (x) => x.piece && pieces.find((p) => p.id === x.piece); const secOf = (x) => x.sec && pieceOf(x)?.sections?.find((s) => s.id === x.sec);
-  const noteName = (x) => { const p = pieceOf(x); if (!p) return ''; const s = secOf(x); return s ? `${baseName(p.score)}, ${rangeName(p.score, s.from, s.to)}` : p.title; };
+  const noteName = (x) => { const p = pieceOf(x); if (!p) return ''; const s = secOf(x); return s ? `${baseName(p.score)}, ${rangeName(p.score, s.from, s.to, s)}` : p.title; };
   const openNotes = (x, tab) => { if (secOf(x)) sessionStorage.setItem('abschnitt', x.sec); location.hash = `#/stueck/${x.piece}/${pieceOf(x).ue?.bild ? 'original' : secOf(x) || isSheet(pieceOf(x)) ? 'ueben' : tab}`; };
 
   /* ---------- Eintrag ---------- */
@@ -36,7 +36,7 @@ export async function mount(root, tab = 'tag') {
       const known = new Set(insts.map(([k]) => k)); const inst = select('', [['', 'Kein Instrument angegeben'], ...insts, ...profs.filter(([k]) => !known.has(k))], e.inst || '', (v) => { if (v) e.inst = v; else delete e.inst; }); inst.setAttribute('aria-label', 'Instrument');
       /** Steht im Stück genau ein Instrument, gilt es auch hier */
       const ownInst = () => { const l = [...new Set((pieceOf(e)?.score.parts || []).map((q) => q.inst).filter(Boolean))]; if (l.length === 1) inst.value = e.inst = l[0]; }; if (notes) ownInst();
-      const secBox = h('div'); const drawSec = () => { const l = (pieceOf(e)?.sections || []).filter((s) => s.id); if (!l.length) { fill(secBox); return; } const q = select('', [['', 'Ganzes Stück'], ...l.map((s) => [s.id, rangeName(pieceOf(e).score, s.from, s.to)])], e.sec || '', (v) => { if (v) e.sec = v; else delete e.sec; }); q.setAttribute('aria-label', 'Übeabschnitt'); fill(secBox, q); };
+      const secBox = h('div'); const drawSec = () => { const l = (pieceOf(e)?.sections || []).filter((s) => s.id); if (!l.length) { fill(secBox); return; } const q = select('', [['', 'Ganzes Stück'], ...l.map((s) => [s.id, rangeName(pieceOf(e).score, s.from, s.to, s)])], e.sec || '', (v) => { if (v) e.sec = v; else delete e.sec; }); q.setAttribute('aria-label', 'Übeabschnitt'); fill(secBox, q); };
       const sel = pieces.length ? select('', [['', 'Keine Noten hinterlegt'], ...pieces.filter((p) => !isSheet(p) || p.id === e.piece).map((p) => [p.id, p.title]), ...pieces.filter((p) => isSheet(p) && p.id !== e.piece).slice(0, 12).map((p) => [p.id, 'Übung: ' + p.title])], e.piece || '', (v) => { delete e.sec; if (v) e.piece = v; else delete e.piece; ownInst(); drawSec(); }) : null; sel?.setAttribute('aria-label', 'Noten aus dem Übetool'); drawSec();
       const min = num('Minuten', e.min, (v) => { e.min = v; mins.redraw(); }, { min: 1, max: 240 }); const mins = chips(() => [5, 10, 15, 20, 30].map((n) => [n, n]), (v) => v === e.min, (v) => { e.min = v; min.set(v); });
       const renew = () => { if (fresh && frame()) { e.min = propose(); min.set(e.min); mins.redraw(); } };

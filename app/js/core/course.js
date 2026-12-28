@@ -53,7 +53,7 @@ export function course(score, bars, o = {}) {
   if (!bars.length) return null; const { lens, starts } = layout(score); const S = sections(score, starts, lens); const X = [0]; const V = [0]; const K = []; let ref = null; let flat = true; let v = 0;
   const push = (x, dv, k) => { const p = X[X.length - 1]; if (x <= p) return; v += dv; X.push(x); V.push(v); K.push(k); if (Math.abs(k - 1) > 1e-6) flat = false; };
   for (const bar of bars) {
-    const g = starts[bar.mi]; const cuts = new Set([0, bar.len]); const holds = o.ferm > 1 ? fermatas(score, bar.mi, bar.len).filter((f) => f.end <= bar.len) : [];
+    const off = bar.off || 0; const g = starts[bar.mi] + off; const cuts = new Set([0, bar.len]); const holds = o.ferm > 1 ? fermatas(score, bar.mi, lens[bar.mi]).map((f) => ({ ...f, end: f.end - off })).filter((f) => f.end > 0 && f.end <= bar.len) : [];
     if (o.tempo !== false) for (const s of S) if (s.b > g && s.a < g + bar.len) { cuts.add(Math.max(0, s.a - g)); if (s.f0 !== s.f1) for (let x = Math.max(0, s.a - g); x < Math.min(bar.len, s.b - g); x += PPQ / 4) cuts.add(x); }
     for (const f of holds) { cuts.add(f.end); cuts.add(f.end - 1); } const C = [...cuts].sort((a, b) => a - b);
     for (let i = 1; i < C.length; i++) {

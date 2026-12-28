@@ -43,6 +43,14 @@ export class Reader {
   page(d) {
     const i = this.cur; const e = this.last(i); let to; if (d > 0) { if (e >= this.sys.length - 1) return; to = this.o.half?.() ? i + Math.max(1, Math.ceil((e - i + 1) / 2)) : e + 1; } else { const want = this.o.half?.() ? i - Math.max(1, Math.ceil((e - i + 1) / 2)) : null; if (want !== null) to = want; else { to = i; while (to > 0 && this.last(to - 1) >= i - 1) to--; if (to === i) to = i - 1; } } this.go(to);
   }
+  /** Höhe der ersten Zeile samt Rand, in Bildschirmpixeln */
+  first1() { const s = this.sys[0]; return s ? s.y + s.h : 0; }
+  /** Schlussstück einer Runde: Ab welcher Zeile passt der Rest unter die eingeblendete erste Zeile? null, wenn alles ins Bild passt, das Schlussstück noch nicht läuft oder der Platz nicht reicht */
+  ahead(si) {
+    const end = this.sys.length - 1; if (end < 1 || this.last(0) >= end) return null; const room = this.scr.clientHeight - this.first1(); const z = this.sys[end]; const low = z.y + z.h; let k = end + 1; while (k > 1 && low - this.sys[k - 1].y <= room + 2) k--;
+    if (k > end && z.h * 0.75 <= room) k = end; return k <= end && si >= k ? { k, top: this.sys[k].y - this.first1() } : null;
+  }
+  round({ k, top }) { if (Math.abs(this.scr.scrollTop - top) > 2) this.scr.scrollTo({ top, behavior: 'instant' }); if (VIEW.mode === 'seiten') { this.i = k; this.inner.style.clipPath = `inset(${Math.max(0, this.sys[k].y - 1)}px 0 0 0)`; } }
   /** Hält beim Spielen die laufende Zeile und die folgenden im Bild */
   follow(si, smooth = true) {
     if (!this.sys[si]) return; const end = this.sys.length - 1;

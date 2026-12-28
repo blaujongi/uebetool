@@ -162,8 +162,13 @@ export const canAccent13 = (time, mode) => {
   const n = ((PPQ * 4 * time.b) / time.bt) / pulse(time, mode).ticks;
   return n === 4;
 };
-/** Metronomschläge einer Taktfolge. accent: 'one' | '13' | 'equal'; bars[].grp: Gruppen des Taktes, sonst die übliche. level: 3 Taktanfang, 2 Schlag oder Gruppenanfang, 1 Unterteilung */
-export function clicks(bars, mode = 'auto', accent = 'one') {
+/** Unterteilungen eines Schlags: [{ n, name }], n Klicks je Schlag. Das Tempo bleibt auf den Schlag bezogen. */
+export function subChoices(time, mode = 'auto') {
+  const p = pulse(time, mode); const groups = mode === 'g' && isUneven(time); const q = groups ? p.q * 2 : p.q; const name = (x) => BEAT_NAME[x]?.replace(/^(Viertel|Achtel|Sechzehntel)$/, '$1'); const three = Number.isInteger(Math.log2(q / 1.5)); const out = [{ n: 1, name: groups ? 'Nur Gruppen' : p.name }];
+  for (const n of three ? [3, 6] : groups ? [2, 4] : [2, 3, 4]) { const t = n === 3 && !three ? 'Triolen' : name(q / n); if (t) out.push({ n, name: t }); } return out;
+}
+/** Metronomschläge einer Taktfolge. sub: Klicks je Schlag (subChoices), die zusätzlichen sind leiser und tragen sub. accent: 'one' | '13' | 'equal'; bars[].grp: Gruppen des Taktes, sonst die übliche. level: 3 Taktanfang, 2 Schlag oder Gruppenanfang, 1 Unterteilung */
+export function clicks(bars, mode = 'auto', accent = 'one', sub = 1) {
   const out = [];
   bars.forEach((bar, bi) => {
     const { time } = bar; const p = pulse(time, mode); const beat = (PPQ * 4) / time.bt; const full = beat * time.b; const whole = mode === 'bar' || (mode === 'h' && canAllaBreve(time)); const C = whole ? [] : choices(time); const g = C.length ? C.find((x) => groupText(x) === groupText(bar.grp || [])) || (bar.grp?.reduce((a, x) => a + x, 0) === time.b ? bar.grp : C[0]) : null;
@@ -173,6 +178,7 @@ export function clicks(bars, mode = 'auto', accent = 'one') {
     const starts = g && (mode === 'g' || (time.bt >= 8 && time.b % 3 === 0 && p.ticks === beat * 3)); if (starts) { let x = 0; for (let i = 0; x * beat < end; i++) { at.push([x * beat, i ? 2 : 3]); x += g[i % g.length]; } }
     else { const lv = g && p.ticks === beat ? accentLevels(g) : null; for (let k = 0; k * p.ticks < end; k++) at.push([k * p.ticks, k ? (lv ? Math.min(2, lv[k] ?? 1) : 2) : 3]); }
     at.forEach(([x, lv], k) => { if (x < off) return; const strong = accent === 'equal' ? false : k === 0 || (accent === '13' && canAccent13(time, mode) && k === 2); out.push({ on: bar.start + x - off, strong, level: strong ? 3 : accent === 'equal' ? 2 : lv === 3 ? 2 : lv, beat: k, bar: bi }); });
+    if (sub > 1 && subChoices(time, mode).some((x) => x.n === sub)) { const step = (mode === 'g' && isUneven(time) ? p.ticks * 2 : p.ticks) / sub; for (let i = 0; i * step < end; i++) { const x = i * step; if (x < off || at.some(([y]) => Math.abs(y - x) < 2)) continue; out.push({ on: bar.start + x - off, strong: false, level: 1, beat: at.findLastIndex(([y]) => y < x), bar: bi, sub: true }); } }
   });
-  return out;
+  return sub > 1 ? out.sort((a, b) => a.on - b.on) : out;
 }

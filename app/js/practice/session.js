@@ -3,7 +3,7 @@ import { A, audio } from '../audio/engine.js'; import { Player } from '../audio/
 import { expected, grade, RunningGrade, passResult } from './grade.js'; import { gradePoly } from './poly.js'; import { Progress } from './modes.js'; import { condense } from './tendenz.js'; import { pulse, clicks } from '../core/timeline.js';
 
 export class Session {
-  /** o: {getTimeline, getHash, profile, rules, program, click, input:'mic'|'midi', latency, ui:{notes, pass, info, tempo, level, stop}} */
+  /** o: {getTimeline, getHash, profile, play: Klang, wenn das Übetool mitspielt, between, rules, program, click, input:'mic'|'midi', latency, ui:{notes, pass, info, tempo, level, stop}} */
   constructor(o) { this.o = o; this.passes = []; this.stats = { ok: 0, bad: 0, unsure: 0, extra: 0, notes: 0 }; this.barErr = new Map(); this.log = []; this.dev = []; }
   /** Länge des Schlags in Vierteln, auf den sich alle Tempi des Programms beziehen */
   get q() { return this.o.program.q || 1; }
@@ -12,7 +12,7 @@ export class Session {
     const low = Math.min(...this.tl.notes.flatMap((n) => n.midis));
     if (o.input === 'midi') { this.midi = new MidiIn(); await this.midi.open(); } else { this.mic = new Mic(); await this.mic.open({ ...detectConfig(o.profile, low), auto: true }, o.deviceId); this.mic.onlost = () => { o.ui.info('Das Mikrofon wurde getrennt.'); this.stop(); }; }
     this.began = Date.now(); const sp = o.program.mode === 'speed';
-    this.player = new Player({ tl: this.tl, profile: o.profile, mode: 'bewertet', silent: true, click: o.click, bpm: this.prog.bpm * this.q, ramp: sp ? { from: o.program.start * this.q, to: o.program.target * this.q, sec: o.program.sec } : null, loop: true, countIn: true, gap: !sp || o.gapInSpeed ? 1.15 : 0, onSegment: (s) => this.segment(s), onStop: () => {} });
+    this.player = new Player({ tl: this.tl, profile: o.play || o.profile, mode: o.play ? 'stimme' : 'bewertet', silent: !o.play, between: !!o.between && sp && !o.gapInSpeed, click: o.click, bpm: this.prog.bpm * this.q, ramp: sp ? { from: o.program.start * this.q, to: o.program.target * this.q, sec: o.program.sec } : null, loop: true, countIn: true, gap: !sp || o.gapInSpeed ? 1.15 : 0, onSegment: (s) => this.segment(s), onStop: () => {} });
     await this.player.start(); this.t0 = A.ctx.currentTime; this.timer = setInterval(() => this.tick(), 50); this.onvis = () => { if (document.hidden) this.hidden = true; }; document.addEventListener('visibilitychange', this.onvis);
   }
   /** Zeit eines Ereignisses → Sollzeit: gemessene Verzögerung (Ausgabe + Eingabe) abziehen */
@@ -20,7 +20,7 @@ export class Session {
   segment(s) {
     if (s.type !== 'pass') return true;
     // Änderungen an Noten und Bewertung gelten ab hier, also ab dem nächsten vollständigen Durchlauf
-    const h = this.o.getHash(); if (h !== this.hash || this.dirty) { const t = this.o.getTimeline(); if (!t.notes.length) return true; this.tl = t; this.player.o.tl = t; s.tl = t; s.len = t.w?.len ?? t.len; if (h !== this.hash) this.prog.resetStreak(); this.hash = h; this.dirty = false; this.o.ui.info('Geänderte Vorgaben gelten ab diesem Durchlauf.'); s.clicks = clicks(t.bars, this.o.click.pulse, this.o.click.accent); }
+    const h = this.o.getHash(); if (h !== this.hash || this.dirty) { const t = this.o.getTimeline(); if (!t.notes.length) return true; this.tl = t; this.player.o.tl = t; s.tl = t; s.len = t.w?.len ?? t.len; if (h !== this.hash) this.prog.resetStreak(); this.hash = h; this.dirty = false; this.o.ui.info('Geänderte Vorgaben gelten ab diesem Durchlauf.'); s.clicks = clicks(t.bars, this.o.click.pulse, this.o.click.accent, this.o.click.sub); }
     if (this.nextRules) { this.rules = this.nextRules; this.nextRules = null; } this.rules ||= structuredClone(this.o.rules);
     this.queue ||= []; this.queue.push({ s, tl: s.tl, rules: structuredClone(this.rules), i: s.pass, state: 'wait', bpm: null, G: new RunningGrade(this.midi ? gradePoly : grade) }); return true;
   }

@@ -27,3 +27,9 @@ export function addStar(x, secs, now) { if (x.done) return x; const y = { ...x, 
 export const matching = (list, piece, from, to, last, secOf, at = {}) => { const l = list.filter((x) => x.piece === piece && !x.done).filter((x) => { const s = secOf(x) || { from: 0, to: last }; return covers({ from, to, ...at }, { ...s, to: Math.min(s.to, last) }); }); return l.sort((a, b) => (b.sec ? 1 : 0) - (a.sec ? 1 : 0))[0] || null; };
 /** Sterne je Tag, Montag bis Sonntag */
 export const weekStars = (days, week) => week.map((d) => (days[d] || []).reduce((n, x) => n + starsOf(x), 0));
+/** Eingetippte Dauer in Sekunden: „7“, „4,5“, „4:30“, „90 s“; null bei Unsinn, unter 5 Sekunden oder über einer Stunde */
+export function parseMinutes(t) {
+  const x = String(t).trim().toLowerCase().replace(',', '.').replace(/\s*(minuten?|min\.?|m)$/, ''); let m; let s = null;
+  if ((m = /^(\d+):([0-5]?\d)$/.exec(x))) s = +m[1] * 60 + +m[2]; else if ((m = /^(\d+)\s*(s|sek\.?|sekunden?)$/.exec(x))) s = +m[1]; else if (/^\d+(\.\d+)?$/.test(x)) s = Math.round(+x * 60);
+  return s >= 5 && s <= 3600 ? s : null;
+}

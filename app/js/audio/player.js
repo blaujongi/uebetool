@@ -7,7 +7,7 @@ const at = (s, q) => s.start + (s.tl?.w ? s.tl.w.at(q) : q); const lenOf = (tl) 
 const loud = (l = 0.6) => 0.34 + 1.1 * l;
 /**
  * Plant alle Klänge auf der Audiouhr. Abschnitte: 'count' (Einzählen) und 'pass' (Durchlauf).
- * o: {tl, profile, mode:'stimme'|'rhythmus'|'metronom', click:{on,kind,accent,pulse}, bpm, ramp:{from,to,sec}|null, loop, countIn, gap (Auswertungspause in Sekunden, danach wird neu eingezählt), onSegment, onStop, silent,
+ * o: {tl, profile, mode:'stimme'|'rhythmus'|'metronom', click:{on,kind,accent,pulse}, bpm, ramp:{from,to,sec}|null, loop, countIn, gap (Auswertungspause in Sekunden, danach wird neu eingezählt), between (vor jeder Wiederholung ein Takt Pause mit Klick, ersetzt gap), onSegment, onStop, silent,
  * mix: [{id, profile, oct, gain}] für mehrere Stimmen; die Einsätze tragen dann ch = id}
  */
 export class Player {
@@ -24,15 +24,15 @@ export class Player {
   levels(mix) { const k = Math.min(1, 1.5 / Math.sqrt(mix.length)); for (const c of mix) { const x = this.ch?.get(c.id); if (x) setVolume(x.bus, c.gain * Math.sqrt(k)); } }
   countSeg(at) {
     const b = this.o.tl.bars[0]; const full = (PPQ * 4 * b.time.b) / b.time.bt; const two = full / pulse(b.time, this.o.click.pulse).ticks < 2; /* „in 1“: ein Schlag allein gibt kein Tempo vor */ const own = b.whole ?? b.len; const lead = (b.pickup && own < full ? full - own : 0) + (b.off || 0); /* vor einem Auftakt oder einem Beginn mitten im Takt wird bis dorthin weitergezählt */ const len = lead ? full + lead : two ? 2 * full : full;
-    const list = clicks([{ start: 0, len: full, time: b.time, grp: b.grp }, ...(len > full ? [{ start: full, len: full, time: b.time, grp: b.grp }] : [])], this.o.click.pulse, this.o.click.accent).filter((c) => c.on < len - 1);
+    const list = clicks([{ start: 0, len: full, time: b.time, grp: b.grp }, ...(len > full ? [{ start: full, len: full, time: b.time, grp: b.grp }] : [])], this.o.click.pulse, this.o.click.accent, this.o.click.sub).filter((c) => c.on < len - 1);
     return { type: 'count', start: at, len, clicks: list, time: b.time };
   }
   nextSeg() {
     const { o } = this; const last = this.segs[this.segs.length - 1]; const at = last ? last.start + last.len : 0; let s;
-    if (last?.type === 'pass' && o.gap) s = { type: 'pause', start: at, len: Math.round(((this.clock.bpm(this.clock.time(at)) * PPQ) / 60) * o.gap), clicks: [] };
-    else if ((!last && o.countIn) || last?.type === 'pause') s = this.countSeg(at); else {
+    const more = last?.type === 'pass' && o.loop && o.between && !this.finish; if (last?.type === 'pass' && o.gap && !more) s = { type: 'pause', start: at, len: Math.round(((this.clock.bpm(this.clock.time(at)) * PPQ) / 60) * o.gap), clicks: [] };
+    else if ((!last && o.countIn) || last?.type === 'pause' || more) s = { ...this.countSeg(at), between: more }; else {
       if (last?.type === 'pass' && !o.loop) return null; if (this.finish) return null;
-      s = { type: 'pass', start: at, len: lenOf(o.tl), pass: this.pass++, tl: o.tl, clicks: clicks(o.tl.bars, o.click.pulse, o.click.accent) };
+      s = { type: 'pass', start: at, len: lenOf(o.tl), pass: this.pass++, tl: o.tl, clicks: clicks(o.tl.bars, o.click.pulse, o.click.accent, o.click.sub) };
     }
     s.t = this.clock.time(s.start); s.c = 0; s.n = 0; const r = o.onSegment?.(s, this);
     if (r === false) return null;
@@ -60,7 +60,7 @@ export class Player {
   /** Geänderter Schlag oder Akzent gilt ab dem nächsten noch nicht geplanten Klick */
   /** Neue Gruppen je Takt, auch im laufenden Durchlauf */
   regroup(bars) { const g = new Map(bars.map((b) => [b.mi, b.grp])); for (const tl of new Set([this.o.tl, ...this.segs.map((s) => s.tl)])) for (const b of tl?.bars || []) if (g.has(b.mi)) b.grp = g.get(b.mi); this.reclick(); }
-  reclick() { if (!this.running) return; const c = this.o.click; for (const s of this.segs.slice(this.qi)) if (s.type === 'pass') { s.clicks = clicks(s.tl.bars, c.pulse, c.accent); const i = s.clicks.findIndex((x) => this.clock.time(at(s, x.on)) >= this.until - 1e-6); s.c = i < 0 ? s.clicks.length : i; } }
+  reclick() { if (!this.running) return; const c = this.o.click; for (const s of this.segs.slice(this.qi)) if (s.type === 'pass') { s.clicks = clicks(s.tl.bars, c.pulse, c.accent, c.sub); const i = s.clicks.findIndex((x) => this.clock.time(at(s, x.on)) >= this.until - 1e-6); s.c = i < 0 ? s.clicks.length : i; } }
   /** Tempo ab dem noch nicht geplanten Zeitpunkt ändern; Position bleibt stetig */
   setTempo(bpm) { this.o.bpm = bpm; this.o.ramp = null; if (!this.running) return; this.clock.set(this.until, bpm); this.retime(); }
   startRamp(from, to, sec) { this.o.ramp = { from, to, sec }; if (!this.running) return; this.clock.set(this.until, to, from, sec); this.retime(); }
@@ -68,7 +68,7 @@ export class Player {
   /** Hörbarer Zustand für Anzeige und Mitlaufmarke */
   pos(t = A.ctx.currentTime - outLatency()) {
     if (!this.running) return null; const q = this.clock.ticks(t); let s = null; for (const x of this.segs) if (x.start <= q + 1) s = x; if (!s) return { bpm: this.clock.bpm(t), before: true };
-    const w = s.type === 'pass' && s.tl.w; const tick = w ? w.inv(q - s.start) : q - s.start; let c = null; for (const x of s.clicks) if (x.on <= tick + 1) c = x; const r = { seg: s, tick, bpm: this.clock.bpm(t) * (w ? w.k(tick) : 1), click: c, since: c ? this.clock.time(q) - this.clock.time(at(s, c.on)) : 9 };
+    const w = s.type === 'pass' && s.tl.w; const tick = w ? w.inv(q - s.start) : q - s.start; let c = null; for (const x of s.clicks) if (!x.sub && x.on <= tick + 1) c = x; const r = { seg: s, tick, bpm: this.clock.bpm(t) * (w ? w.k(tick) : 1), click: c, since: c ? this.clock.time(q) - this.clock.time(at(s, c.on)) : 9 };
     if (s.type === 'pass') { const bars = s.tl.bars; r.bi = bars.findIndex((b) => tick < b.start + b.len); if (r.bi < 0) r.bi = bars.length - 1; r.bar = bars[r.bi]; } return r;
   }
   stop(done = false) { this.stopped = true; if (!this.running) return; this.running = false; clearInterval(this.timer); this.voices.forEach((v) => v.stop()); this.voices = []; this.lock?.release?.(); this.o.onStop?.(done); }

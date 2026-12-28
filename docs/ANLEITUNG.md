@@ -40,9 +40,9 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 
 **Eintippen**
 
-1. **Stücke**, beim Stück auf **Takte** tippen.
+1. **Stücke**, unter dem Stück auf **+ Abschnitt** tippen.
 2. Die Zahlen eintippen, wie sie auf dem Blatt stehen: **287-288**.
-3. **Start** spielt sofort. **Abschnitt speichern** merkt sich die Stelle.
+3. **Abschnitt speichern** legt die Stelle unter das Stück. **Start** speichert und spielt sofort.
 
 **Einkreisen**
 
@@ -423,17 +423,17 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 **Einzeln merken:**
 
 1. In **Üben** die Takte und das Tempo einstellen, **Abschnitt merken**, Namen eingeben.
-2. Der Abschnitt steht danach unter **Stücke → Meine Übeabschnitte**. Ein Tipp stellt Takte, Tempo, Modus und Instrument wieder her. Änderungen am gewählten Abschnitt werden mitgespeichert.
+2. Der Abschnitt steht danach unter **Stücke** direkt beim Stück, geordnet nach Takten. Ein Tipp stellt Takte, Tempo, Modus und Instrument wieder her. Änderungen am gewählten Abschnitt werden mitgespeichert.
 3. Herunterladen: beim Stück **⋯ → Stück herunterladen (mit allem)**. Wieder einlesen: **Datei**. Alles auf einmal: **Mehr → Sicherung speichern**.
 
 **Namen verbessern (Tippfehler):**
 
-1. **Stücke → Meine Übeabschnitte**: an der Kachel auf **⋯** tippen.
+1. **Stücke**: am Abschnitt auf **⋯** tippen.
 2. **Name des Stücks ändern**, verbessern, **Übernehmen**. Der neue Name gilt für das Stück und alle seine Abschnitte. Am Stück selbst: **⋯ → Name und Komponist**.
 
 **Löschen:**
 
-1. **Stücke → Meine Übeabschnitte**: an der Kachel auf **⋯** tippen oder die Kachel lange drücken (PC: Rechtsklick).
+1. **Stücke**: am Abschnitt auf **⋯** tippen oder den Abschnitt lange drücken (PC: Rechtsklick).
 2. **Abschnitt löschen**. Das Stück und die Noten bleiben erhalten.
 3. Vertippt? **Rückgängig** steht neun Sekunden lang unten.
 

@@ -7,6 +7,9 @@ const busy = () => !!A.player?.running || document.body.classList.contains('play
 /** Im Hintergrund und ohne laufende Arbeit: bereitliegende Version übernehmen. Kurz warten, damit alles gespeichert ist. */
 const later = () => setTimeout(async () => { if (document.hidden && !busy()) { const reg = await navigator.serviceWorker.getRegistration(); reg?.waiting?.postMessage({ type: 'skip' }); } }, 1500);
 let looked = Date.now(); addEventListener('visibilitychange', async () => { if (!navigator.serviceWorker) return; if (document.hidden) return later(); if (Date.now() - looked > 15 * 60e3 && navigator.onLine) { looked = Date.now(); (await navigator.serviceWorker.getRegistration())?.update().catch(() => {}); } });
+/** Auch beim Wechsel auf die Startseite: Dort geht durch das Neuladen nichts verloren. Alle 15 Minuten wird nachgesehen. */
+const CALM = /^#?\/?$/;
+addEventListener('hashchange', async () => { if (!navigator.serviceWorker || !CALM.test(location.hash.replace(/^#\//, ''))) return; const reg = await navigator.serviceWorker.getRegistration().catch(() => null); if (!reg) return; if (reg.waiting) { setTimeout(() => { if (!busy() && CALM.test(location.hash.replace(/^#\//, ''))) reg.waiting?.postMessage({ type: 'skip' }); }, 300); } else if (Date.now() - looked > 15 * 60e3 && navigator.onLine) { looked = Date.now(); reg.update().catch(() => {}); } });
 /** Beim Öffnen: Liegt eine neue Version bereit, gleich mit ihr starten. Höchstens ein Versuch je Fenster und Version. */
 export async function startFresh() {
   const reg = await navigator.serviceWorker?.getRegistration().catch(() => null); if (!reg?.waiting || !navigator.serviceWorker.controller || sessionStorage.getItem('wechsel') === VERSION) return; sessionStorage.setItem('wechsel', VERSION);

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.37.0 (28.12.2026)
+# Prüfstand Version 0.37.1 (28.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -46,6 +46,16 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - Metronom „Ohne Takt“: alle Klicks gleicher Klang, gleiche Stärke, gleicher Abstand (gemessen).
 - Gesamtlautstärke: auf allen neun Seiten vorhanden, wirkt auf Klangausgabe und Aufnahmen, bleibt nach Neuladen. Bei YouTube-Videos nicht geprüft.
 - Kompakte Anzeige, einfacher Modus: gemessen bei 412×800, 360×700, 800×1200 und 1200×760. Alle Knöpfe mindestens 44×44 Pixel, keine Überlappung. Auf dem Handy bleiben Stimmgerät, Üben und Mehr etwas länger als der Bildschirm.
+
+## Neu in 0.37.1
+
+Im Testbrowser bei 384×763, 360×640, 763×336, 1096×1752 und 1560×780 geprüft (`tests/e2e/runde.mjs`), nicht auf echten Geräten:
+
+- Notenbild zeigt nur die gewählten Takte, beim Auswählen wieder alle.
+- Zwischentakt vor jeder Wiederholung, Mitspielen ein und aus, Klick in Unterteilungen, Dauer der gleitenden Steigerung.
+- Erste Zeile der nächsten Runde erscheint im Schlussteil, danach springt nichts.
+- Einkreisen über den sichtbaren Teil hinaus als Rechteck und freihand, Scrollen mit zwei Fingern und mit ▲ ▼.
+- Nicht geprüft: Mitspielen über Lautsprecher bei eingeschalteter Bewertung mit echtem Mikrofon.
 
 ## Neu in 0.37.0
 

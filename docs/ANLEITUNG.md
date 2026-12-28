@@ -197,12 +197,30 @@ Mit Kopfhörern oder **Nur Metronom** ist auf der Aufnahme nur dein Spiel, sonst
 
 ## Übungen: Tonleitern, Einspielen, eigene Übungen
 
-1. Startseite → **Übungen**. Oben das Instrument wählen. Daneben steht dein **Tonumfang**: antippen und den tiefsten und höchsten Ton einstellen, dann wird keine Übung zu hoch oder zu tief.
-2. Eine Übung antippen, zum Beispiel **Tonleiter**. Art, Tonart, Umfang, Notenwerte, Artikulation und Tempo wählen. **Nächste** geht im Quintenzirkel weiter, **Zufall** würfelt eine Tonart. Bei transponierenden Instrumenten gilt die Tonart wie notiert.
-3. **Anhören**, **Tempo erreichen** oder **Festigen**. Das Dreieck in der Liste startet gleich mit den letzten Einstellungen.
+Startseite → **Übungen**. Oben das Instrument wählen, daneben steht der **Tonumfang**: antippen und den tiefsten und höchsten Ton einstellen, dann wird keine Übung zu hoch oder zu tief. Darüber drei Reiter. Bei transponierenden Instrumenten gelten die Tonarten wie notiert.
+
+### Tonleitern
+
+1. Jede Zeile zeigt, was eingestellt ist. Antippen ändert es, **Start** beginnt.
+2. **Tonart:** Dur, Moll oder **Dur + Moll** (auf C-Dur folgt a-Moll). Tonarten im Kreis antippen, auch mehrere, oder mit **♯ bis** und **♭ bis** einen Bereich wählen, etwa 3 ♯ bis 2 ♭. **D1** wählt bis 3 ♯ und 3 ♭, **D2** bis 4 ♯ und 4 ♭. Bei mehreren: **Der Reihe nach**, **Gemischt** oder **Eine per Zufall**.
+3. **Übungsform:** mehrere antippen. Standard sind Tonleiter auf jeder Stufe (Achtel, dann Sechzehntel), Tonleiter in Triolen, Dreiklang, Dreiklang in Triolen und in Sechzehnteln. Weitere: einfache Tonleiter, Terzen, Quarten, Quinten, Sexten, chromatisch, Viererkette, fünf Töne, Dominantseptakkord, verminderter Septakkord. In Moll gibt es Tonleitern (natürlich, harmonisch, melodisch) und Dreiklänge.
+4. **Tonumfang** in ganzen Oktaven, **Artikulation**, am Klavier **Hände**. Passt eine Tonart nicht über zwei Oktaven in deinen Tonumfang, erklingt sie über eine.
+5. **Metronom:** gleich bleibend oder steigernd, mit Tönen oder nur mit Klick. **Rückmeldung** schaltet die Bewertung über das Mikrofon ein.
+6. Bei mehreren Übungen läuft jede so lange wie unter **Je Übung** gewählt. Oben zeigt eine Leiste Restzeit und nächste Übung, **Weiter** wechselt sofort, **Ende** beendet.
+7. **Als Standard** merkt sich alles für dieses Instrument. So öffnet sich die Seite beim nächsten Mal.
+
+### Einspielen
+
+1. **Schwerpunkt** und **Dauer** wählen: Das Programm steht darunter. **Alles** mischt die Bereiche.
+2. Eine Übung antippen: Minuten, Tempo, Einstellungen, Platz im Ablauf, entfernen. **Übung hinzufügen** nimmt fertige oder eigene dazu.
+3. **Tonart** gilt für das ganze Programm. **Start** spielt alles nacheinander. **Als Standard** merkt sich dein Programm.
+
+### Eigene
+
+1. **Eigene Übung:** Foto oder PDF mit Notenerkennung, Foto nur als Bild, Notendatei, selbst eingegebene Noten, ein vorhandenes Stück oder nur Text. Du bestimmst Name, Gruppe und Instrument.
+2. Darunter stehen alle fertigen Übungen einzeln. Antippen öffnet die Einstellungen, das Dreieck startet gleich wie zuletzt.
+3. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
 4. Im Übungsblatt wechselt **Tonart** (am Handy das Regler-Zeichen) Tonart, Umfang oder Artikulation. Das Tempo bleibt.
-5. **Eigene Übung** (unten): Foto oder PDF mit Notenerkennung, Foto nur als Bild, Notendatei, selbst eingegebene Noten, ein vorhandenes Stück oder nur Text. Du bestimmst Name, Gruppe und Instrument.
-6. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
 
 Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Naturtonreihe, sie sind aus keiner Schule übernommen. Eigene Einträge bleiben auf dem Gerät und in deiner Sicherung.
 

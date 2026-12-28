@@ -493,8 +493,11 @@ button svg,.btn svg{width:24px;height:24px}#nav{padding-top:4px}#nav svg{width:2
 .tmain:not(.verlauf){grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-flow:row dense}.tmain:not(.verlauf)>*{grid-column:auto}.tmain:not(.verlauf)>.tleft,.tmain:not(.verlauf)>.tfull{grid-column:1/-1;grid-row:auto}.tmain.ein>:first-child{grid-column:1/-1}.tuner .dial{max-width:min(720px,41dvh)}
 }
 .griffe line{stroke:var(--pri);stroke-width:2.5}.griffe circle{fill:var(--pri);fill-opacity:.88;stroke:#fff;stroke-width:2}.griffe{pointer-events:none}.griffhinweis{margin:2px auto 4px!important}@media (orientation:landscape) and (max-height:500px){.griffhinweis{display:none}}
-@media (min-width:1200px) and (min-height:700px) and (orientation:landscape){.page:has(>.stuecke),.page:has(.stueck){max-width:1400px}
+@media (min-width:1200px) and (min-height:700px) and (orientation:landscape){body[data-area=stuecke] .page:not(.uebpage){max-width:1400px}
 .feld{min-height:clamp(260px,52dvh,460px)}.feld svg{width:80px;height:80px}.feld b{font-size:27px}.feld small{font-size:17px}.home .hgrid .tile{min-height:clamp(72px,11dvh,130px)!important}
 .metropage .stage .bpm b,.simple .bpm b{font-size:118px;min-width:220px}.metropage .stage .round,.simple .stage .round{width:78px;height:78px}.metropage .stage .play,.metropage .stage .tap{min-height:78px}.metropage .stage .play{font-size:23px}.metropage .stage{padding:24px 20px}.metropage .stage .beat,.simple .beat{width:62px;height:62px;font-size:24px}.metropage .tile,.simple .page.metropage .tile,body:not(.simple) .metropage .vorn .tile{min-height:104px;font-size:19px!important}.metropage .tile svg.nb{height:46px}}
 @media (min-width:1000px) and (orientation:landscape){.prac:not(.schmal) .view-row:has(.zwischen){flex-wrap:wrap}}
 .sheet svg:has(.griffe){overflow:visible}.hud .wort .small{display:none}
+/* Eigene Übungen: Tonart, Oktavlage, Hinweis zum Tonumfang */
+.uebpage .passt{margin:0}.passt p{margin:0 0 8px}.passt .chips{margin:0}.uebwahl .uebild.ganz{height:auto;min-height:96px;overflow:hidden;padding:4px 0}.tonzeile{margin:0}.uekopf2{margin:0 0 8px}.uekopf2 .btn{padding-left:4px}.uestart a.std{min-height:50px;border-radius:25px}
+@media (min-width:700px) and (min-height:700px){.passt p{font-size:17px}.passt .chips button,.tonzeile .tog{min-height:50px;font-size:16.5px;padding:0 16px}.uestart a.std{min-height:60px;border-radius:30px}}

@@ -59,7 +59,8 @@ export function drawScore(host, score, o = {}) {
     const ext = stavesShown.map((st) => extent(part, sys, st, ctx, voices));
     const marks = sys.some(({ mi }) => { const m = score.measures[mi]; return m.tempo || m.segno || m.coda || m.volta || m.fine || m.toCoda || m.jump || m.text || m.mark; }) ? 24 : 0;
     const texts = sys.some(({ mi }) => part.m[mi].v.some((v) => v.ev.some((e) => e.text || e.ott))) ? 18 : 0;
-    let sy = y + 6; const tops = stavesShown.map((st, k) => { const t = sy + Math.max(k ? 14 : 16 + small * 0.72, ext[k].up * 5) + (k ? 6 : marks + texts); sy = t + 40 + Math.max(14, ext[k].down * 5) + (ext[k].dyn ? 26 : 4) + (ext[k].lyr ? 18 : 0); return t; });
+    const bow = sys.some(({ mi }) => part.m[mi].v.some((v) => v.ev.some((e) => e.ss || e.se))) ? 8 : 0; // Platz für Bindebögen, damit sich die zweier Zeilen nicht berühren
+    let sy = y + 6 + bow; const tops = stavesShown.map((st, k) => { const t = sy + Math.max(k ? 14 : 16 + small * 0.72, ext[k].up * 5) + (k ? 6 : marks + texts); sy = t + 40 + Math.max(14, ext[k].down * 5) + (ext[k].dyn ? 26 : 4) + (ext[k].lyr ? 18 : 0); return t; }); sy += bow;
     let x = L + ld; const sysInfo = { y, h: sy - y, tops, staves: stavesShown, x, bars: [] };
     if (ld) stavesShown.forEach((st, k) => { const n = (names[st] || []).filter(Boolean); n.forEach((t, i) => svgText(box, si ? shortVoice(t) : t, x - 16, tops[k] + 24 + (i - (n.length - 1) / 2) * 15, 'normal', 11.5, 'end', 'vname')); });
     sys.forEach((it, k) => {

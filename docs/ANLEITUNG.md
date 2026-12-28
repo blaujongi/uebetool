@@ -48,7 +48,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 **Einkreisen**
 
 1. Unter **Üben** steht direkt über den Noten **Du übst: …**. Daneben auf **Takte wählen** tippen.
-2. Mit Finger, Stift oder Maus ein Rechteck um die Noten ziehen, oder **Freihand** wählen und sie einkreisen. Es zählt jede Note im Umriss, Anfang und Ende dürfen mitten im Takt liegen. Ein Tipp wählt einen ganzen Takt, ein weiterer Tipp erweitert die Auswahl bis dorthin. **Weiter unten liegende Takte:** Beim Ziehen den Finger am unteren Rand der Noten halten, dann laufen sie von selbst weiter. Oder mit **zwei Fingern** beziehungsweise **▲ ▼** scrollen und dort den letzten Takt antippen.
+2. Mit Finger, Stift oder Maus ein Rechteck um die Noten ziehen, oder **Freihand** wählen und sie einkreisen. Es zählt jede Note im Umriss, Anfang und Ende dürfen mitten im Takt liegen. Ein Tipp wählt einen ganzen Takt, ein weiterer Tipp erweitert die Auswahl bis dorthin. **Weiter unten liegende Takte:** Beim Ziehen den Finger am unteren Rand der Noten halten, dann laufen sie von selbst weiter. Oder mit **zwei Fingern** beziehungsweise **▲ ▼** scrollen und dort den letzten Takt antippen. **Korrigieren:** An Anfang und Ende der Auswahl hängt je ein blauer Griff. Mit Finger oder Stift ziehen, die Grenze springt von Note zu Note. Die Pfeile bei **Anfang** und **Ende** verschieben genau um eine Note.
 3. Nicht genau getroffen? **‹ Anfang ›** und **‹ Ende ›** verschieben um je eine Note. **Ganze Takte** rundet auf.
 4. Mit zwei Fingern verschiebst du die Noten.
 5. **Start** oder **Abschnitt speichern**. **Eintippen** und deine gespeicherten Abschnitte findest du an derselben Stelle.
@@ -156,6 +156,11 @@ Alle Knöpfe stehen im Reiter **Üben** direkt bei **Start**.
 3. **Klick:** Antippen und **Viertel**, **Achtel**, **Triolen**, **Sechzehntel** oder **Klick aus** wählen. Das Tempo bleibt auf den Schlag bezogen: Viertel = 80 bleibt 80, die Achtel klicken leiser dazwischen. Im 6/8-Takt gibt es Achtel und Sechzehntel.
 4. **Dauer bei Gleitend schneller:** **−** und **+** neben der Zeit. Ein Tipp auf die Zeit zeigt 1 bis 20 Minuten zur Auswahl, darunter lässt sich eine eigene Dauer eintippen, zum Beispiel 4:30.
 5. **Nur die gewählten Takte** stehen im Notenbild. Passen sie nicht auf den Bildschirm, erscheint im letzten Teil einer Runde oben schon die erste Zeile der **nächsten Runde**.
+6. **Auswahl mitten im Takt:** Der Takt bleibt ganz. Die übrigen Schläge davor und danach spielt nur das Metronom, auch bei jeder Wiederholung und auch bei **Klick aus**.
+
+### Notengröße auf dem Tablet
+
+Ohne eigene Einstellung wählt das Übetool die Größe so, dass das ganze Stück oder die gewählten Takte auf den Bildschirm passen. Sehr lange Stücke scrollen. Mit **A−** und **A+** stellst du eine feste Größe ein, ein Tipp auf die Prozentzahl dazwischen schaltet zurück auf **passend**.
 
 ### Zeichen an den Noten bei der Bewertung
 
@@ -228,9 +233,15 @@ Startseite → **Übungen**. Oben das Instrument wählen, daneben steht der **To
 ### Eigene
 
 1. **Eigene Übung:** Foto oder PDF mit Notenerkennung, Foto nur als Bild, Notendatei, selbst eingegebene Noten, ein vorhandenes Stück oder nur Text. Du bestimmst Name, Gruppe und Instrument.
-2. Darunter stehen alle fertigen Übungen einzeln. Antippen öffnet die Einstellungen, das Dreieck startet gleich wie zuletzt.
-3. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
-4. Im Übungsblatt wechselt **Tonart** (am Handy das Regler-Zeichen) Tonart, Umfang oder Artikulation. Das Tempo bleibt.
+2. **Eigene Übung in andere Tonarten setzen:** Übung in der Liste antippen. Mit erkannten Noten geht das immer, mit „Foto nur als Bild“ und „Nur Text“ nicht.
+   - **Tonart:** eine oder mehrere im Quintenzirkel antippen, der Reihe nach, gemischt oder eine per Zufall. Dur oder Moll bleibt wie im Original.
+   - **Oktavlage:** „passend zum Tonumfang“ setzt die ganze Übung in die Oktave, die zu deinem Instrument passt. Reicht das nicht, wechseln ganze Phrasen die Oktave, nie einzelne Töne. Die Seite nennt dann die Takte.
+   - Passt eine Tonart gar nicht, steht dort ein Hinweis mit Vorschlägen: andere Tonarten oder **Tonumfang ändern**.
+   - **Start** übt die gewählten Tonarten nacheinander. **Original** zeigt das unveränderte Blatt. Korrigierst du dort eine Note, gilt sie auch in allen Tonarten.
+   - Im Einspielprogramm: Übung antippen und **Wie bei der Übung** oder **Wie im Programm** wählen. Bei mehreren Tonarten kommt je Durchgang eine dran.
+3. Darunter stehen alle fertigen Übungen einzeln. Antippen öffnet die Einstellungen, das Dreieck startet gleich wie zuletzt.
+4. **⋯** oder langes Drücken: ändern, **in den Übeplan**, Reihenfolge, ausblenden oder löschen (mit **Rückgängig**).
+5. Im Übungsblatt wechselt **Tonart** (am Handy das Regler-Zeichen) Tonart, Umfang oder Artikulation. Das Tempo bleibt.
 
 Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Naturtonreihe, sie sind aus keiner Schule übernommen. Eigene Einträge bleiben auf dem Gerät und in deiner Sicherung.
 

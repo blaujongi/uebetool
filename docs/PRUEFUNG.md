@@ -1,4 +1,4 @@
-# Prüfstand Version 0.37.1 (28.12.2026)
+# Prüfstand Version 0.38.0 (28.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,21 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.38.0
+
+Das Tablet ist jetzt das Hauptgerät, hochkant vor quer. Im Testbrowser bei 975×1390, 800×1180, 1096×1752 und 1560×780 geprüft, dazu Handygrößen, nicht auf echten Geräten:
+
+- Schrift und Tippflächen wachsen auf dem Tablet, die Noten nehmen die größte Stufe, bei der alles auf den Bildschirm passt.
+- Griffe an Anfang und Ende der Auswahl (`tests/e2e/runde.mjs`).
+- Angefangene Takte bleiben ganz, davor und danach klickt nur das Metronom (`tests/unit/stelle.test.mjs`).
+
+### Eigene Übungen anpassen (eigene Übungen transponieren)
+
+- Eigene Übungen mit Noten in jede Tonart, einzeln, mehrere nacheinander oder per Zufall. Das Original bleibt unverändert (`js/core/anpassen.js`, `js/ui/eigene.js`).
+- Oktavlage: ganze Übung, sonst ganze Phrasen. Phrasen enden an Pausen, langen Tönen, Atemzeichen, Fermaten, Doppelstrichen und Wiederholungen, nie unter einem Bogen. Sonst Hinweis mit Vorschlag.
+- Geprüft: alle Teststücke mit allen Instrumenten in vier Tonarten, dazu Phrasen, Moll, Tonartwechsel und Schlüssel (`tests/unit/anpassen.test.mjs`), ganzer Ablauf im Testbrowser in Tablet- und Handygröße (`tests/e2e/eigene.mjs`).
+- Nicht geprüft: echte Geräte und der ganze Weg vom echten Foto bis zur transponierten Übung. Die Erkennung selbst ist unverändert.
 
 ## Neu in 0.2.1
 

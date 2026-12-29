@@ -41,6 +41,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 
+## Neu in 0.39.1
+
+- **Zufällige Tonart** auch oben im Tonart-Fenster wählbar.
+- Behoben: Bei „♯ bis“ und „♭ bis“ fehlte die Zahl, wenn sie 0 war.
+
 ## Neu in 0.39.0 (zufällige Tonart)
 
 - Schalter **Zufällige Tonart** mit Grenzen im Quintenzirkel bei Tonleitern, Einspielen und eigenen Übungen. Vorher gab es nur „Eine per Zufall“, unten im Tonart-Fenster und erst ab zwei gewählten Tonarten, beim Einspielen gar nicht.

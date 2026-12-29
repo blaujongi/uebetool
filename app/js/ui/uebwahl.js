@@ -31,16 +31,17 @@ function memory(b, part, p, fresh, keep) {
 const stdButton = (m, draw) => (m.same() ? h('button.std', { disabled: true }, icon('check'), 'Standard') : h('button.std', { onclick: async () => { if (!m.has()) { await m.std(); return draw(); } const v = await dialog('Standard', (c) => [h('p', 'Die Einstellungen weichen von deinem Standard ab.'), h('div.act', h('button', { onclick: () => c('back') }, 'Standard laden'), h('button.pri', { onclick: () => c('std') }, 'Als Standard merken'))]); if (v === 'std') await m.std(); if (v === 'back') { m.back(); await m.save(); } draw(); } }, m.has() ? 'Standard …' : 'Als Standard'));
 
 /* ---------- Tonart ---------- */
-/** Dur, Moll und Tonarten im Quintenzirkel. one: genau eine Tonart, nur Dur. Bei zufälliger Tonart stellt das Fenster die Grenzen ein */
+/** Dur, Moll und Tonarten im Quintenzirkel. one: genau eine Tonart, nur Dur. Oben im Fenster: selbst wählen oder zufällig, dann stellt der Kreis die Grenzen ein */
 export async function askKeys(s0, { one: single = false, chrom = false, tr = 0, moll = true } = {}) {
-  const rnd = s0.order === 'eine'; const one = single && !rnd; const s = structuredClone(s0); const keys = new Set(s.keys);
-  const ok = await dialog(rnd ? 'Zufällige Tonart: Grenzen' : chrom ? 'Welcher Anfangston?' : one ? 'Welche Tonart?' : 'Welche Tonarten?', (close) => {
+  const s = structuredClone(s0); let rnd = s.order === 'eine'; let one = single && !rnd; const keys = new Set(s.keys); const sorted = () => [...keys].sort((a, b) => a - b);
+  const ok = await dialog(chrom ? 'Welcher Anfangston?' : 'Welche Tonart?', (close) => {
     const box = h('div.col.tonwahl'); const done = h('button.pri', { onclick: () => close(true) }, 'Fertig'); const range = (u, d) => { keys.clear(); for (let f = -d; f <= u; f++) keys.add(f); draw(); }; const ends = () => [Math.max(0, ...keys), Math.max(0, ...[...keys].map((f) => -f))];
-    const step = (t, i, hi) => { const e = ends(); const set = (v) => { e[i] = v; range(...e); }; return h('div.vz', h('span', t), h('div.step', h('button', { 'aria-label': `${i ? 'b' : 'Kreuz'}-Tonarten weniger`, disabled: e[i] <= 0, onclick: () => set(e[i] - 1) }, '−'), h('b', e[i]), h('button', { 'aria-label': `${i ? 'b' : 'Kreuz'}-Tonarten mehr`, disabled: e[i] >= hi, onclick: () => set(e[i] + 1) }, '+'))); };
+    const step = (t, i, hi) => { const e = ends(); const set = (v) => { e[i] = v; range(...e); }; return h('div.vz', h('span', t), h('div.step', h('button', { 'aria-label': `${i ? 'b' : 'Kreuz'}-Tonarten weniger`, disabled: e[i] <= 0, onclick: () => set(e[i] - 1) }, '−'), h('b', String(e[i])), h('button', { 'aria-label': `${i ? 'b' : 'Kreuz'}-Tonarten mehr`, disabled: e[i] >= hi, onclick: () => set(e[i] + 1) }, '+'))); };
     const name = (f) => (chrom ? keyLabel(f, 'chrom') : keyLabel(f, 'dur').replace('-Dur', '')); const low = (f) => keyLabel(f, 'moll').replace('-Moll', '');
+    const swap = (v) => { if (v === rnd) return; Object.assign(s, flip({ ...s, keys: keys.size ? sorted() : [0] })); rnd = v; one = single && !rnd; keys.clear(); s.keys.forEach((f) => keys.add(f)); draw(); };
     const draw = () => {
       done.disabled = keys.size < (rnd ? 2 : 1); const n = keys.size; const quick = (t, u, d) => chip(n === u + d + 1 && ends()[0] === u && ends()[1] === d, t, () => range(u, d));
-      fill(box, rnd ? h('p.small.mut.grenztext', 'Bei jedem Start kommt eine der markierten Tonarten dran.') : null, single || chrom || !moll ? null : seg([['dur', 'Dur'], ['moll', 'Moll'], ['beide', 'Dur + Moll']], s.dm, (v) => { s.dm = v; draw(); }), single || chrom || !moll || s.dm === 'dur' ? null : h('div.chips', MOLL.map(([k, t]) => chip(s.moll.includes(k), t.replace(' (äolisch)', ''), () => { const l = s.moll.includes(k) ? s.moll.filter((x) => x !== k) : [...s.moll, k]; if (l.length) s.moll = l; draw(); }))),
+      fill(box, seg([[false, 'Selbst wählen'], [true, chrom ? 'Zufälliger Ton' : 'Zufällige Tonart']], rnd, swap), rnd ? h('p.small.mut.grenztext', `Bei jedem Start kommt ${chrom ? 'einer der markierten Töne' : 'eine der markierten Tonarten'} dran.`) : null, single || chrom || !moll ? null : seg([['dur', 'Dur'], ['moll', 'Moll'], ['beide', 'Dur + Moll']], s.dm, (v) => { s.dm = v; draw(); }), single || chrom || !moll || s.dm === 'dur' ? null : h('div.chips', MOLL.map(([k, t]) => chip(s.moll.includes(k), t.replace(' (äolisch)', ''), () => { const l = s.moll.includes(k) ? s.moll.filter((x) => x !== k) : [...s.moll, k]; if (l.length) s.moll = l; draw(); }))),
         one ? null : h('div.vzr', step('♯ bis', 0, 6), step('♭ bis', 1, 5)),
         h('div.zirkel', CIRCLE.map((f, i) => { const minor = !chrom && !single && s.dm === 'moll'; return h('button' + (keys.has(f) ? '.on' : ''), { 'aria-pressed': String(keys.has(f)), 'aria-label': chrom ? name(f) : keyLabel(f, minor ? 'moll' : 'dur'), style: `--x:${Math.sin((i * Math.PI) / 6).toFixed(4)};--y:${(-Math.cos((i * Math.PI) / 6)).toFixed(4)}`, onclick: () => { if (one) { keys.clear(); keys.add(f); } else if (!keys.delete(f)) keys.add(f); draw(); } }, minor ? low(f) : name(f), chrom || single ? null : h('small', minor ? name(f) + '-Dur' : low(f) + '-Moll')); }),
           h('div.mitte', h('b', one ? keyLabel([...keys][0], 'dur') : n === 1 ? (chrom ? '1 Ton' : '1 Tonart') : `${n} ${chrom ? 'Töne' : 'Tonarten'}`), h('span.small.mut', tr ? 'wie notiert' : one ? '' : 'Antippen wählt an und ab'))),
@@ -48,13 +49,14 @@ export async function askKeys(s0, { one: single = false, chrom = false, tr = 0, 
         rnd || one || n < 2 ? null : seg([['folge', 'Der Reihe nach'], ['zufall', 'Gemischt']], s.order, (v) => { s.order = v; }));
     }; draw(); return [box, h('div.act', h('button', { onclick: () => close() }, 'Abbrechen'), done)];
   });
-  if (!ok) return null; s.keys = [...keys].sort((a, b) => a - b); return s;
+  if (!ok) return null; s.keys = sorted(); return s;
 }
 /** Grenzen im Quintenzirkel in Worten, z. B. „3 ♯ bis 2 ♭“. null, wenn einzelne Tonarten fehlen */
 const bounds = (l) => { const u = Math.max(0, ...l); const d = Math.max(0, ...l.map((f) => -f)); return l.length !== u + d + 1 ? null : l.length === 12 ? 'alle 12' : !d ? `0 bis ${u} ♯` : !u ? `0 bis ${d} ♭` : `${u} ♯ bis ${d} ♭`; };
 export const isRandom = (s) => s.order === 'eine' && s.keys.length > 1;
 /** Schalter „Zufällige Tonart“: Die feste Auswahl und die Grenzen bleiben jeweils gemerkt */
-export const randomSwitch = (s, change) => { const on = s.order === 'eine'; return zeile('Zufällige Tonart', on ? 'an' : 'aus', () => change(on ? { grenz: s.keys, keys: s.fest || [s.keys.includes(0) ? 0 : s.keys[0]], order: s.folge || 'folge' } : { fest: s.keys, folge: s.order || 'folge', keys: s.grenz || [-2, -1, 0, 1, 2, 3], order: 'eine' }), on); };
+const flip = (s) => (s.order === 'eine' ? { grenz: s.keys, keys: s.fest || [s.keys.includes(0) ? 0 : s.keys[0]], order: s.folge || 'folge' } : { fest: s.keys, folge: s.order || 'folge', keys: s.grenz || [-2, -1, 0, 1, 2, 3], order: 'eine' });
+export const randomSwitch = (s, change) => { const on = s.order === 'eine'; return zeile('Zufällige Tonart', on ? 'an' : 'aus', () => change(flip(s)), on); };
 /** Ausgesuchte Tonart je Seite: bleibt bis zum Start stehen, danach kommt eine andere dran */
 const pulls = new Map();
 export function pull(id, keys, next = false) { const x = pulls.get(id); if (x && !next && !x.used && keys.includes(x.f)) return x.f; const l = keys.length > 1 ? keys.filter((f) => f !== x?.f) : keys; const f = l[Math.floor(Math.random() * l.length)]; pulls.set(id, { f, used: false }); return f; }

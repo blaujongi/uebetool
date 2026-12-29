@@ -21,3 +21,11 @@ test('Notenbild und Name eines ganzen Takts', async () => {
   assert.equal(barName(p), '2/4 Sextole mit Achtel vorn, Sechzehntel'); assert.equal(barName(newPart(4, 4)), '4/4 Viertel'); assert.ok(sameBar(p, barOf(p))); setTime(p, 4, 4); assert.deepEqual(p.pat.map((s) => s.length), [6, 4, 6, 4]);
   for (const b of BLOCKS) assert.deepEqual(picture(b.s, 1), b.id === 'off' ? { d: b.d, t: undefined } : { d: b.d, t: b.t }, b.id);
 });
+test('4/4 wird Alla breve: dieselben Noten, Tempozahl halb, und zurück', async () => {
+  const { tempoFactor, picture, barName } = await import('../../app/js/core/metro.js'); const ons = (p) => barHits(p).hits.map((h) => h.on);
+  const p = newPart(4, 4); p.pat = [[1, 0, 1, 1, 1, 1], [1, 1, 1, 1], [1, 0, 1, 1, 1, 1], [1, 1, 1, 1]]; const before = ons(p); const pat = structuredClone(p.pat);
+  setTime(p, 2, 2); assert.deepEqual(ons(p), before); assert.equal(p.pat.length, 2); assert.equal(picture(p.pat[0], 1, 2).parts.length, 2); setTime(p, 4, 4); assert.deepEqual(p.pat, pat);
+  const e = newPart(4, 4); e.pat = e.grp.map(() => [1, 1]); setTime(e, 2, 2); assert.deepEqual(e.pat, [[1, 1, 1, 1], [1, 1, 1, 1]]); assert.equal(barName(e), '2/2 Achtel'); const s = newPart(4, 4); s.pat = s.grp.map(() => [1, 1, 1, 1]); setTime(s, 2, 2); assert.equal(barName(s), '2/2 Sechzehntel');
+  const v = newPart(4, 4); setTime(v, 2, 2); assert.deepEqual(v.pat, [[1], [1]]); setTime(v, 4, 4); assert.deepEqual(v.pat, [[1], [1], [1], [1]]); const t = newPart(2, 2); t.pat = t.grp.map(() => [1, 1, 1]); const tb = ons(t); setTime(t, 4, 4); assert.deepEqual(ons(t), tb);
+  assert.equal(160 * tempoFactor(1, 2), 80); assert.equal(tempoFactor(1, 1.5), 1); assert.equal(tempoFactor(0.5, 1.5), 0.5);
+});

@@ -13,9 +13,11 @@ export const BLOCKS3 = [
   { id: 'p1', name: 'Punktierte Viertel', s: [1], d: [6], k: 1 }, { id: 'p3', name: 'Drei Achtel', s: [1, 1, 1], d: [2, 2, 2], k: 1 }, { id: 'p6', name: 'Sechs Sechzehntel', s: [1, 1, 1, 1, 1, 1], d: [1, 1, 1, 1, 1, 1], k: 1 }, { id: 'p21', name: 'Viertel + Achtel', s: [1, 0, 1], d: [4, 2], k: 1 },
   { id: 'p12', name: 'Achtel + Viertel', s: [1, 1, 0], d: [2, 4] }, { id: 'psic', name: 'Siciliano', s: [1, 0, 0, 1, 1, 0], d: [3, 1, 2] }, { id: 'p23', name: 'Pause + 2 Achtel', s: [0, 1, 1], d: [-2, 2, 2] }, { id: 'pduo', name: 'Duole', s: [1, 1], d: [2, 2], t: 2 }, { id: 'pquart', name: 'Quartole', s: [1, 1, 1, 1], d: [2, 2, 2, 2], t: 4 },
 ];
+/** Nur bei Schlägen aus Halben: Sechzehntel */
+const EIGHT = { id: 'acht', name: 'Sechzehntel', s: Array(8).fill(1), d: Array(8).fill(1) };
 const NAMES = ['Vierundsechzigstel', 'Zweiunddreißigstel', 'Sechzehntel', 'Achtel', 'Viertel', 'Halbe', 'Ganze'];
 /** Bausteine in anderen Notenwerten: up 1 = doppelt so lang (Schlag ist eine Halbe), −1 = halb so lang. Was sich nicht als Note darstellen lässt, entfällt */
-const shifted = (list, up) => (up ? list.filter((b) => b.d.every((v) => up > 0 || v % 2 === 0) && !(up < 0 && /^(off|swing|tri\d)/.test(b.id))).map((b) => ({ ...b, d: b.d.map((v) => v * 2 ** up), name: b.name.replace(/Sechzehntel|Achtel|Viertel/g, (n) => NAMES[NAMES.indexOf(n) + up]) })) : list);
+const shifted = (list, up) => (up ? list.filter((b) => b.d.every((v) => up > 0 || v % 2 === 0) && !(up < 0 && /^(off|swing|tri\d)/.test(b.id))).map((b) => ({ ...b, d: b.d.map((v) => v * 2 ** up), name: b.name.replace(/Sechzehntel|Achtel|Viertel/g, (n) => NAMES[NAMES.indexOf(n) + up]) })).concat(up > 0 && list === BLOCKS ? EIGHT : []) : list);
 const SHIFT = new Map(); export const blocksFor = (len, q = len === 3 ? 1.5 : 1) => { const list = len === 3 ? BLOCKS3 : BLOCKS; const up = Math.sign(Math.round(Math.log2(q / (len === 3 ? 1.5 : 1)))); const key = (len === 3 ? 'd' : 'z') + up; if (!SHIFT.has(key)) SHIFT.set(key, shifted(list, up)); return SHIFT.get(key); };
 /** Rhythmen für ungleiche Gruppen wie 2+2+3: Hier zählt die gemeinsame Unterteilung, nicht der einzelne Schlag */
 export const STYLES = { teile: (g) => Array(g).fill(1), gruppen: () => [1], halbe: (g) => Array(2 * g).fill(1) };
@@ -29,15 +31,30 @@ const ACCENTS = { 5: [[3, 2], [2, 3]], 6: [[3, 3], [2, 2, 2]], 7: [[4, 3], [3, 4
 export const accentGroups = (b, bt) => (bt === 4 && ACCENTS[b]) || [];
 export const accentLevels = (g) => g.flatMap((n, i) => Array.from({ length: n }, (_, k) => (k ? 1 : i ? 2 : 3)));
 export const accentOf = (p) => (p.grp.every((g) => g === 1) && accentGroups(p.b, p.bt).find((g) => accentLevels(g).join() === p.lv.join())) || null;
-export const blockOf = (pat, len) => (len === 3 ? BLOCKS3 : BLOCKS).find((b) => b.s.length === pat.length && b.s.every((v, i) => v === pat[i])) || null;
+export const blockOf = (pat, len) => (len === 3 ? BLOCKS3 : [...BLOCKS, EIGHT]).find((b) => b.s.length === pat.length && b.s.every((v, i) => v === pat[i])) || null;
 
 /** Alle Schläge des Takts haben denselben Rhythmus */
 export const isUniform = (p) => p.pat.every((s, i) => p.grp[i] === p.grp[0] && s.join() === p.pat[0].join());
 /** Notenbild zu einem Raster, für len Einheiten und q Viertel je Schlag. null, wenn es sich nicht einfach darstellen lässt */
 export function picture(s, len, q = len === 3 ? 1.5 : 1) {
-  const f = q / (len === 3 ? 1.5 : 1); const [unit, t] = (len === 3 ? { 1: [6], 2: [2, 2], 3: [2], 4: [2, 4], 6: [1] } : { 1: [4], 2: [2], 3: [2, 3], 4: [1], 5: [1, 5], 6: [1, 6], 7: [1, 7] })[s.length] || []; if (!unit || !s.some(Boolean)) return null;
+  const f = q / (len === 3 ? 1.5 : 1); const [unit, t] = (len === 3 ? { 1: [6], 2: [2, 2], 3: [2], 4: [2, 4], 6: [1] } : { 1: [4], 2: [2], 3: [2, 3], 4: [1], 5: [1, 5], 6: [1, 6], 7: [1, 7] })[s.length] || []; if (!s.some(Boolean)) return null;
+  // Längere Schläge wie eine Halbe aus zwei verschiedenen Vierteln: beide Hälften nebeneinander
+  if (!unit) { if (len === 3 || q < 2 || s.length % 2) return null; const parts = [s.slice(0, s.length / 2), s.slice(s.length / 2)].map(shorten).map((x) => (x.some(Boolean) ? picture(x, 1, q / 2) : q === 2 ? { d: [-4] } : null)); return parts.every(Boolean) ? { parts } : null; }
   const d = []; s.forEach((v, i) => { if (v || !i) d.push(v ? 1 : -1); else d[d.length - 1] += Math.sign(d[d.length - 1]); }); const out = d.map((v) => v * unit * f); return out.every((v) => (v < 0 ? [-1, -2] : [1, 2, 3, 4, 6, 8, 12]).includes(v)) ? { d: out, t } : null;
 }
+
+/** Kürzt ein Raster auf die kleinste Teilung mit denselben Einsätzen */
+export const shorten = (s) => { for (let n = 1; n < s.length; n++) { const k = s.length / n; if (Number.isInteger(k) && s.every((v, i) => !v || i % k === 0)) return s.filter((_, i) => i % k === 0); } return [...s]; };
+const stretch = (s, n) => Array.from({ length: n }, (_, i) => (i % (n / s.length) ? 0 : s[i / (n / s.length)]));
+/** Rhythmus auf Schläge der r-fachen Länge umrechnen (r = 2: aus Vierteln werden Halbe), so dass dieselben Noten klingen. Schläge ohne Unterteilung bleiben ohne Unterteilung */
+export function recut(pats, r, count) {
+  const get = (i) => pats[i % pats.length]; if (pats.every((s) => s.length === 1 && s[0])) return Array.from({ length: count }, () => [...pats[0]]);
+  return Array.from({ length: count }, (_, i) => { if (r >= 1) { const g = Array.from({ length: r }, (_, k) => get(i * r + k)); const n = g.map((s) => s.length).reduce((a, b) => { let [x, y] = [a, b]; while (y) [x, y] = [y, x % y]; return (a * b) / x; }); return shorten(g.flatMap((s) => stretch(s, n))); } const m = 1 / r; const s = get(Math.floor(i / m)); const f = stretch(s, s.length * m); return shorten(f.slice((i % m) * s.length, ((i % m) + 1) * s.length)); });
+}
+/** Punktierte Schläge zählen wie der einfache Wert, denn beim Wechsel zwischen 4/4 und 6/8 bleibt der Schlag gleich schnell */
+const plainQ = (q) => (Number.isInteger(Math.log2(q)) ? q : q / 1.5);
+/** Womit die Tempozahl beim Wechsel des Schlags malzunehmen ist: Viertel = 160 wird Halbe = 80 */
+export const tempoFactor = (from, to) => plainQ(from) / plainQ(to);
 
 /** Ein ganzer Takt zum Merken: Taktart, Zählweise, Betonung und Rhythmus, ohne Tempo */
 export const barOf = (p) => structuredClone({ b: p.b, bt: p.bt, grp: p.grp, lv: p.lv, pat: p.pat });
@@ -63,8 +80,8 @@ export function normalize(p) {
 }
 /** Setzt die Taktart neu und behält einen passenden Rhythmus bei. Gruppen wie 3+3 oder 2+2+3 erklingen zuerst in ihrer Unterteilung */
 export function setTime(p, b, bt, grp) {
-  delete p.free; const pats = p.pat; const was = p.grp && p.pat?.length ? { len: p.grp[0], mixed: isMixed(p), grouped: isGrouped(p), style: styleOf(p) } : null; p.b = b; p.bt = bt; p.grp = grp ? [...grp] : null; p.lv = null; p.pat = null; normalize(p); if (!was) return p;
-  if (isGrouped(p) !== was.grouped) return p; if (was.grouped && was.style) return setStyle(p, was.style); if (!was.mixed && !isMixed(p) && (was.len === 3) === (p.grp[0] === 3)) p.pat = p.grp.map((_, i) => [...pats[i % pats.length]]); return p;
+  delete p.free; const pats = p.pat; const was = p.grp && p.pat?.length ? { len: p.grp[0], q: beatQ(p), mixed: isMixed(p), grouped: isGrouped(p), style: styleOf(p) } : null; p.b = b; p.bt = bt; p.grp = grp ? [...grp] : null; p.lv = null; p.pat = null; normalize(p); if (!was) return p;
+  if (isGrouped(p) !== was.grouped) return p; if (was.grouped && was.style) return setStyle(p, was.style); if (!was.mixed && !isMixed(p) && (was.len === 3) === (p.grp[0] === 3)) p.pat = recut(pats, beatQ(p) / was.q, p.grp.length); return p;
 }
 /** Einstellungen aus Versionen vor 0.7.3: ungleiche Gruppen klangen dort nur als einzelne, verschieden lange Schläge */
 export function upgrade(p) { if (isMixed(p) && p.pat.every((s) => s.join() === p.pat[0].join())) setStyle(p, 'teile'); if (accentGroups(p.b, p.bt).length && p.grp.length === p.b && p.lv.every((v, i) => v === (i ? 2 : 3))) p.lv = null; return normalize(p); }

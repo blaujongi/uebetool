@@ -1,4 +1,4 @@
-# Prüfstand Version 0.38.1 (28.12.2026)
+# Prüfstand Version 0.39.2 (29.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.39.2
+
+- Metronom: **Alla breve** steht mit Namen in der Taktauswahl. Beim Wechsel zwischen Halben, Vierteln und Achteln als Schlag bleiben die Noten gleich schnell (Viertel = 160 wird Halbe = 80), der Rhythmus je Schlag bleibt erhalten.
+- Bausteine schalten mit einem Tipp ein und mit dem zweiten aus. Der zuletzt gewählte besondere Baustein bleibt vorn stehen.
+- Geprüft: Klickzeiten vor und nach dem Wechsel gleich (`tests/unit/metro.test.mjs`), Ablauf in Tablet- und Handygröße (`tests/e2e/rhythmus.mjs`). Nicht auf echten Geräten.
 
 ## Neu in 0.39.1
 

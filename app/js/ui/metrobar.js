@@ -6,7 +6,7 @@ const close = () => { cancelAnimationFrame(raf); bar?.remove(); bar = null; metr
 export function keepRunning(m) {
   metro = m; const { st } = m.o; const lead = () => m.o.parts()[0]; const dot = h('i'); const tempo = h('b');
   const show = (v) => { tempo.textContent = ` = ${Math.round(v)}`; };
-  const step = (d, big) => { const v = big ? snap5(st.bpm, d) : st.bpm + d; st.bpm = Math.max(20, Math.min(300, v)); m.tempo(st.bpm); show(st.bpm); clearTimeout(step.t); step.t = setTimeout(() => saveSetting('metronom2', st), 300); };
+  const step = (d, big) => { const now = Math.round(m.bpm); const v = Math.max(20, Math.min(300, big ? snap5(now, d) : now + d)); m.tempo(v); show(v); if (st.ramp?.on) return; st.bpm = v; clearTimeout(step.t); step.t = setTimeout(() => saveSetting('metronom2', st), 300); };
   m.o.onStop = close; m.o.onTempo = show; show(m.bpm);
   bar = h('div.metrobar', { role: 'group', 'aria-label': 'Metronom läuft' }, h('button.stop', { onclick: () => m.stop() }, icon('stop'), 'Stopp'), dot, h('a', { href: '#/metronom', 'aria-label': `Metronom öffnen, ${beatName(lead())} pro Minute` }, h('span', beatSign(lead())), tempo), h('button', { 'aria-label': 'Metronom langsamer', ...holdStep((big) => step(-1, big)) }, '−'), h('button', { 'aria-label': 'Metronom schneller', ...holdStep((big) => step(1, big)) }, '+'));
   document.body.prepend(bar); document.body.classList.add('mitmetro');

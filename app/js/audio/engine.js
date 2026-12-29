@@ -8,17 +8,20 @@ export function wire(ctx, out) {
   const half = ctx.createGain(); half.gain.value = 0.5; const soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({ length: 4097 }, (_, i) => { const x = (i / 2048 - 1) * 2; const a = Math.abs(x); return a <= 0.75 ? x : Math.sign(x) * (0.75 + 0.25 * Math.tanh((a - 0.75) / 0.25)); }); half.connect(soft).connect(out);
   const limiter = () => { const l = ctx.createDynamicsCompressor(); l.threshold.value = -7; l.knee.value = 5; l.ratio.value = 16; l.attack.value = 0.002; l.release.value = 0.12; l.connect(half); return l; };
   const tones = limiter(); const beat = limiter(); for (const [b, l] of [['voice', tones], ['rhythm', beat], ['click', beat]]) { const g = ctx.createGain(); g.connect(l); A.bus[b] = g; }
+  // Das Metronom hat fertig ausgesteuerte Klänge und braucht keinen Begrenzer, der sie leiser macht
+  A.bus.metro = ctx.createGain(); A.bus.metro.connect(half); A.bus.metro.gain.value = 1.15;
 }
+const TOP = 0.96; // höchster Ausschlag am Ausgang: knapp unter der Grenze, ab der es verzerrt
 export async function audio() {
   if (!A.ctx) {
     const ctx = new AudioContext({ latencyHint: 'interactive' }); A.ctx = ctx;
-    const out = ctx.createGain(); out.gain.value = 0.86 * (A.level / 100) ** 2; out.connect(ctx.destination); A.out = out; wire(ctx, out);
+    const out = ctx.createGain(); out.gain.value = TOP * (A.level / 100) ** 2; out.connect(ctx.destination); A.out = out; wire(ctx, out);
   }
   if (A.ctx.state !== 'running') await A.ctx.resume(); return A.ctx;
 }
 const refLevel = () => 0.86 * (A.level / 100) ** 2;
 /** Gesamtlautstärke 0 bis 100 */
-export const setMaster = (v) => { A.level = v; if (R.out) R.out.gain.setTargetAtTime(refLevel(), R.ctx.currentTime, 0.015); if (A.out) A.out.gain.setTargetAtTime(0.86 * (v / 100) ** 2, A.ctx.currentTime, 0.015); };
+export const setMaster = (v) => { A.level = v; if (R.out) R.out.gain.setTargetAtTime(refLevel(), R.ctx.currentTime, 0.015); if (A.out) A.out.gain.setTargetAtTime(TOP * (v / 100) ** 2, A.ctx.currentTime, 0.015); };
 /** Eigener Regler je Stimme des Mischpults, mündet in den Instrumentenweg. pan: −1 links bis 1 rechts */
 export function channel(id, pan = 0) { const k = 'stimme:' + id; if (!A.bus[k]) { const g = A.ctx.createGain(); const p = A.ctx.createStereoPanner(); g.connect(p).connect(A.bus.voice); A.bus[k] = g; g.pan = p; } A.bus[k].pan.pan.value = pan; return k; }
 export const setVolume = (bus, v) => { if (A.bus[bus]) A.bus[bus].gain.setTargetAtTime(v * v, A.ctx.currentTime, 0.015); };
@@ -110,7 +113,16 @@ export async function loadHits() {
   const mk = (len, fn) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fn(i / ctx.sampleRate) * Math.min(1, (d.length - i) / 60); return b; };
   for (const [k, f] of [['signal1', 1568], ['signal0', 1046]]) hits.set(k, mk(0.07, (t) => 0.55 * Math.sin(2 * Math.PI * f * t) * Math.min(1, t / 0.002) * Math.exp(-t * 45)));
   for (const [k, f] of [['weich1', 880], ['weich0', 620]]) hits.set(k, mk(0.09, (t) => 0.75 * Math.sin(2 * Math.PI * f * t) * Math.min(1, t / 0.006) * Math.exp(-t * 55)));
+  // Metronomklänge: Obertöne im Bereich, den kleine Lautsprecher gut abstrahlen, sanft gesättigt und bis an die Grenze ausgesteuert
+  const loud = (key, len, drive, fn) => { const b = mk(len, (t) => Math.tanh(drive * fn(t))); const d = b.getChannelData(0); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < d.length; i++) d[i] /= pk; hits.set(key, b); };
+  const tone = (f, mix, up, down) => (t) => mix.reduce((a, m, i) => a + m * Math.sin(2 * Math.PI * f * (i + 1) * t), 0) * Math.min(1, t / up) * Math.exp(-t * down);
+  for (const [k, f] of [['1', 1568], ['0', 1046]]) loud('metro-signal' + k, 0.13, 2.6, tone(f, [1, 0.5, 0.3], 0.0015, 24));
+  for (const [k, f] of [['1', 880], ['0', 620]]) loud('metro-weich' + k, 0.13, 1.5, tone(f, [1, 0.45, 0.25], 0.005, 28));
+  const wood = h.getChannelData(0); let top = 0; for (const v of wood) top = Math.max(top, Math.abs(v)); const at = wood.findIndex((v) => Math.abs(v) > top * 0.1);
+  for (const [k, r] of [['1', 1.22], ['0', 1]]) { const body = tone(1150 * r, [0.55, 0.45], 0.001, 38); loud('metro-holz' + k, 0.12, 2.4, (t) => (wood[at + Math.round(t * r * h.sampleRate)] || 0) / top + body(t)); }
 }
+/** Klick des Metronoms. lv: 3 betont, 2 Schlag, 1 Unterteilung */
+export function click(kind, t, lv) { const { ctx } = A; const n = ctx.createBufferSource(); const g = ctx.createGain(); n.buffer = hits.get(`metro-${kind}${lv === 3 ? 1 : 0}`) || hits.get('metro-holz0'); g.gain.value = lv === 3 ? 1 : lv === 2 ? 0.8 : 0.36; n.connect(g).connect(A.bus.metro); n.start(Math.max(ctx.currentTime, t)); return { end: t + 0.3, setEnd() {}, stop() { try { n.stop(); } catch { /* beendet */ } } }; }
 export function hit(kind, t, { strong = false, bus = 'click', vel = 1 } = {}) {
   const { ctx } = A; const n = ctx.createBufferSource(); const g = ctx.createGain(); n.buffer = kind === 'signal' || kind === 'weich' ? hits.get(kind + (strong ? 1 : 0)) : hits.get(kind); if (kind === 'holz') n.playbackRate.value = strong ? 1.22 : 1;
   g.gain.value = vel * (strong ? 1 : 0.6); n.connect(g).connect(A.bus[bus]); n.start(Math.max(ctx.currentTime, t)); return { end: t + 0.3, setEnd() {}, stop() { try { n.stop(); } catch { /* beendet */ } } };

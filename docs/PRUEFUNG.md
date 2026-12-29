@@ -1,4 +1,4 @@
-# Prüfstand Version 0.39.4 (29.12.2026)
+# Prüfstand Version 0.40.0 (29.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.40.0
+
+- Metronom, **Tempo beim Üben**: vierte Wahl **Sprünge** (+10 −5, +15 −10, +20 −15) mit sichtbarer Tempofolge. Ein Fingertipp auf das große Feld schaltet weiter, wahlweise von selbst nach Takten. Geprüft im Testbrowser auf Tablet, Handy und quer (`tests/e2e/spruenge.mjs`).
+- Metronom lauter: Am Ausgang gemessen (lauteste 50 ms, betonter Schlag) Holz −15,5 → −5,7 dB, Signal −11,7 → −2,8 dB, weich −12,5 → −5,1 dB. Höchste Spitze 0,94 von 1,0, also ohne Übersteuerung am Ausgang. **Nicht geprüft:** der Klang aus echten Lautsprechern von Tablet und Handy.
 
 ## Neu in 0.39.4
 

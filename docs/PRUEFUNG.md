@@ -1,4 +1,4 @@
-# Prüfstand Version 0.40.0 (29.12.2026)
+# Prüfstand Version 0.40.1 (29.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.40.1
+
+- Üben mit Noten lauter: Instrumente 2 bis 6 dB (tiefe Trompete 2, die meisten 4 bis 5), Gitarre 9 dB, Klick und Rhythmusschläge 5 dB. Gemessen am Ausgang mit gehaltenen Einzeltönen: höchste Spitze 0,90 von 1,0, Töne bleiben gerade, der Klick drückt den Ton in der üblichen Mischung um weniger als 0,2 dB. **Nicht geprüft:** echte Lautsprecher.
+- Ältere Mikrofontests rechnen den lauteren Klick automatisch ein.
 
 ## Neu in 0.40.0
 

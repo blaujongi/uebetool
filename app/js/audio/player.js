@@ -21,7 +21,7 @@ export class Player {
   async setMix(mix, first = false) {
     const n = mix.length; const sets = await Promise.all(mix.map((c) => loadSound(c.profile))); this.ch = new Map(mix.map((c, i) => { const bus = channel(c.id, n > 1 ? -0.55 + (1.1 * i) / (n - 1) : 0); if (first) A.bus[bus].gain.value = 0; return [c.id, { ...c, set: sets[i], bus }]; })); this.levels(mix);
   }
-  levels(mix) { const k = Math.min(1, 1.5 / Math.sqrt(mix.length)); for (const c of mix) { const x = this.ch?.get(c.id); if (x) setVolume(x.bus, c.gain * Math.sqrt(k)); } }
+  levels(mix) { const k = Math.min(1, 1.2 / Math.sqrt(mix.length)); for (const c of mix) { const x = this.ch?.get(c.id); if (x) setVolume(x.bus, c.gain * Math.sqrt(k)); } }
   countSeg(at) {
     const b = this.o.tl.bars[0]; const full = (PPQ * 4 * b.time.b) / b.time.bt; const two = full / pulse(b.time, this.o.click.pulse).ticks < 2; /* „in 1“: ein Schlag allein gibt kein Tempo vor */ const own = b.whole ?? b.len; const lead = (b.pickup && own < full ? full - own : 0) + (b.off || 0); /* vor einem Auftakt oder einem Beginn mitten im Takt wird bis dorthin weitergezählt */ const len = lead ? full + lead : two ? 2 * full : full;
     const list = clicks([{ start: 0, len: full, time: b.time, grp: b.grp }, ...(len > full ? [{ start: full, len: full, time: b.time, grp: b.grp }] : [])], this.o.click.pulse, this.o.click.accent, this.o.click.sub).filter((c) => c.on < len - 1);

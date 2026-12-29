@@ -1,5 +1,5 @@
 // Bewertetes Üben: verbindet Player (Zeitbasis, Klick), Eingabe (Mikrofon/MIDI), Bewertung und Tempoprogramm.
-import { A, audio } from '../audio/engine.js'; import { Player } from '../audio/player.js'; import { Mic, detectConfig } from '../audio/mic.js'; import { MidiIn } from '../audio/midi.js';
+import { A, audio, CLICK_UP } from '../audio/engine.js'; import { Player } from '../audio/player.js'; import { Mic, detectConfig } from '../audio/mic.js'; import { MidiIn } from '../audio/midi.js';
 import { expected, grade, RunningGrade, passResult } from './grade.js'; import { gradePoly } from './poly.js'; import { Progress } from './modes.js'; import { condense } from './tendenz.js'; import { pulse, clicks } from '../core/timeline.js';
 
 export class Session {
@@ -40,7 +40,7 @@ export class Session {
       // Klick aus dem Lautsprecher: kurzer Einsatz genau auf einem Metronomschlag
       const near = clicks.some((t) => Math.abs(e.on - t) < 0.045); if (!near || (!perc && e.off !== null && e.off - e.on > (far(e.midi) ? 0.3 : 0.17))) return true;
       if (!perc && e.off === null && A.ctx.currentTime - L - e.on < 0.2) { e.young = true; return true; }
-      if (cal.leak !== undefined) { if (e.db <= cal.leak + 3) return false; if (e.db > cal.leak + 7) return true; } // deutlich lauter als der gemessene Klick: gespielt
+      const leak = cal.leak + (cal.leakUp === CLICK_UP ? 0 : CLICK_UP); if (cal.leak !== undefined) { if (e.db <= leak + 3) return false; if (e.db > leak + 7) return true; } // deutlich lauter als der gemessene Klick: gespielt
       if (perc) e.masked = true; else if (e.off !== null) e.click = true; return true;
     });
   }

@@ -105,7 +105,7 @@ Beginnt der Abschnitt mitten im Takt, zählt das Übetool einen Takt vor und dan
 
 ## Lautstärke
 
-Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze Übetool: Metronom, Referenztöne, Üben und Aufnahmen. Im Metronom, im Stimmgerät und bei Aufnahmen steht derselbe Regler auch direkt auf der Seite, beim Üben unter **Mehr**. Tippen auf den Lautsprecher am Regler schaltet stumm. Die Einstellung bleibt gespeichert. Zusätzlich gilt die Lautstärke des Geräts. Seit 0.40.0 klingt das Metronom deutlich lauter. War es dir vorher gerade recht, stelle den Regler niedriger.
+Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze Übetool: Metronom, Referenztöne, Üben und Aufnahmen. Im Metronom, im Stimmgerät und bei Aufnahmen steht derselbe Regler auch direkt auf der Seite, beim Üben unter **Mehr**. Tippen auf den Lautsprecher am Regler schaltet stumm. Die Einstellung bleibt gespeichert. Zusätzlich gilt die Lautstärke des Geräts. Seit 0.40.0 klingt das Metronom deutlich lauter. War es dir vorher gerade recht, stelle den Regler niedriger. Seit 0.40.1 sind auch Instrumente, Rhythmusschläge und Klick beim Üben lauter, so weit es ohne Verzerren geht. Das Verhältnis zueinander stellst du beim Üben unter **Mischung der Klänge** ein.
 
 ## Metronom
 

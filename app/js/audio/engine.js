@@ -2,12 +2,17 @@
 import { getBlob } from '../store.js'; import { steady, level as even } from './steady.js';
 export const A = { ctx: null, bus: {}, a4: 443, level: 100 };
 
+/** Um so viel dB klingt der Klick beim Üben seit 0.40.1 lauter; ältere Mikrofontests rechnen damit weiter */
+export const CLICK_UP = 5;
 /** Töne und Klick haben je einen eigenen Begrenzer: Sonst drückt jeder Schlag den gehaltenen Ton kurz weg, und er pulsiert im Takt */
 export function wire(ctx, out) {
-  // Fallen Ton- und Klickspitze zusammen, rundet eine weiche Kennlinie nur die Spitze ab: bis 0,75 unverändert, höchstens 1
-  const half = ctx.createGain(); half.gain.value = 0.5; const soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({ length: 4097 }, (_, i) => { const x = (i / 2048 - 1) * 2; const a = Math.abs(x); return a <= 0.75 ? x : Math.sign(x) * (0.75 + 0.25 * Math.tanh((a - 0.75) / 0.25)); }); half.connect(soft).connect(out);
+  // Fallen Ton- und Klickspitze zusammen, rundet eine weiche Kennlinie nur die Spitze ab: bis 0,85 unverändert, höchstens 1
+  const half = ctx.createGain(); half.gain.value = 0.5; const soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({ length: 4097 }, (_, i) => { const x = (i / 2048 - 1) * 2; const a = Math.abs(x); return a <= 0.85 ? x : Math.sign(x) * (0.85 + 0.15 * Math.tanh((a - 0.85) / 0.15)); }); half.connect(soft).connect(out);
   const limiter = () => { const l = ctx.createDynamicsCompressor(); l.threshold.value = -7; l.knee.value = 5; l.ratio.value = 16; l.attack.value = 0.002; l.release.value = 0.12; l.connect(half); return l; };
-  const tones = limiter(); const beat = limiter(); for (const [b, l] of [['voice', tones], ['rhythm', beat], ['click', beat]]) { const g = ctx.createGain(); g.connect(l); A.bus[b] = g; }
+  const tones = limiter(); const beat = limiter(); // Mehr Pegel vor dem Begrenzer. Allpässe verschieben bei Tönen nur die Phasen: Blechbläserspitzen werden flacher, der Klang bleibt, und es passt mehr Lautstärke unter die Grenze
+  const amp = (db, to) => { const g = ctx.createGain(); g.gain.value = 10 ** (db / 20); g.connect(to); return g; };
+  let turn = tones; for (const f of [600, 300, 150, 150]) { const a = ctx.createBiquadFilter(); a.type = 'allpass'; a.frequency.value = f; a.Q.value = 0.7; a.connect(turn); turn = a; }
+  const loudTones = amp(4.5, turn); const loudBeat = amp(CLICK_UP, beat); for (const [b, l] of [['voice', loudTones], ['rhythm', loudBeat], ['click', loudBeat]]) { const g = ctx.createGain(); g.connect(l); A.bus[b] = g; }
   // Das Metronom hat fertig ausgesteuerte Klänge und braucht keinen Begrenzer, der sie leiser macht
   A.bus.metro = ctx.createGain(); A.bus.metro.connect(half); A.bus.metro.gain.value = 1.15;
 }

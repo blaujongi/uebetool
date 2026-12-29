@@ -1,4 +1,4 @@
-# Prüfstand Version 0.39.2 (29.12.2026)
+# Prüfstand Version 0.39.3 (29.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.39.3
+
+- Metronom: Temposteigerung vorn mit einem Tipp, in beiden Modi: gleich bleibend, in Stufen, gleitend. Ziel, Schritt und Dauer stehen darunter. Während der Steigerung wirken − und + auf das laufende Tempo, der nächste Start beginnt wieder beim Starttempo.
+- Ohne Takt steht dort nur noch „Unterteilung“.
+- Geprüft im Testbrowser: Verlauf bis zum Ziel, Eingriff während des Laufs, ohne Takt, Tablet und Handy (`tests/e2e/steigern.mjs`). Nicht auf echten Geräten.
 
 ## Neu in 0.39.2
 

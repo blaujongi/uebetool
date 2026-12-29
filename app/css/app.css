@@ -512,3 +512,8 @@ button svg,.btn svg{width:24px;height:24px}#nav{padding-top:4px}#nav svg{width:2
 @media (min-width:700px) and (min-height:700px){.zug{padding:8px 10px 8px 16px;border-radius:14px}.zug small{font-size:14.5px}.zug b{font-size:23px}.zug button{min-height:54px;font-size:17px;padding:0 18px}}
 .tile svg.nb{max-width:100%}
 .vorn .kacheln.sechs{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:599px),(max-height:500px){.vorn .kacheln.sechs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Metronom: Tempo gleich bleibend oder steigernd */
+.stufen>.dauer{gap:2px;border:1px solid var(--line);border-radius:13px;background:var(--bg,#f4f2ed)}.stufen>.dauer button{border-color:transparent;background:transparent}.stufen>.dauer button:not(.wert){color:var(--pri);font-weight:700}
+.steigen .seg{display:flex;width:100%}.steigen .seg button{flex:1 1 0;min-width:0;padding:4px 6px;white-space:normal;line-height:1.15;min-height:calc(46px*var(--z));font-size:calc(14px*var(--z))}.stufen{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.stufen .dauer span.wert{display:inline-flex;align-items:baseline;min-width:62px;justify-content:center}.stufen .dauer .wert b{font-variant-numeric:tabular-nums}.steigtext{margin:6px 0 0!important}
+@media (max-width:480px),(max-height:500px){.steigen .seg button{font-size:13px;padding:3px 4px}.stufen{gap:6px}.stufen>.dauer{gap:0}.stufen .dauer .wert{padding:0 2px;min-width:44px;gap:4px}}
+@media (min-width:700px) and (min-height:900px) and (orientation:portrait){.steigen .seg button{min-height:62px;font-size:18px}.stufen .dauer button{width:54px;min-width:54px;height:54px}.stufen .dauer .wert{width:auto;font-size:20px}}

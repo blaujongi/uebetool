@@ -56,6 +56,9 @@ const plainQ = (q) => (Number.isInteger(Math.log2(q)) ? q : q / 1.5);
 /** Womit die Tempozahl beim Wechsel des Schlags malzunehmen ist: Viertel = 160 wird Halbe = 80 */
 export const tempoFactor = (from, to) => plainQ(from) / plainQ(to);
 
+/** Temposteigerung in Stufen: Zahl der Stufen, Takte und Sekunden bis zum Ziel. beats: Schläge je Takt */
+export function rampPlan({ bpm, to, step, every, beats }) { const n = Math.ceil(Math.abs(to - bpm) / step); let sec = 0; for (let i = 0; i < n; i++) sec += (every * beats * 60) / (bpm + Math.sign(to - bpm) * step * i); return { n, bars: n * every, sec }; }
+
 /** Ein ganzer Takt zum Merken: Taktart, Zählweise, Betonung und Rhythmus, ohne Tempo */
 export const barOf = (p) => structuredClone({ b: p.b, bt: p.bt, grp: p.grp, lv: p.lv, pat: p.pat });
 export const sameBar = (a, b) => JSON.stringify(barOf(a)) === JSON.stringify(barOf(b));

@@ -10,7 +10,7 @@ export class Metro {
   }
   nextBar() {
     const { st } = this.o; const parts = this.o.parts(); if (this.pi >= parts.length) { this.pi = 0; this.rep = 0; } const part = parts[this.pi]; const counting = this.count; const b = barHits(counting ? { ...part, pat: part.grp.map(isGrouped(part) ? STYLES.teile : STYLES.gruppen), lv: part.lv.map((v) => v || 2) } : part, { poly: counting ? 0 : st.poly }); const g = st.gap;
-    const mute = !counting && g?.on && this.bars % (g.play + g.mute) >= g.play; const r = st.ramp; if (!counting && r?.on && r.mode === 'takte' && this.bars && this.bars % r.every === 0) { this.setBpm(r.to >= st.bpm ? Math.min(r.to, this.bpm + r.step) : Math.max(r.to, this.bpm - r.step)); }
+    const mute = !counting && g?.on && this.bars % (g.play + g.mute) >= g.play; const r = st.ramp; if (!counting && r?.on && r.mode === 'takte' && this.bars && this.bars % (part.free ? r.frei || 16 : r.every) === 0) { this.setBpm(r.to >= st.bpm ? Math.min(r.to, this.bpm + r.step) : Math.max(r.to, this.bpm - r.step)); }
     this.bar = { ...b, part, pi: this.pi, rep: this.rep, n: counting ? 0 : this.bars + 1, mute, counting, t0: this.t }; this.k = 0; this.tick = 0; if (!counting && st.rnd) for (const h of this.bar.hits) if (h.beat) { this.bar.rnd ||= {}; this.bar.rnd[h.beat] ??= Math.random() * 100 < st.rnd; }
     if (counting) this.count = false; else { this.bars++; if (++this.rep >= part.rep) { this.rep = 0; this.pi = (this.pi + 1) % parts.length; } }
   }

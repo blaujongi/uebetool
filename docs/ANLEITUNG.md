@@ -217,7 +217,8 @@ Startseite → **Übungen**. Oben das Instrument wählen, daneben steht der **To
 ### Tonleitern
 
 1. Jede Zeile zeigt, was eingestellt ist. Antippen ändert es, **Start** beginnt.
-2. **Tonart:** Dur, Moll oder **Dur + Moll** (auf C-Dur folgt a-Moll). Tonarten im Kreis antippen, auch mehrere, oder mit **♯ bis** und **♭ bis** einen Bereich wählen, etwa 3 ♯ bis 2 ♭. **D1** wählt bis 3 ♯ und 3 ♭, **D2** bis 4 ♯ und 4 ♭. Bei mehreren: **Der Reihe nach**, **Gemischt** oder **Eine per Zufall**.
+2. **Tonart:** Dur, Moll oder **Dur + Moll** (auf C-Dur folgt a-Moll). Tonarten im Kreis antippen, auch mehrere, oder mit **♯ bis** und **♭ bis** einen Bereich wählen, etwa 3 ♯ bis 2 ♭. **D1** wählt bis 3 ♯ und 3 ♭, **D2** bis 4 ♯ und 4 ♭. Bei mehreren: **Der Reihe nach** oder **Gemischt**.
+   **Zufällige Tonart:** Schalter neben **Tonart**. Das Übetool sucht bei jedem Start eine Tonart aus, voreingestellt zwischen 3 ♯ und 2 ♭, nie zweimal hintereinander dieselbe. **Grenzen** ändert den Bereich im Quintenzirkel (einzelne Tonarten lassen sich dort auch abwählen), **Andere** sucht neu aus. Ausgeschaltet gilt wieder deine feste Tonart. Den Schalter gibt es auch bei **Einspielen** und bei eigenen Übungen mit Noten.
 3. **Übungsform:** mehrere antippen. Standard sind Tonleiter auf jeder Stufe (je Takt eine Achtel und 14 Sechzehntel, erst aufwärts ab c, d, e …, oben umkehren, dann abwärts ab h, a, g …), Tonleiter in Triolen, Dreiklang, Dreiklang in Triolen und in Sechzehnteln. Weitere: einfache Tonleiter, Terzen, Quarten, Quinten, Sexten, chromatisch, Viererkette, fünf Töne, Dominantseptakkord, verminderter Septakkord. In Moll gibt es Tonleitern (natürlich, harmonisch, melodisch) und Dreiklänge.
 4. **Tonumfang** in ganzen Oktaven, **Artikulation**, am Klavier **Hände**. Passt eine Tonart nicht über zwei Oktaven in deinen Tonumfang, erklingt sie über eine.
 5. **Metronom:** gleich bleibend oder steigernd, mit Tönen oder nur mit Klick. **Rückmeldung** schaltet die Bewertung über das Mikrofon ein.
@@ -234,7 +235,7 @@ Startseite → **Übungen**. Oben das Instrument wählen, daneben steht der **To
 
 1. **Eigene Übung:** Foto oder PDF mit Notenerkennung, Foto nur als Bild, Notendatei, selbst eingegebene Noten, ein vorhandenes Stück oder nur Text. Du bestimmst Name, Gruppe und Instrument.
 2. **Eigene Übung in andere Tonarten setzen:** Übung in der Liste antippen. Mit erkannten Noten geht das immer, mit „Foto nur als Bild“ und „Nur Text“ nicht.
-   - **Tonart:** eine oder mehrere im Quintenzirkel antippen, der Reihe nach, gemischt oder eine per Zufall. Dur oder Moll bleibt wie im Original.
+   - **Tonart:** eine oder mehrere im Quintenzirkel antippen, der Reihe nach oder gemischt, oder **Zufällige Tonart** einschalten. Dur oder Moll bleibt wie im Original.
    - **Oktavlage:** „passend zum Tonumfang“ setzt die ganze Übung in die Oktave, die zu deinem Instrument passt. Reicht das nicht, wechseln ganze Phrasen die Oktave, nie einzelne Töne. Die Seite nennt dann die Takte.
    - Passt eine Tonart gar nicht, steht dort ein Hinweis mit Vorschlägen: andere Tonarten oder **Tonumfang ändern**.
    - **Start** übt die gewählten Tonarten nacheinander. **Original** zeigt das unveränderte Blatt. Korrigierst du dort eine Note, gilt sie auch in allen Tonarten.

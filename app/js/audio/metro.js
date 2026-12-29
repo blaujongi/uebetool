@@ -10,18 +10,22 @@ export class Metro {
   }
   nextBar() {
     const { st } = this.o; const parts = this.o.parts(); if (this.pi >= parts.length) { this.pi = 0; this.rep = 0; } const part = parts[this.pi]; const counting = this.count; const b = barHits(counting ? { ...part, pat: part.grp.map(isGrouped(part) ? STYLES.teile : STYLES.gruppen), lv: part.lv.map((v) => v || 2) } : part, { poly: counting ? 0 : st.poly }); const g = st.gap;
-    const mute = !counting && g?.on && this.bars % (g.play + g.mute) >= g.play; const r = st.ramp; if (!counting && r?.on && r.mode === 'takte' && this.bars && this.bars % (part.free ? r.frei || 16 : r.every) === 0) { this.setBpm(r.to >= st.bpm ? Math.min(r.to, this.bpm + r.step) : Math.max(r.to, this.bpm - r.step)); }
+    const mute = !counting && g?.on && this.bars % (g.play + g.mute) >= g.play; const r = st.ramp; if (!counting && r?.on && r.mode === 'takte' && this.bars && this.bars % (part.free ? r.frei || 16 : r.every) === 0) { if (r.to >= st.bpm ? this.bpm < r.to : this.bpm > r.to) this.setBpm(r.to >= st.bpm ? Math.min(r.to, this.bpm + r.step) : Math.max(r.to, this.bpm - r.step)); }
     this.bar = { ...b, part, pi: this.pi, rep: this.rep, n: counting ? 0 : this.bars + 1, mute, counting, t0: this.t }; this.k = 0; this.tick = 0; if (!counting && st.rnd) for (const h of this.bar.hits) if (h.beat) { this.bar.rnd ||= {}; this.bar.rnd[h.beat] ??= Math.random() * 100 < st.rnd; }
     if (counting) this.count = false; else { this.bars++; if (++this.rep >= part.rep) { this.rep = 0; this.pi = (this.pi + 1) % parts.length; } }
   }
   setBpm(v) { v = Math.round(v * 10) / 10; if (v !== this.bpm) { this.bpm = v; this.o.onTempo?.(v); } }
   /** Von der Oberfläche: neues Grundtempo sofort übernehmen */
-  tempo(v) { this.bpm = v; this.rampFrom = null; }
+  tempo(v) { this.bpm = v; const g = this.glide; if (!g) return; if (this.t < g.t1) { g.t0 = this.t; g.b0 = v; } else g.done = true; }
+  /** Steigerung neu ansetzen: ab dem jetzigen Tempo über die ganze Zeit */
+  reglide() { this.glide = null; }
+  /** Endtempo oder Zeit wurden geändert: Das Ende bleibt auf den Beginn bezogen. Ist es schon vorbei, läuft eine neue Steigerung */
+  retarget() { const g = this.glide; if (!g) return; const t1 = g.begin + this.o.st.ramp.sec; if (g.done || this.t >= g.t1 || this.t >= t1) { this.glide = null; return; } Object.assign(g, { t0: this.t, b0: this.bpm, t1 }); }
   fill() {
     if (!this.running) return; const { st } = this.o; const now = A.ctx.currentTime; const hor = now + (document.hidden ? 1.6 : 0.2); if (now > this.t + 0.4) { this.t = now + 0.05; } // nach einer Zwangspause ohne Klickhagel weiter
     if (st.timer && now - this.t0 > st.timer * 60) return this.stop(true);
     while (this.t < hor) {
-      if (!this.bar) this.nextBar(); const b = this.bar; const r = st.ramp; if (r?.on && r.mode === 'zeit' && !b.counting) { this.rampFrom ??= [this.t, this.bpm]; const x = Math.min(1, (this.t - this.rampFrom[0]) / r.sec); this.setBpm(this.rampFrom[1] + (r.to - this.rampFrom[1]) * x); }
+      if (!this.bar) this.nextBar(); const b = this.bar; const r = st.ramp; if (r?.on && r.mode === 'zeit' && !b.counting) { const g = (this.glide ??= { begin: this.t, t0: this.t, b0: this.bpm, t1: this.t + r.sec }); if (!g.done) this.setBpm(this.t >= g.t1 ? r.to : g.b0 + ((r.to - g.b0) * (this.t - g.t0)) / (g.t1 - g.t0)); }
       const parts = this.o.parts(); const q = tempoAt(parts.includes(b.part) ? parts : [b.part], Math.max(0, parts.indexOf(b.part)), this.bpm, b.counting ? 0 : (b.rep + this.tick / b.len) / b.part.rep);
       while (this.k < b.hits.length && b.hits[this.k].on <= this.tick + 0.5) { const h = b.hits[this.k++]; const quiet = b.mute || (h.beat && b.rnd?.[h.beat]); if (st.ton && !quiet && h.lv) this.voices.push(h.poly ? hit('rhythm', this.t, { bus: 'click', vel: 1.1 }) : hit(st.kind, this.t, { strong: h.lv === 3, vel: (h.lv === 1 ? 0.4 : 1) * (GAIN[st.kind] || 1) })); if (!h.poly && h.lv) this.vis.push({ t: this.t, lv: h.lv, sub: h.k > 0, beat: h.beat, quiet }); }
       const nb = b.beats.find((x) => x.on > this.tick + 0.5)?.on ?? b.len; const next = Math.min(b.hits[this.k]?.on ?? b.len, nb); const dt = ((next - this.tick) * 60) / (q * PPQ); this.segs.push({ t0: this.t, t1: this.t + dt, k0: this.tick, k1: next, bar: b, bpm: this.bpm, q }); this.t += dt; this.tick = next; if (next >= b.len - 0.5) this.bar = null;

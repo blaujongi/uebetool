@@ -1,4 +1,4 @@
-# Prüfstand Version 0.39.3 (29.12.2026)
+# Prüfstand Version 0.39.4 (29.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.39.4
+
+- Temposteigerung im Metronom mit den Feldern **Anfangstempo**, **Endtempo** und **Zeit** (in Stufen: **Schritt** und **Abstand**). Die Zeit zählt nach dem Einzählen.
+- Gemessen im Testbrowser: 40 auf 80 in 120 s beginnt bei 40, steht nach der Hälfte bei 60 und erreicht 80 mit dem ersten Schlag nach 120 s. Ebenso nach Stopp und neuem Start, mit Einzählen und nach einem Eingriff mit − oder + (`tests/e2e/steigern.mjs`).
 
 ## Neu in 0.39.3
 

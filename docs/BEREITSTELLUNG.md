@@ -19,6 +19,10 @@ Grenzen von GitHub Pages laut GitHub: Seite höchstens 1 GB, etwa 100 GB Datenve
 
 Geräte melden beim nächsten Öffnen mit Internet „Eine neue Version ist da“. Stücke, Aufnahmen, Profile und Einstellungen bleiben erhalten, weil sie getrennt von den Programmdateien in der Browser-Datenbank liegen. Voraussetzung: Die Adresse bleibt dieselbe. Bei einem Umzug vorher **Mehr → Sicherung speichern**.
 
+## OneDrive
+
+`CLIENT` in `app/js/onedrive.js` ist die Anwendungs-ID aus der Registrierung bei Microsoft Entra (öffentlich, kein Geheimnis). Leer heißt: OneDrive wird nirgends angeboten. Registrierung: nur persönliche Konten, Plattform „Single-page application“, Umleitungsadresse genau `https://blaujongi.github.io/uebetool/`, Rechte `Files.Read` und `Files.ReadWrite.AppFolder`. Anmeldungen dieser Art gelten laut Microsoft höchstens 24 Stunden.
+
 ## Eigener Erkennungsdienst (freiwillig)
 
 Voreingestellt läuft die Notenerkennung vollständig auf dem Gerät. Wer einen Dienst betreibt, trägt dessen Adresse in `app/config.json` als `omrUrl` ein. Die App zeigt dann vor dem Senden einen Hinweis auf die Onlineverarbeitung. Zugangsschlüssel bleiben auf dem Server.

@@ -466,3 +466,7 @@ Geprüft im Testbrowser auf 384×763, 360×640, 763×336, 1096×1752 und 1560×7
 - Kopfzeile vom Foto: an einem sauberen Beispielbild Überschrift, Komponist, Tempo richtig. Auf echten Fotos ungeprüft, daher immer Vorschlag zum Bestätigen.
 - Klang: 317 statt 144 Aufnahmen, je nach Instrument zwei bis vier Lautstärkestufen; Dynamikzeichen und Gabeln werden hörbar. Nicht jeder Halbton hat eine eigene Aufnahme: Der Abstand beträgt bei Saxophon und Klavier 2, bei der Tuba höchstens 5 Halbtöne, dazwischen wird die nächste Aufnahme umgestimmt.
 - Dauerton: Pegelschwankung bei der Tuba 0,4 dB statt 4,5 dB, Klarinette, Horn und Oboe höchstens 0,13 dB.
+
+## OneDrive (vorbereitet, noch ohne Anwendungs-ID)
+
+- `tests/e2e/onedrive.mjs`: Anmeldung, Notenordner, Suche, Einlesen, Abgleich zweier Geräte, Löschen nur nach Rückfrage, Sperre beim Üben, abgelaufener Zugang, Abmelden. Microsoft ist dabei nachgebaut. **Ungeprüft: echtes OneDrive, installierte App auf Android.**

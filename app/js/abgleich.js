@@ -4,13 +4,15 @@ export const FORMAT = 1; const KEY = 'abgleich:';
 export async function me() { let m = await setting('geraet', null); if (!m) { m = { id: uid('g') + Math.random().toString(36).slice(2, 8), name: Math.min(screen.width, screen.height) < 500 ? 'Handy' : /Android|iPad|Mobile/i.test(navigator.userAgent) ? 'Tablet' : 'PC' }; await saveSetting('geraet', m); } return m; }
 export const rename = async (name) => saveSetting('geraet', { ...await me(), name });
 export const peers = async () => (await all('settings')).filter((s) => s.id.startsWith(KEY)).map((s) => s.v).sort((a, b) => b.last - a.last);
-const blobsOf = (s) => [...new Set([...(s.pieces || []).flatMap(blobIds), ...(s.profiles || []).flatMap((p) => (p.own || []).map((o) => o.blob))].filter(Boolean))];
+export const blobsOf = (s) => [...new Set([...(s.pieces || []).flatMap(blobIds), ...(s.profiles || []).flatMap((p) => (p.own || []).map((o) => o.blob))].filter(Boolean))];
 /** Eigener Stand der gewählten Teile */
 export async function state(was) {
   const m = await me(); const on = (p) => was.includes(p); const [pieces, sessions, folders, programs, profiles, settings] = await Promise.all(['pieces', 'sessions', 'folders', 'programs', 'profiles', 'settings'].map(all));
   return { ...m, version: VERSION, format: FORMAT, at: Date.now(), was, pieces: on('noten') ? pieces.map(upgradePiece) : [], sessions: on('plan') ? sessions : [], folders: on('noten') ? folders : [], programs: on('noten') ? programs : [], profiles: on('geraete') ? profiles : [], settings: Object.fromEntries(settings.filter((s) => on(partOf(s.id))).map((s) => [s.id, s.v])), seen: Object.fromEntries((await peers()).map((p) => [p.id, p.stand])) };
 }
 const check = (t, m) => { if (!t?.id || !Array.isArray(t.was)) throw new Error('Das ist keine Abgleich-Datei.'); if (t.format > FORMAT) throw new Error('Das andere Gerät hat eine neuere Version. Bitte hier zuerst das Übetool aktualisieren.'); if (t.id === m.id) throw new Error('Diese Datei stammt von diesem Gerät. Lies sie auf dem anderen ein.'); };
+/** Bilder und Aufnahmen, die beim Übernehmen dieses Stands hier noch fehlen */
+export async function wanted(t) { const m = await me(); check(t, m); const r = plan(await state(t.was), t, [(await get('settings', KEY + t.id))?.v?.stand, t.seen?.[m.id]]); const out = []; for (const id of blobsOf({ pieces: r.put.pieces, profiles: r.put.profiles })) if (!(await get('blobs', id))) out.push(id); return out; }
 /** Fremden Stand übernehmen. blob(id) liefert mitgeschickte Bilder und Aufnahmen. final: danach haben beide denselben Stand */
 export async function absorb(t, blob) {
   const m = await me(); check(t, m); const h = await state(t.was); const mineOf = (await get('settings', KEY + t.id))?.v; const r = plan(h, t, [mineOf?.stand, t.seen?.[m.id]]); let missing = 0;

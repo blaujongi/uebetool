@@ -275,9 +275,26 @@ Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Na
 3. Bei Fotos sucht **Wörter auf der Seite suchen** nach Angaben wie „dolce“, „rit.“ oder „Fine“. Jede Fundstelle einzeln mit **Eintragen** bestätigen.
 4. Unter **Nachtragen**: Takt, Zeichen (Dynamik, Gabel, Segno, Coda, D. C., Fermate, Triller, Text) und Note wählen, **Eintragen**. **Rückgängig** im Editor nimmt es zurück.
 
+## Noten aus OneDrive holen
+
+1. **Stücke** → **OneDrive** → beim ersten Mal **Mit Microsoft anmelden**.
+2. Zu deinem Notenordner gehen und **Als Notenordner merken** antippen. Er öffnet sich ab dann zuerst, nach einem Abgleich auch auf dem anderen Gerät.
+3. Noten antippen (PDF, Bild, MusicXML). Sie werden geladen und wie ein Foto oder eine Datei eingelesen. **Noten suchen** findet auch in Unterordnern.
+
+Das Übetool liest deine Noten nur. Ordner, die jemand anderes mit dir teilt, gehen nicht.
+
 ## Geräte abgleichen
 
-Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufnahmen, Übungen, Übeplan, Übetagebuch, Klangvergleiche. Ohne Konto, nichts geht über das Internet. Der Abgleich läuft nicht von selbst, du startest ihn, wenn du willst.
+Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufnahmen, Übungen, Übeplan, Übetagebuch, Klangvergleiche. Zwei Wege: über OneDrive von selbst, oder direkt im WLAN ohne Konto und ohne Internet.
+
+### Über OneDrive (von selbst)
+
+1. Auf jedem Gerät: **Abgleich** → **Mit Microsoft anmelden** → erlauben.
+2. Einmal **Jetzt abgleichen**, zuerst auf dem Gerät mit den meisten Stücken, dann auf dem anderen, dann noch einmal auf dem ersten.
+3. Danach gleicht sich das Übetool beim Öffnen und bei der Rückkehr auf Start oder Stücke selbst ab, nie während du übst. Ohne Internet übst du normal weiter.
+
+- Etwa einmal am Tag verlangt Microsoft eine neue Anmeldung. Meist genügt ein Tipp auf **Anmelden**.
+- Die Daten liegen in deinem OneDrive in einem eigenen Ordner unter „Apps“. Bitte dort nichts ändern. Bilder gelöschter Stücke bleiben dort liegen.
 
 ### Tablet und Handy im selben WLAN
 

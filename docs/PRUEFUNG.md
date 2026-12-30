@@ -1,4 +1,4 @@
-# Prüfstand Version 0.42.0 (30.12.2026)
+# Prüfstand Version 0.42.1 (30.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,10 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.42.1
+
+- Stimmgerät: Instrument, **Transponiert** und **Aufnehmen** in einer Zeile statt drei, Zeiger und Verlauf bekommen den Platz. Zeiger, Mikrofonknopf und Verlauf ohne Scrollen auf Handy, Tablet und PC (`tests/e2e/stimmplatz.mjs`). Im Handy-Querformat steht der Zeiger links, Wert und Mikrofonknopf rechts; der Verlauf liegt dort darunter.
 
 ## Neu in 0.42.0
 

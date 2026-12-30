@@ -374,7 +374,7 @@ Freiwillig. Startseite, Kachel **Ziele**, dann **Einschalten**. Ausschalten geht
 
 ## Stimmgerät
 
-Oben die Aufgabe wählen, darunter **Instrument**, **Gitarre** oder **Alle Töne ▾** (dort auch Ukulele, E-Bass, Geige, Cello).
+Oben die Aufgabe wählen, in der Zeile darunter das Instrument. In derselben Liste stehen auch Gitarre, Ukulele, E-Bass, Geige, Cello und **Alle Töne**. Daneben **Transponiert** oder bei Saiten die Stimmung, ganz rechts **Aufnehmen**.
 
 1. **Einstimmen**: **Mikrofon einschalten**, einen Ton spielen. Zeiger im grünen Bereich (±10 Cent) heißt: stimmt. Sonst steht darunter die Abweichung mit **zu hoch** oder **zu tief**. **a′ anhören** spielt den Kammerton. Ist das Mikrofon schon erlaubt, hört das Stimmgerät nach dem Antippen der Kachel gleich zu.
 2. **Referenzton**: Ton antippen, er klingt bis zum nächsten Antippen. Jeder Klang ist ein gerader Dauerton ohne Vibrato, auch das Klavier. Pulsiert es beim Mitspielen, ist das die Schwebung zwischen deinem Ton und dem Referenzton: Je langsamer sie wird, desto genauer stimmt dein Ton. **♭** und **♯** ändern die ganze Zeile um einen Halbton, **Tiefer** und **Höher** um eine Oktave.

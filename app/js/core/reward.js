@@ -22,8 +22,8 @@ export const sizeOf = (g) => { const lim = KINDS[g.kind][2]; if (!lim) return g.
 export const fresh = () => ({ on: true, since: dayKey(), pts: 0, got: {}, goals: [], pics: [], jokes: [], sayings: 0 });
 /** Tage mit Übung und Minuten seit einem Tag, auf Wunsch nur für ein Instrument */
 export function facts(data, since, inst = '') {
-  const mine = (e) => (e.item ? e.item.inst : e.session.inst) === inst; const twice = (e, d) => e.session && (data.days[d.day] || []).some((x) => x.done && x.piece && x.piece === e.session.piece);
-  const list = diary(data.days, data.sessions).filter((d) => d.day >= since).map((d) => { if (!inst) return d; const l = d.entries.filter((e) => mine(e) && !twice(e, d)); return l.length ? { ...d, secs: l.reduce((s, e) => s + e.secs, 0) } : null; }).filter(Boolean); const min = {}; for (const d of list) min[d.day] = Math.round(d.secs / 60);
+  const mine = (e) => (e.item || e.session || e).inst === inst; const twice = (e, d) => e.session && (data.days[d.day] || []).some((x) => x.done && x.piece && x.piece === e.session.piece);
+  const list = diary(data.days, data.sessions, 'solo', data.metro).filter((d) => d.day >= since).map((d) => { if (!inst) return d; const l = d.entries.filter((e) => mine(e) && !twice(e, d)); return l.length ? { ...d, secs: l.reduce((s, e) => s + (e.extra ?? e.secs), 0) } : null; }).filter(Boolean); const min = {}; for (const d of list) min[d.day] = Math.round(d.secs / 60);
   const done = Object.entries(data.days).filter(([k]) => k >= since).flatMap(([k, l]) => l.filter((x) => x.done && (!inst || x.inst === inst)).map((x) => [k, x]));
   return { min, days: list.map((d) => d.day).sort(), done };
 }

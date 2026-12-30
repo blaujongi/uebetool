@@ -1,4 +1,4 @@
-# Prüfstand Version 0.41.0 (30.12.2026)
+# Prüfstand Version 0.42.0 (30.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,13 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.42.0
+
+- Übezeit am Metronom: Zeit dieser Übesession, Zeit heute, Ansporn bis zum nächsten Ziel und zum Wochenrekord, Tagesziel. Eintrag im Übetagebuch von selbst, nichts zählt doppelt (`tests/unit/uebezeit.test.mjs`, `tests/e2e/uebezeit.mjs`, Tablet, Handy, PC). Läuft das Metronom auf einer anderen Seite weiter, zählt es mit.
+- Aufnehmen im Metronom, im Stimmgerät und beim geführten Üben, Seite „Eigene Aufnahmen“, in der Sicherung enthalten. Geprüft mit künstlichem Mikrofon im Testbrowser, nicht an einem echten Gerät.
+- Aufnahmeknopf beim Üben auch während des Spielens; beim Wechsel zur nächsten Übung geht die Aufnahme nicht mehr verloren, die nächste wird weiter aufgenommen.
+- Nicht gezählt wird der Klick beim Üben eines Stücks; dort zählen wie bisher abgehakte Übungen und bewertete Durchläufe.
 
 ## Neu in 0.41.0
 

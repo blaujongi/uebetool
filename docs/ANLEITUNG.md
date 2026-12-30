@@ -125,6 +125,21 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 **Weiterlaufen lassen:** Wechselst du bei laufendem Metronom zum Stimmgerät oder zu den Noten, läuft es weiter. Oben steht dann eine schmale Leiste mit **Stopp**, Tempo, − und +. Tippen auf das Tempo öffnet das Metronom wieder.
 
+### Übezeit und Tagesziel
+
+- Unter **Start** steht, wie lange das Metronom in **dieser Session** und **heute** gelaufen ist. **Geübt heute** kommt dazu, sobald auch Übungen aus dem Übeplan oder bewertete Durchläufe zählen.
+- Darunter ein Ansporn, zum Beispiel: Noch 17 Minuten, dann hast du eine Stunde geübt. Der Wochenrekord ist der beste Tag der letzten sechs Tage vor heute.
+- Eine Session endet nach 30 Minuten ohne Metronom. Hat die Übesession im Übeplan eine Uhrzeit, gilt diese.
+- Auf die Zeiten tippen: **Tagesziel** wählen, Ansporn ausschalten, **Übetagebuch** öffnen.
+- Im Übetagebuch steht je Tag eine Zeile **Metronom**. Antippen ändert die Kategorie oder löscht sie. Zeit, die schon als Übung zählt, wird nicht doppelt gezählt.
+
+### Im Metronom und Stimmgerät aufnehmen
+
+1. **Aufnehmen** antippen, die Aufnahme läuft sofort. Der Knopf zeigt die Zeit, nochmal antippen beendet.
+2. **Anhören**, dann **Behalten** oder **Verwerfen**. Verlässt du die Seite vorher, wird die Aufnahme von selbst behalten.
+3. Behaltene Aufnahmen: **Eigene Aufnahmen** auf derselben Seite, im einfachen Modus auch unter **Mehr**, Kachel **Aufnahmen**, im Expertenmodus auf der Startseite. Dort umbenennen, teilen, löschen.
+4. Sie liegen nur auf diesem Gerät und in der Sicherung, nicht im Abgleich.
+
 ## Bedienleiste beim Üben
 
 Zuerst das Ziel antippen, dann **Start**. Vom Reiter **Noten** aus führen die Knöpfe unten direkt dorthin.
@@ -198,10 +213,10 @@ Ohne eigene Einstellung wählt das Übetool die Größe so, dass das ganze Stüc
 
 ### Beim Üben aufnehmen und sofort anhören
 
-1. Den Knopf mit dem **roten Kreis** neben dem Tempo antippen. Er bleibt an, bis du ihn wieder ausschaltest.
-2. **Start**. Ein roter Punkt zeigt die laufende Aufnahme.
+1. **Aufnehmen** antippen (auf dem Handy der **rote Kreis**), bei Stücken, Tonleitern und eigenen Übungen gleich. Er bleibt an, bis du ihn wieder ausschaltest.
+2. **Start**. Oben neben **Stopp** zeigt der rote Knopf die laufende Aufnahme. Er startet und beendet sie auch mitten im Spiel, zum Beispiel wenn eine Tonleiter schon läuft.
 3. Nach **Stopp** erscheint **Anhören**. Beim Abspielen läuft die Marke in den Noten mit.
-4. **Behalten** legt die Aufnahme mit allen Takten unter **Aufnahmen** ab, **Verwerfen** löscht sie. Die nächste Aufnahme ersetzt eine nicht behaltene.
+4. **Behalten** legt die Aufnahme mit allen Takten unter **Aufnahmen** ab, **Verwerfen** löscht sie. Verlässt du die Übung oder wechselst zur nächsten, wird sie von selbst behalten. Ein neuer **Start** ersetzt eine nicht behaltene.
 
 Mit Kopfhörern oder **Nur Metronom** ist auf der Aufnahme nur dein Spiel, sonst auch der Lautsprecher.
 
@@ -344,7 +359,7 @@ Startseite, Kachel **Übeplan**. Oben wechselst du zwischen **Tag**, **Woche** u
 4. **Üben**: **Start** lässt die Zeit laufen und öffnet hinterlegte Noten. Danach im Übeplan **Fertig**. Oder nur das Kästchen abhaken, dann zählt die geplante Zeit. Das Buchsymbol öffnet nur die Noten.
 5. **Ändern oder löschen**: den Eintrag antippen.
 6. **Woche**: **Vorwoche übernehmen** kopiert Übesessions und Übungen der letzten Woche.
-7. **Übetagebuch**: zeigt Abgehaktes und bewertete Durchläufe, oben nach Kategorie wählbar.
+7. **Übetagebuch**: zeigt Abgehaktes, bewertete Durchläufe und die Zeit mit dem Metronom, oben nach Kategorie wählbar.
 8. **Kategorien ändern**: umbenennen, sortieren, entfernen, hinzufügen. Einträge einer entfernten Kategorie bleiben unter „Weiteres“.
 
 ## Belohnungen und eigene Ziele

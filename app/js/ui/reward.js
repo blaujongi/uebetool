@@ -1,10 +1,10 @@
 // Belohnungen: Feier nach einem Etappenziel, eigene Ziele, Sammlung. Freiwillig und jederzeit ausstellbar.
-import { h, fill, icon, toast, dialog, num, select, confirmBox } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { all, setting, saveSetting } from '../store.js'; import { myInsts, profiles } from '../data.js'; import { uid } from '../core/model.js';
+import { h, fill, icon, toast, dialog, num, select, confirmBox } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { setting, saveSetting } from '../store.js'; import { timeData } from '../uebezeit.js'; import { myInsts, profiles } from '../data.js'; import { uid } from '../core/model.js';
 import { dayKey, dayDate, weekOf } from '../core/plan.js'; import { PENSUM, facts, SIZES, KINDS, sizeOf, rankOf, streak, progress, settle, pick, fresh } from '../core/reward.js'; import { SAYINGS, JOKES, GOALS, jokePool } from '../core/humor.js'; import { comic, COMICS, ALT } from './comics.js';
 
 const ID = 'belohnung'; export const rewardState = () => setting(ID, null); const save = (st) => saveSetting(ID, st);
 export async function setRewards(on) { const st = await rewardState(); await save(on ? { ...(st?.got ? st : fresh()), on: true, since: st?.on ? st.since : dayKey() } : { ...(st || {}), on: false }); }
-async function planData() { const days = {}; const frames = {}; for (const s of await all('settings')) { if (s.id.startsWith('plan:')) days[s.id.slice(5)] = s.v; else if (s.id.startsWith('planSession:')) frames[s.id.slice(12)] = s.v; } return { days, frames, sessions: await all('sessions') }; }
+const planData = timeData;
 
 const TITLE = { session: () => 'Übesession geschafft!', stufe: (e) => (e.n > 1 ? `${e.n} neue Tempostufen!` : 'Neue Tempostufe!'), folge: (e) => `${e.n} Übetage in Folge!`, ziel: (e) => 'Ziel erreicht!' };
 const WEIGHT = { stufe: 1, session: 2, folge: 3 }; const weight = (e) => (e.kind === 'ziel' ? { klein: 4, mittel: 5, gross: 6 }[e.size] : WEIGHT[e.kind]);

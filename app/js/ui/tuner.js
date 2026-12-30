@@ -1,5 +1,5 @@
 // Stimmgerät mit vier Aufgaben: einstimmen, Referenzton hören, Intonation über längere Zeit kontrollieren, Klang vergleichen (ui/klang.js)
-import { h, fill, icon, seg, slider, select, num, toast, dialog, confirmBox, xp, head, tile, group } from './dom.js'; import { volumeRow } from './volume.js'; import { klangView } from './klang.js'; import { PARTS } from './bordun.js'; import { setting, saveSetting } from '../store.js'; import { A, audio, loadSound, steadyTone, activeSource } from '../audio/engine.js'; import { Mic } from '../audio/mic.js'; import { midiName, hzMidi } from '../core/model.js'; import { profiles } from '../data.js'; import { Course, summary, thin } from '../practice/course.js'; import { analyse, knowledge, NoteCollector, JUST, SOURCES } from '../practice/intonation.js';
+import { h, fill, icon, seg, slider, select, num, toast, dialog, confirmBox, xp, head, tile, group } from './dom.js'; import { volumeRow } from './volume.js'; import { recorder } from './aufnahme.js'; import { klangView } from './klang.js'; import { PARTS } from './bordun.js'; import { setting, saveSetting } from '../store.js'; import { A, audio, loadSound, steadyTone, activeSource } from '../audio/engine.js'; import { Mic } from '../audio/mic.js'; import { midiName, hzMidi } from '../core/model.js'; import { profiles } from '../data.js'; import { Course, summary, thin } from '../practice/course.js'; import { analyse, knowledge, NoteCollector, JUST, SOURCES } from '../practice/intonation.js';
 /** Saiteninstrumente: Saiten als klingende MIDI-Töne von tief nach hoch, eigener Kammerton 440 Hz */
 export const STRINGS = {
   gitarre: { name: 'Gitarre', tunings: { standard: ['Standard E A D G H E', [40, 45, 50, 55, 59, 64]], dropd: ['Drop D', [38, 45, 50, 55, 59, 64]], halb: ['Halbton tiefer', [39, 44, 49, 54, 58, 63]], openg: ['Open G', [38, 43, 50, 55, 59, 62]], dadgad: ['D A D G A D', [38, 45, 50, 55, 57, 62]] } },
@@ -102,7 +102,7 @@ export async function mount(root, o = {}) {
   const K = klangView({ id: () => id, profile: P, strings: () => (strs() ? strings() : null), name, pitch, cfg, extra: trBtn, options: [...ps.map((p) => [p.id, p.name]), ...Object.entries(STRINGS).map(([k, s]) => [k, s.name]), ['alle', 'Anderes Instrument']], choose: (v) => { K.leave(); choose(v); } });
   const main = h('div.tmain');
   const draw = () => {
-    fill(tabs, TASKS.filter(([k]) => !o.mini || k === 'ein' || k === 'ton').map(([k, l]) => h('button' + (k === tab ? '.on' : ''), { role: 'tab', 'aria-selected': String(k === tab), onclick: () => go(k) }, l))); help.textContent = HELP[tab] || ''; help.hidden = o.mini || tab === 'klang'; drawTop(); drawBtn(); drawUnder(); if (!mic || !live) idle();
+    fill(tabs, TASKS.filter(([k]) => !o.mini || k === 'ein' || k === 'ton').map(([k, l]) => h('button' + (k === tab ? '.on' : ''), { role: 'tab', 'aria-selected': String(k === tab), onclick: () => go(k) }, l))); help.textContent = HELP[tab] || ''; help.hidden = o.mini || tab === 'klang'; if (auf) auf.btn.hidden = tab === 'klang' && !auf.btn.classList.contains('on'); drawTop(); drawBtn(); drawUnder(); if (!mic || !live) idle();
     main.className = 'tmain ' + tab; const more = h('div.tmore', pitchCard(), expert());
     // Breite Bildschirme: große Anzeige links (.tleft), Auswahl und Einstellungen rechts; auf dem Handy untereinander
     if (o.mini) fill(main, P()?.tr ? h('div.trrow', h('span.small.mut', show ? 'Töne wie in deinen Noten' : 'Töne klingend'), trBtn()) : null, tab === 'ein' ? h('div.card.tuner.stage', h('div.dial', G, noteBox), verd, hz, h('div.duo.acts', btn), lvl, under) : refCard());
@@ -114,7 +114,8 @@ export async function mount(root, o = {}) {
   };
   /** Ist das Mikrofon schon erlaubt, hört das Stimmgerät beim Einstimmen gleich zu; sonst genügt ein Tipp auf den Knopf */
   const listen = async () => { if (tab !== 'ein' || mic || !navigator.userActivation?.hasBeenActive) return; try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'granted' && !gone && !mic && tab === 'ein') { await start(); lvl.style.visibility = mic ? '' : 'hidden'; } } catch { /* dann über den Knopf */ } };
-  const tabs = h('div.ttabs', { role: 'tablist', 'aria-label': 'Was möchtest du tun?' }); const help = h('p.small.mut.thelp'); data = P() ? await setting(dataKey(), []) : []; root.append(h('div.page.tunerpage' + (o.mini ? '.mini' : ''), o.mini ? null : head('Stimmgerät', 'fork'), tabs, help, main)); draw(); paint(0); listen();
+  const auf = o.mini ? null : recorder({ name: () => `Stimmgerät${P() ? ', ' + P().name : ''}`, stream: () => mic?.stream });
+  const tabs = h('div.ttabs', { role: 'tablist', 'aria-label': 'Was möchtest du tun?' }); const help = h('p.small.mut.thelp'); data = P() ? await setting(dataKey(), []) : []; root.append(h('div.page.tunerpage' + (o.mini ? '.mini' : ''), o.mini ? null : head('Stimmgerät', 'fork'), tabs, auf ? [h('div.aufzeile', help, auf.btn), auf.el] : help, main)); draw(); paint(0); listen();
   const ro = new ResizeObserver(() => { if (tab === 'verlauf') drawCourse(); }); ro.observe(main);
-  return () => { gone = true; K.close(); ro.disconnect(); refStop(); stop(); };
+  return () => { gone = true; auf?.off(); K.close(); ro.disconnect(); refStop(); stop(); };
 }

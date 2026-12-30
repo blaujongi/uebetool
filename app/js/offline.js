@@ -3,7 +3,7 @@ let state = { app: 'laden', omr: false }; const subs = new Set();
 export const offlineState = () => state; export const onOffline = (f) => { subs.add(f); f(state); return () => subs.delete(f); }; const set = (s) => { state = { ...state, ...s }; subs.forEach((f) => f(state)); };
 let touched = false; for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { touched = true; }, { capture: true, once: true });
 /** Läuft oder entsteht gerade etwas, das ein Neuladen stören würde? */
-const busy = () => !!A.player?.running || document.body.classList.contains('playing') || /^#\/stueck\/[^/]+\/(bearbeiten|aufnahmen)/.test(location.hash) || !!document.querySelector('.play.stop,dialog[open],iframe');
+const busy = () => !!A.player?.running || document.body.classList.contains('playing') || document.body.classList.contains('nimmtauf') || /^#\/stueck\/[^/]+\/(bearbeiten|aufnahmen)/.test(location.hash) || !!document.querySelector('.play.stop,dialog[open],iframe');
 /** Im Hintergrund und ohne laufende Arbeit: bereitliegende Version übernehmen. Kurz warten, damit alles gespeichert ist. */
 const later = () => setTimeout(async () => { if (document.hidden && !busy()) { const reg = await navigator.serviceWorker.getRegistration(); reg?.waiting?.postMessage({ type: 'skip' }); } }, 1500);
 let looked = Date.now(); addEventListener('visibilitychange', async () => { if (!navigator.serviceWorker) return; if (document.hidden) return later(); if (Date.now() - looked > 15 * 60e3 && navigator.onLine) { looked = Date.now(); (await navigator.serviceWorker.getRegistration())?.update().catch(() => {}); } });

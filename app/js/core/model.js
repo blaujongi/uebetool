@@ -57,6 +57,20 @@ export function baseTicks(d) {
   return t;
 }
 /** Bindebögen, deren Ende fehlt (vom Foto oft halb gelesen): Note → Zahl der offenen Bögen. Sie klingen nicht und stehen nur im Editor. */
+/**
+ * Bindebögen, die über einen ganzen Takt ohne Noten oder über mehr als 16 Takte reichen, sind falsch zusammengesetzt: Ein Ende wurde nicht
+ * gelesen, und ein viel späteres rutschte an seine Stelle. Das falsche Ende fällt weg, der Anfang gilt wieder als „ohne Ende gelesen“.
+ * Von Hand geformte Bögen (ev.sp) bleiben. Liefert die Zahl der berichtigten Bögen.
+ */
+export function tidySlurs(score) {
+  let n = 0; for (const part of score.parts) { const nv = Math.max(0, ...part.m.map((m) => m.v.length)); for (let vi = 0; vi < nv; vi++) { const open = []; let empty = 0; part.m.forEach((m, mi) => {
+    const ev = m.v[vi]?.ev || []; for (const e of ev) {
+      for (let k = e.se || 0; k > 0; k--) { const a = open[open.length - 1]; if (a && !a.e.sp?.[e.id] && (mi - a.mi > 16 || empty > a.empty)) { if (--e.se <= 0) delete e.se; n++; } else open.pop(); }
+      for (let k = 0; k < (e.sl || 0); k++) open.push({ e, mi, empty });
+    }
+    if (!ev.some((e) => e.k === 'n')) empty++;
+  }); } } return n;
+}
 export function openSlurs(part, vi) { const open = []; for (const m of part.m) for (const e of m.v[vi]?.ev || []) { for (let k = 0; k < (e.se || 0); k++) open.pop(); for (let k = 0; k < (e.sl || 0); k++) open.push(e); } const out = new Map(); for (const e of open) out.set(e, (out.get(e) || 0) + 1); return out; }
 export const eventTicks = (ev, barTicks) => (ev.gr ? 0 : ev.full ? barTicks : baseTicks(ev.dur));
 export const timeTicks = (t) => (PPQ * 4 * t.b) / t.bt;

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.40.2 (30.12.2026)
+# Prüfstand Version 0.40.3 (30.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.40.3
+
+- Falsch gelesene Bindebögen: Fehlte beim Lesen ein Bogenende, konnte ein viel späteres an seine Stelle rutschen. Der Bogen lief dann über viele Zeilen und erschien in reinen Pausenzeilen als schräger Strich über das ganze Blatt. Solche Bögen (über einen Takt ohne Noten oder über mehr als 16 Takte) werden beim Öffnen von Fotostücken einmal berichtigt; der Anfang erscheint als Stelle zum Prüfen. Kürzere und von Hand geformte Bögen bleiben.
+- Abschnittskästen und Tempoangaben stehen über der Taktzahl; ein zu voller Takt läuft nicht mehr über den rechten Rand.
+- Geprüft mit einem nachgestellten Stück (160 Takte, `tests/e2e/langebogen.mjs`, drei Bildschirmgrößen), nicht mit einem echten langen Notenfoto.
 
 ## Neu in 0.40.2
 

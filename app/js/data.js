@@ -1,12 +1,12 @@
 // Stücke, Profile und Einstellungen; Export und Import als Datei
-import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { PROFILES } from './practice/profiles.js'; import { defaultRules, PRESETS } from './practice/grade.js'; import { uid, newScore, SCHEMA } from './core/model.js'; import { VERSION } from './version.js'; import { pieceName, baseName } from './core/naming.js';
+import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { PROFILES } from './practice/profiles.js'; import { defaultRules, PRESETS } from './practice/grade.js'; import { uid, newScore, SCHEMA, tidySlurs } from './core/model.js'; import { VERSION } from './version.js'; import { pieceName, baseName } from './core/naming.js';
 import { isDraftSetting } from './draft.js';
 export const newPiece = (score, extra = {}) => ({ id: uid('st'), title: pieceName(score), folder: null, score, pages: [], ink: { score: [], pages: {} }, sections: [], recs: [], created: Date.now(), updated: Date.now(), ...extra });
 export const savePiece = (p) => { p.updated = Date.now(); p.title = titleOf(p); return put('pieces', p); };
 /** Erzeugtes Übungsblatt: steht unter „Übungen“, nicht bei den Stücken */
 export const isSheet = (p) => !!p.ue?.gen; const titleOf = (p) => (p.ue ? baseName(p.score) : pieceName(p.score));
 /** Ergänzt fehlende Felder älterer Speicherstände, ohne Vorhandenes zu ändern */
-export function upgradePiece(p) { p.ink ||= { score: [], pages: {} }; p.ink.score ||= []; p.ink.pages ||= {}; p.sections ||= []; p.recs ||= []; p.pages ||= []; p.score.schema ||= SCHEMA; return p; }
+export function upgradePiece(p) { p.ink ||= { score: [], pages: {} }; p.ink.score ||= []; p.ink.pages ||= {}; p.sections ||= []; p.recs ||= []; p.pages ||= []; p.score.schema ||= SCHEMA; if (!p.boegen) { if (p.pages.length) tidySlurs(p.score); p.boegen = 1; } return p; }
 /** Einmal je Start: ältere Stücke auf die einheitliche Bezeichnung bringen. Nur der Anzeigename ändert sich. */
 /** Zuletzt benutzte Instrumente der eigenen Stücke, neueste zuerst */
 export async function recentInsts(n = 3) { const l = (await all('pieces')).sort((a, b) => (b.updated || 0) - (a.updated || 0)); return [...new Set(l.flatMap((p) => p.score.parts.map((q) => q.inst)).filter(Boolean))].slice(0, n); }

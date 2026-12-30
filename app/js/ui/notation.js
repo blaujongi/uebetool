@@ -85,6 +85,8 @@ export function drawScore(host, score, o = {}) {
       if (b.voices.length) {
         const f = new VF.Formatter(); byStaff(b.voices).forEach((v) => f.joinVoices(v));
         f.format(b.voices.map((v) => v.vf), Math.max(20, x1 - x0 - (m.re ? 26 : 16)));
+        // Zu voller Takt: enger setzen, statt über den Rand zu laufen
+        const tc = f.getTickContexts()?.list.map((t) => f.getTickContexts().map[t]) || []; const far = tc.length ? tc[tc.length - 1].getX() + 14 : 0; const free = x1 - x0 - (m.re ? 20 : 10); if (far > free) tc.forEach((t) => t.setX((t.getX() * (free - 14)) / Math.max(1, far - 14)));
       }
       const anchors = new Map([[0, x0 + 4]]);
       for (const v of b.voices) {
@@ -102,11 +104,12 @@ export function drawScore(host, score, o = {}) {
       }
       // Beschriftungen über dem ersten System der Stimme
       const top = tops[0]; const label = (t, tx, ty, st = 'italic', sz = 11, anchor = 'start', cls = '') => svgText(box, t, tx, ty, st, sz, anchor, cls);
-      const lab = top - Math.max(14, ext[0].up * 5) - texts;
+      let lab = top - Math.max(14, ext[0].up * 5) - texts;
       if (m.n > 0) {
         // Hohe Noten am Taktanfang: die Zahl rückt darüber
         const near = x + (k ? 2 : 0) + String(m.n).length * small * 0.52 + 3; const high = k ? Math.min(1e9, ...b.voices.filter((v) => v.st === stavesShown[0]).flatMap((v) => v.notes.filter((n) => !n.ghost && n.ev.k === 'n' && n.vf.getAbsoluteX() - 10 < near).map((n) => Math.min(...n.vf.getYs(), n.vf.hasStem?.() ? n.vf.getStemExtents().topY : 1e9)))) : 1e9;
-        label(String(m.n), x + (k ? 2 : 0), Math.min(k ? top - 5 : top - 16, high - 7), 'normal', small, 'start', 'mnum' + (k ? '' : ' erste'));
+        const ny = Math.min(k ? top - 5 : top - 16, high - 7); if (k) lab = Math.min(lab, ny - small * 0.72 - (m.mark && !m.tempo ? 7 : 4)); // Beschriftung steht über der Taktzahl, nicht darauf
+        label(String(m.n), x + (k ? 2 : 0), ny, 'normal', small, 'start', 'mnum' + (k ? '' : ' erste'));
       }
       if (m.tempo) reg('tempo', mi, label(`${m.tempo.text ? m.tempo.text + ' ' : ''}${{ 2: '𝅗𝅥', 4: '♩', 8: '♪' }[m.tempo.unit || 4] || '♩'}${m.tempo.dot ? '.' : ''} = ${m.tempo.per || m.tempo.bpm}`, x + (k ? 4 : 30), lab, 'bold', 13)); else if (o.headEdit && mi === 0) reg('tempo', 0, label('♩ = ? Tempo ergänzen', x + 30, lab, 'normal', 13, 'start', 'ph'), { ph: true });
       if (m.mark) { const mx = x + (k ? 4 : 10 + 0.58 * small * String(m.n || '').length); const my = lab - (m.tempo ? 13 : 0); const bw = 9 * m.mark.length + 8; svgPath(box, `M${mx - 4} ${my - 13}h${bw}v17h${-bw}z`); reg('mark', mi, label(m.mark, mx - 4 + bw / 2, my, 'bold', 14, 'middle', 'mark')); }
@@ -254,7 +257,7 @@ function drawSpans(VF, g, box, score, part, res, from, to) {
       const c1 = x1 + w * 0.25; const c2 = x1 + w * 0.75; const u = at(0.25) + k; const v = at(0.75) + k; made.push(svgPath(box, `M${x1} ${y1} C${c1} ${u} ${c2} ${v} ${x2} ${y2} C${c2} ${v + s * 2.6} ${c1} ${u + s * 2.6} ${x1} ${y1}Z`, 'slur' + cls));
     };
     if (a.sys === b.sys) arc(a.sys, a.x + 6, Y(a), b.x + 6, Y(b));
-    else for (let q = a.sys; q <= b.sys; q++) { const bars = res.systems[q].bars; const free = (n) => n && Y(n); const row = span.filter((n) => n.sys === q); const l = q === a.sys; const r = q === b.sys; arc(q, l ? a.x + 6 : bars[0].x0 - 6, l ? Y(a) : free(row[0]) ?? Y(b), r ? b.x + 6 : Math.max(res.width - 2, (l ? a.x : 0) + 18), r ? Y(b) : l ? Y(a) : free(row[row.length - 1]) ?? Y(a)); }
+    else for (let q = a.sys; q <= b.sys; q++) { const bars = res.systems[q].bars; const line = res.systems[q].tops[Math.max(0, res.systems[q].staves.indexOf(a.st))] + (up ? -9 : 49); const free = (n) => (n ? Y(n) : line); /* Zeile ohne Noten: dicht an den Linien */ const row = span.filter((n) => n.sys === q); const l = q === a.sys; const r = q === b.sys; arc(q, l ? a.x + 6 : bars[0].x0 - 6, l ? Y(a) : free(row[0]), r ? b.x + 6 : Math.max(res.width - 2, (l ? a.x : 0) + 18), r ? Y(b) : l ? Y(a) : free(row[row.length - 1])); }
     reg('slur', a.ev.id + '|' + b.ev.id, made, { below: !up, ends: [{ x: a.x + 6, y: Y(a) }, { x: b.x + 6, y: Y(b) }], mid, vi: a.vi, s, form });
   }
   function hair(h, n, dy) { const x1 = h.n.x + (h.n.ev.dyn ? 20 : 0); const x2 = n.sys === h.n.sys ? n.x - 2 : res.width - 14; const y = h.dy - 5; reg('hp', h.n.ev.id, svgPath(box, h.t === '<' ? `M${x2} ${y - 5} L${x1} ${y} L${x2} ${y + 5}` : `M${x1} ${y - 5} L${x2} ${y} L${x1} ${y + 5}`), { ends: [{ x: x1, y }, { x: x2, y }], vi: h.n.vi, to: n.ev.id }); void dy; }

@@ -1,4 +1,4 @@
-import { checkMeasures, clone, renumber, newEvent, contexts, eventTicks, timeTicks, keyAlter, PPQ } from './model.js';
+import { checkMeasures, clone, renumber, newEvent, contexts, eventTicks, timeTicks, keyAlter, PPQ, tidySlurs } from './model.js';
 /** Hängt eine weitere Seite an. Fehlt dort die Taktart, gilt die der vorigen Seite, wenn sie besser passt. */
 export function appendPage(a, b) {
   const lastTime = contexts(a, a.parts[0]).at(-1).time; const own = b.measures[0].time; if (own && (own.b !== lastTime.b || own.bt !== lastTime.bt)) { const c = clone(b); c.measures[0].time = clone(lastTime); c.measures[0].pickup = false; const d = clone(b); d.measures[0].pickup = false; if (checkMeasures(c).length <= checkMeasures(d).length) b = c; }
@@ -11,7 +11,7 @@ export function appendPage(a, b) {
     const c = contexts(a, pa).at(-1); pa.staves = Math.max(pa.staves, pb.staves); pb.clefs.forEach((cl, st) => { if (JSON.stringify(cl) !== JSON.stringify(c.clefs[st])) (pb.m[0].clef ||= {})[st] = cl; pa.clefs[st] ||= cl; }); if (pb.m[0].key === c.key) delete pb.m[0].key; pa.m.push(...pb.m);
     if (warn) pa.m[a.measures.length].v[0].ev[0].uns = { why: warn };
   }
-  a.measures.push(...b.measures); renumber(a); return a;
+  a.measures.push(...b.measures); tidySlurs(a); renumber(a); return a;
 }
 
 /**

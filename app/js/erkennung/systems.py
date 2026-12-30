@@ -310,6 +310,7 @@ def read(path, config, voices=0):
     """Liest eine Seite. alt: Fassungen mit anderer Zeilenzahl je System."""
     seen = []
     boxes = {}
+    lost = set()
     state = {"k": 0}
     original = hm.repair_systems, sp.parse_staff_image, sp.read_numbers
 
@@ -324,6 +325,9 @@ def read(path, config, voices=0):
 
     def parse(debug, index, staff, *a, **kw):
         symbols = original[1](debug, index, staff, *a, **kw)
+        if getattr(sp, "lost_now", False):
+            symbols = []
+            lost.add(id(staff))
         seen.append((staff, copy.deepcopy(symbols)))
         boxes[id(staff)] = _box(staff, kw.get("page_to_input_image") or (a[3] if len(a) > 3 else None))
         return symbols
@@ -350,6 +354,7 @@ def read(path, config, voices=0):
             return {"xml": f.read(), "symbols": _info(s)}
 
     out = {**result(staffs), "k": k, "n": len(single), "alt": {}, "staffs": [boxes[id(s)] for s, _ in single], "rows": [len(r) for r in rows] if plain else []}
+    out["lost"] = [i + 1 for i, (s, _) in enumerate(sorted(seen, key=lambda q: q[0].min_y)) if id(s) in lost]
     if plain:
         for other in range(1, min(len(single), MAX_VOICES) + 1):
             if other != k and len(single) % other == 0:

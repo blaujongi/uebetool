@@ -4,7 +4,7 @@ function hum() { const n = 8000 * 10; const b = new DataView(new ArrayBuffer(44 
 /** Beginnt sofort; say(text) aktualisiert die Meldung in der Benachrichtigungsleiste, stop() beendet alles */
 export function stayAwake(title) {
   let on = true; let lock = null; const url = hum(); const a = new Audio(url); a.loop = true; a.play().catch(() => {});
-  const light = async () => { if (!on || document.hidden) return; try { lock = await navigator.wakeLock?.request('screen'); if (!on) lock?.release(); } catch { /* freiwillig */ } if (a.paused) a.play().catch(() => {}); }; light(); document.addEventListener('visibilitychange', light);
+  const light = async () => { if (!on || document.hidden) return; try { if (!lock || lock.released) lock = await navigator.wakeLock?.request('screen'); if (!on) lock?.release(); } catch { /* freiwillig */ } if (a.paused) a.play().catch(() => {}); }; light(); document.addEventListener('visibilitychange', light); const again = setInterval(light, 10000); /* Android nimmt die Sperre manchmal auch ohne Wechsel zurück */
   const say = (artist) => { try { if (navigator.mediaSession) navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: 'Übetool' }); } catch { /* freiwillig */ } }; say('');
-  return { say, stop() { if (!on) return; on = false; document.removeEventListener('visibilitychange', light); lock?.release().catch(() => {}); a.pause(); a.removeAttribute('src'); URL.revokeObjectURL(url); try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch { /* freiwillig */ } } };
+  return { say, stop() { if (!on) return; on = false; clearInterval(again); document.removeEventListener('visibilitychange', light); lock?.release().catch(() => {}); a.pause(); a.removeAttribute('src'); URL.revokeObjectURL(url); try { if (navigator.mediaSession) navigator.mediaSession.metadata = null; } catch { /* freiwillig */ } } };
 }

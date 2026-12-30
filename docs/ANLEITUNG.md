@@ -73,11 +73,13 @@ Beginnt der Abschnitt mitten im Takt, zählt das Übetool einen Takt vor und dan
 3. Schon gelesene Seiten werden nach einer Unterbrechung nicht noch einmal gelesen.
 4. Neu anfangen: **Weitere Angaben → Alle Seiten entfernen**.
 
-## Während der Erkennung andere Apps benutzen
+## Viele Seiten lesen
 
-1. Nach **Fertig** darfst du die App wechseln. In der Benachrichtigungsleiste kann „Noten werden gelesen“ stehen: Damit zeigt das Übetool Android, dass es noch arbeitet.
-2. Android kann das Übetool trotzdem anhalten oder schließen. Dann ruht das Lesen, bis du es wieder öffnest. Es geht von selbst weiter, bereits gelesene Notenzeilen bleiben erhalten.
-3. Am schnellsten geht es, wenn das Übetool sichtbar bleibt. **Anhalten** beendet das Lesen, deine Seiten bleiben gespeichert.
+1. Gerät ans Ladekabel, Übetool offen lassen. Der Bildschirm bleibt von selbst an. In einer anderen App oder bei dunklem Bildschirm macht Android meist eine Pause.
+2. Das Fenster zeigt die reine **Lesezeit** und die geschätzte Restdauer. Pausen im Hintergrund stehen extra.
+3. **Schon üben:** Sobald eine Seite fertig ist, erscheint **… Seiten sind fertig: schon damit üben**. Die übrigen Seiten warten unter **Stücke**. Mit **Weitermachen** und **Fertig** werden sie später gelesen und an dasselbe Stück angehängt. Deine Änderungen und Abschnitte bleiben.
+4. Bleibt das Lesen stehen, setzt das Übetool von selbst nach der letzten fertigen Zeile neu an. Hängt dieselbe Stelle mehrmals, wird sie ausgelassen und in den Noten markiert.
+5. Schließt Android das Übetool, geht es beim nächsten Öffnen von selbst weiter. **Anhalten** beendet das Lesen, deine Seiten bleiben gespeichert.
 
 ## Zwei Seiten auf einem Foto
 

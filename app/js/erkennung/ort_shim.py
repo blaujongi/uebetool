@@ -140,8 +140,14 @@ def _remember_staffs():
         a = np.ascontiguousarray(staff_image)
         key = f"{a.shape}{a.dtype}" + run_sync(_bridge.hash(to_js(a.reshape(-1).view(np.uint8))))
         old = run_sync(_bridge.saved(key))
-        result = [load(d) for d in json.loads(old)] if old else original(staff_image=staff_image, staff=staff, config=config)
-        if not old:
+        # Eine Zeile, bei der das Lesen dreimal stehen geblieben ist, wird ausgelassen, damit der Rest fertig wird
+        tries = int(run_sync(_bridge.saved("n:" + key)) or 0)
+        sp.lost_now = not old and tries >= 3
+        if not old and not sp.lost_now:
+            run_sync(_bridge.save("n:last", key))  # bleibt es hier stehen, zählt js/omr.js den Versuch
+        result = [] if sp.lost_now else [load(d) for d in json.loads(old)] if old else original(staff_image=staff_image, staff=staff, config=config)
+        if not old and not sp.lost_now:
+            run_sync(_bridge.save("n:last", ""))
             run_sync(_bridge.save(key, json.dumps([dump(s) for s in result])))
         _bridge.progress("staff", not old)
         return result

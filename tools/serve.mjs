@@ -1,4 +1,4 @@
-// Kleiner Entwicklungsserver: node tools/serve.mjs <ordner> <port>
+// Kleiner Entwicklungsserver: node tools/serve.mjs <ordner> <port>; KERNE=1 schaltet mehrere Rechenkerne für die Erkennung frei
 import http from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
 import { join, normalize, extname } from 'node:path';
@@ -10,7 +10,7 @@ http.createServer((q, r) => {
   const f = join(root, p);
   try {
     const s = statSync(f);
-    r.writeHead(200, { 'content-type': types[extname(f)] || 'application/octet-stream', 'content-length': s.size, 'cache-control': 'no-cache' });
+    r.writeHead(200, { 'content-type': types[extname(f)] || 'application/octet-stream', 'content-length': s.size, 'cache-control': 'no-cache', ...(process.env.KERNE ? { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless' } : {}) });
     createReadStream(f).pipe(r);
   } catch { r.writeHead(404); r.end('404'); }
 }).listen(+port, () => console.log('http://localhost:' + port));

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.40.1 (29.12.2026)
+# Prüfstand Version 0.40.2 (30.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,14 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.40.2
+
+- Noten lesen blieb nach einer Pause mit dunklem Bildschirm stehen und startete nicht neu. Jetzt zählt die Stille auch über mehrere kurze Besuche hinweg, und das Lesen setzt nach der letzten fertigen Zeile neu an. Geprüft mit absichtlich angehaltener Erkennung: Neustart, nach dem dritten Stillstand wird die Zeile ausgelassen und gemeldet.
+- Mehrere Rechenkerne: dieselbe Seite in 80 statt 145 Sekunden auf dem Prüfrechner, gleich viele Noten und gleich langes Ergebnis.
+- Reine Lesezeit, Restdauer, schon mit fertigen Seiten üben, Rest später anhängen, Seiten ohne lesbare Noten halten die übrigen nicht mehr auf (`tests/e2e/lesen.mjs`).
+- Update von 0.40.1 mitten in einer echten Lesung: fertige Seite und Zeilen blieben erhalten, das Lesen lief von selbst weiter.
+- Speicher über fünf Seiten hintereinander: 1,2 bis 1,5 GB, kein stetiges Wachsen. **Nicht geprüft:** echtes Handy, dort auch nicht der Stillstand selbst.
 
 ## Neu in 0.40.1
 

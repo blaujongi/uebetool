@@ -524,3 +524,5 @@ button svg,.btn svg{width:24px;height:24px}#nav{padding-top:4px}#nav svg{width:2
 .springt .metropage .stage .tap{display:none}@media (max-height:1100px){.springt .metropage .stage .vol{display:none}}.metropage .stage .plain[hidden]{display:none}
 @media (max-width:480px){.stufe .seg button{padding:4px 7px;font-size:13.5px}}
 @media (max-height:500px){.weiter .naechstes{min-height:72px}.weiter{margin:4px 0 6px}.weiter .naechstes b{font-size:28px}}
+/* Notenlesen: fertige Seiten schon benutzen */
+.frueh{width:100%;min-height:48px;margin-top:2px;white-space:normal}

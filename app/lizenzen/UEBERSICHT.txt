@@ -60,7 +60,8 @@ Instrumentenklänge (app/samples)
     einzelne ergänzende Töne für Tuba, Horn, Querflöte, Posaune und Fagott
     https://github.com/sgossner/VSCO-2-CE
   Versilian Community Sample Library (VCSL), Versilian Studios
-    Saxophon, Klavier (Steinway B), Holzblock, kleine Trommel
+    Saxophon, Klavier (Steinway B), Holzblock, kleine Trommel,
+    Metronomklänge (Klanghölzer, Kuhglocke, Triangel, Trommel, Becken, Bongo, Klatschen, Schellenring, Rassel)
     https://github.com/sgossner/VCSL
   Die Töne wurden gekürzt, gestimmt, in der Lautstärke angeglichen und in MP3 umgewandelt.
   Signalton und weicher Klick werden in der App berechnet.

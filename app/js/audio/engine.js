@@ -111,10 +111,16 @@ export function steadyTone(set, midi, parts = [1], level = 1) {
   const v = { stop() { if (R.now !== v) return; R.now = null; const c = ctx.currentTime; g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.03); for (const x of oscs) x.stop(c + 0.25); R.sleep = setTimeout(() => { if (!R.now) ctx.suspend(); }, 1500); } }; R.now = v; return v;
 }
 const hits = new Map();
-/** kind: holz | signal | weich | schlag; strong: betonter Schlag */
-export async function loadHits() {
-  if (hits.size) return; const { ctx } = A; const get = async (f) => ctx.decodeAudioData(await (await fetch('samples/schlag/' + f + '.mp3')).arrayBuffer());
+/** Aufgenommene Schlaginstrumente für das Metronom, je betont (1) und einfach (0); gebaut mit tools/build-klicks.py */
+const KLICKS = ['klaves', 'glocke', 'triangel', 'trommel', 'becken', 'bongo', 'klatschen', 'schellen', 'rassel'];
+/** Beim Üben: so viele dB leiser, damit sie dem Holzblock entsprechen (gemessen, tests/e2e/klicks.mjs) */
+const QUIET = { klaves: 3.9, glocke: 9.4, triangel: 6.3, trommel: 6.9, becken: 8.5, bongo: 6.4, klatschen: 5.9, schellen: 7.6, rassel: 5.6 };
+/** kind: holz | signal | weich | schlag | ein Klang aus KLICKS; strong: betonter Schlag */
+let loading = null; export const loadHits = () => (loading ||= readHits().catch((e) => { loading = null; throw e; }));
+async function readHits() {
+  const { ctx } = A; const get = async (f) => ctx.decodeAudioData(await (await fetch('samples/schlag/' + f + '.mp3')).arrayBuffer());
   const [h, r, s] = await Promise.all([get('holz'), get('holz2'), get('snare')]); hits.set('holz', h); hits.set('rhythm', r); hits.set('snare', s);
+  await Promise.all(KLICKS.flatMap((k) => ['1', '0'].map(async (s) => { try { hits.set('metro-' + k + s, await ctx.decodeAudioData(await (await fetch(`samples/schlag/${k}${s}.wav`)).arrayBuffer())); } catch { /* fehlt der Klang, schlägt der Holzblock */ } })));
   const mk = (len, fn) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fn(i / ctx.sampleRate) * Math.min(1, (d.length - i) / 60); return b; };
   for (const [k, f] of [['signal1', 1568], ['signal0', 1046]]) hits.set(k, mk(0.07, (t) => 0.55 * Math.sin(2 * Math.PI * f * t) * Math.min(1, t / 0.002) * Math.exp(-t * 45)));
   for (const [k, f] of [['weich1', 880], ['weich0', 620]]) hits.set(k, mk(0.09, (t) => 0.75 * Math.sin(2 * Math.PI * f * t) * Math.min(1, t / 0.006) * Math.exp(-t * 55)));
@@ -127,9 +133,9 @@ export async function loadHits() {
   for (const [k, r] of [['1', 1.22], ['0', 1]]) { const body = tone(1150 * r, [0.55, 0.45], 0.001, 38); loud('metro-holz' + k, 0.12, 2.4, (t) => (wood[at + Math.round(t * r * h.sampleRate)] || 0) / top + body(t)); }
 }
 /** Klick des Metronoms. lv: 3 betont, 2 Schlag, 1 Unterteilung */
-export function click(kind, t, lv) { const { ctx } = A; const n = ctx.createBufferSource(); const g = ctx.createGain(); n.buffer = hits.get(`metro-${kind}${lv === 3 ? 1 : 0}`) || hits.get('metro-holz0'); g.gain.value = lv === 3 ? 1 : lv === 2 ? 0.8 : 0.36; n.connect(g).connect(A.bus.metro); n.start(Math.max(ctx.currentTime, t)); return { end: t + 0.3, setEnd() {}, stop() { try { n.stop(); } catch { /* beendet */ } } }; }
+export function click(kind, t, lv) { const { ctx } = A; const n = ctx.createBufferSource(); const g = ctx.createGain(); n.buffer = hits.get(`metro-${kind}${lv === 3 ? 1 : 0}`) || hits.get('metro-holz0'); g.gain.value = lv === 3 ? 1 : KLICKS.includes(kind) ? (lv === 2 ? 1 : 0.42) : lv === 2 ? 0.8 : 0.36; /* Aufnahmen unterscheiden die 1 durch die Tonhöhe */ n.connect(g).connect(A.bus.metro); n.start(Math.max(ctx.currentTime, t)); return { end: t + 0.3, setEnd() {}, stop() { try { n.stop(); } catch { /* beendet */ } } }; }
 export function hit(kind, t, { strong = false, bus = 'click', vel = 1 } = {}) {
-  const { ctx } = A; const n = ctx.createBufferSource(); const g = ctx.createGain(); n.buffer = kind === 'signal' || kind === 'weich' ? hits.get(kind + (strong ? 1 : 0)) : hits.get(kind); if (kind === 'holz') n.playbackRate.value = strong ? 1.22 : 1;
+  const { ctx } = A; const n = ctx.createBufferSource(); const g = ctx.createGain(); if (KLICKS.includes(kind) && !hits.has('metro-' + kind + 0)) kind = 'holz'; const rec = KLICKS.includes(kind); if (rec) vel *= 10 ** (-(QUIET[kind] + (strong ? 1.5 : 0)) / 20); /* so laut wie der Holzblock beim Üben */ n.buffer = rec ? hits.get('metro-' + kind + (strong ? 1 : 0)) : kind === 'signal' || kind === 'weich' ? hits.get(kind + (strong ? 1 : 0)) : hits.get(kind); if (kind === 'holz') n.playbackRate.value = strong ? 1.22 : 1;
   g.gain.value = vel * (strong ? 1 : 0.6); n.connect(g).connect(A.bus[bus]); n.start(Math.max(ctx.currentTime, t)); return { end: t + 0.3, setEnd() {}, stop() { try { n.stop(); } catch { /* beendet */ } } };
 }
 export const outLatency = () => (A.ctx ? A.ctx.outputLatency || A.ctx.baseLatency || 0 : 0);

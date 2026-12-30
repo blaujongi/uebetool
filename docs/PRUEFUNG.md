@@ -1,4 +1,4 @@
-# Prüfstand Version 0.40.3 (30.12.2026)
+# Prüfstand Version 0.41.0 (30.12.2026)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.41.0
+
+- Zwölf Klänge für das Metronom, neun davon aufgenommene Schlaginstrumente (VCSL, CC0, `tools/build-klicks.py`). Auswahl **Klang** vorn im Metronom und beim Üben im Reiter **Metronom**, jeder Tipp spielt vor.
+- Lautheit im Programm gemessen (`tests/e2e/klicks.mjs`, fünf Bildschirmgrößen): Metronom 2 dB leiser bis 4 dB lauter als der Holzblock, beim Üben höchstens 3 dB Abstand. Nicht am echten Lautsprecher gehört.
 
 ## Neu in 0.40.3
 

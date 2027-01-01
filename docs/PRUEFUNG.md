@@ -1,4 +1,4 @@
-# Prüfstand Version 0.50.0 (01.01.2027)
+# Prüfstand Version 0.51.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,14 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.51.0
+
+- „Erkanntes prüfen“: Taktart, Tonart und Schlüssel lassen sich antippen und gleich dort korrigieren, auch ab einem bestimmten Takt (7/4 ab Takt 62). „+ Taktwechsel“ trägt weitere ein.
+- Danach rechnen die Hinweise neu: unpassende Takte, Taktzahlen, gestrichelte Linien.
+- Vorschlag, wenn sich zwei Längen regelmäßig abwechseln (4 und 3 Viertel) und die gelesene Taktart nicht passt. Auch in „Bearbeiten“ bei schon gespeicherten Stücken.
+- Bei Tonart und Schlüssel bleibt das Notenbild stehen, die Töne werden neu gelesen. Ein gedrucktes Auflösungszeichen, das nach der falschen Tonart überflüssig schien, lässt sich dabei nicht erkennen.
+- Geprüft im Testbrowser (384×754, 975×1390, 1560×780): `tests/unit/angaben.test.mjs`, `tests/e2e/gelesen.mjs`. Nicht mit dem Foto des gemeldeten Stücks und nicht auf echten Geräten geprüft.
 
 ## Neu in 0.50.0
 

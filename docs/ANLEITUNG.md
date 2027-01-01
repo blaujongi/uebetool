@@ -44,6 +44,13 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 4. **Archivieren**: **⋯ → Abschnitt archivieren** oder **Stück archivieren**. Nichts wird gelöscht. Abschnitte holst du beim Satz unter **Archiv** zurück, Stücke unter der Liste bei **Archivierte Stücke**.
 5. **Umbenennen**: Stück öffnen und oben auf den Titel tippen.
 
+## Taktart, Tonart oder Schlüssel falsch gelesen
+
+1. Nach dem Lesen steht unter **Vom Foto gelesen**, was erkannt wurde. Die falsche Angabe antippen und die richtige wählen.
+2. Gilt sie erst später, bei **Gilt ab Takt** die gedruckte Zahl eintragen, zum Beispiel 62. **+ Taktwechsel** trägt einen weiteren ein.
+3. Fragt das Übetool „Ist das ein 7/4-Takt?“, genügt **Ja**. Danach bietet es an, die gestrichelten Linien zu übernehmen.
+4. Schon gespeichert? **Bearbeiten → Takt**, den Takt antippen, dann **Taktart**, **Tonart** oder **Schlüssel**.
+
 ## Taktstriche entfernen, gestrichelte Linien
 
 1. **Bearbeiten** öffnen. Teilen Striche einen Takt, zum Beispiel 7/4 in 4+3, steht oben ein Hinweis. **Ja, ändern** zeigt alle Stellen, **gestrichelt behalten** ändert sie auf einmal.

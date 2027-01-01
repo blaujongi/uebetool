@@ -1,5 +1,5 @@
 // Projekte und Auftritte: wofür ein Stück geübt wird. Gespeichert als Programm mit Reihenfolge, dazu Datum und Archiv
-import { h, fill, icon, dialog, toast } from './dom.js'; import { all, put, saveSetting, setting } from '../store.js'; import { uid } from '../core/model.js'; import { voiceInput, stopDictation } from './voice.js';
+import { h, fill, icon, dialog, toast } from './dom.js'; import { all, put, saveSetting, setting } from '../store.js'; import { uid } from '../core/model.js'; import { voiceInput, stopDictation, withMic } from './voice.js';
 const day = (d) => Math.round((new Date(`${d}T00:00`) - new Date(new Date().toDateString())) / 864e5);
 /** „14.02.2027, in 44 Tagen“ */
 export const dateText = (g, short = false) => { if (!g.datum) return ''; const t = g.datum.split('-').reverse().join('.'); const n = day(g.datum); return short ? t.slice(0, 6) : `${t}${n === 0 ? ', heute' : n === 1 ? ', morgen' : n > 1 ? `, in ${n} Tagen` : ''}`; };
@@ -18,7 +18,7 @@ export async function projectDialog(piece) {
   for (const g of L) { const has = g.items.includes(piece.id); if (has === on.has(g.id)) continue; g.items = has ? g.items.filter((x) => x !== piece.id) : [...g.items, piece.id]; await put('programs', g); } const l = L.filter((g) => on.has(g.id)); toast(l.length ? `Gehört jetzt zu: ${l.map((g) => g.name).join(', ')}` : 'Gehört zu keinem Projekt.'); return true;
 }
 /** Feld beim Einlesen: vorhandenes Projekt wählen oder neuen Namen eintippen */
-export function projectField(o) { const id = uid('l'); const list = h('datalist', { id }); all('programs').then((L) => fill(list, sorted(L.filter((g) => !g.archiv)).map((g) => h('option', { value: g.name })))); return h('label.f', 'Projekt oder Auftritt (freiwillig)', h('input', { list: id, value: o.projekt || '', placeholder: 'z. B. Frühjahrskonzert', oninput: (e) => { o.projekt = e.target.value.trim(); } }), list); }
+export function projectField(o) { const id = uid('l'); const list = h('datalist', { id }); all('programs').then((L) => fill(list, sorted(L.filter((g) => !g.archiv)).map((g) => h('option', { value: g.name })))); return h('label.f', 'Projekt oder Auftritt (freiwillig)', withMic(h('input', { list: id, value: o.projekt || '', placeholder: 'z. B. Frühjahrskonzert', oninput: (e) => { o.projekt = e.target.value.trim(); } }), 'Projekt oder Auftritt'), list); }
 /** Neues Stück zuordnen; ein eingestellter Filter darf es danach nicht verstecken */
 export async function joinProject(name, id) { await join(name, id); const f = await setting('projekt', ''); if (f && !(await all('programs')).find((g) => g.id === f)?.items.includes(id)) await saveSetting('projekt', ''); }
 async function join(name, id) { if (!name) return; const g = (await all('programs')).find((x) => !x.archiv && x.name.toLowerCase() === name.toLowerCase()); if (!g) { await newProject({ name }, [id]); return; } if (!g.items.includes(id)) { g.items.push(id); await put('programs', g); } }

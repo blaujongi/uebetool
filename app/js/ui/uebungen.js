@@ -1,5 +1,5 @@
 // Übungen: selbst erzeugte Einspielübungen und Tonleitern je Instrument, dazu eigene Einträge (Foto, PDF, Datei, Noten, Text) in derselben Liste
-import { h, fill, icon, head, toast, undoToast, dialog, select, num, fileButton, onHold, isExpert } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { drawScore } from './notation.js';
+import { h, fill, icon, head, toast, undoToast, dialog, select, num, fileButton, onHold, isExpert } from './dom.js'; import { voiceInput, stopDictation, withMic } from './voice.js'; import { drawScore } from './notation.js';
 import { all, putBlob, setting, saveSetting } from '../store.js'; import { myInsts, newPiece, savePiece, loadPiece, profiles, isSheet } from '../data.js'; import { uid, newScore, midiName } from '../core/model.js'; import { festigenStart } from '../practice/modes.js'; import { baseName } from '../core/naming.js';
 import { scales, warmup, textPage } from './uebwahl.js'; import { canAdapt, ownText, ownSettings, ownSheets, startOwn } from './eigene.js'; import { KINDS, GROUPS, kindsFor, choices, tidy, titleOf, build, sheetId, renew, rangeOf, wideRange, nextKey, keysOf } from '../core/uebungen.js';
 
@@ -56,7 +56,7 @@ export async function mount(root, text) {
   /** Eigener Eintrag: Name, Gruppe, Instrument und bei Bedarf Text */
   async function edit(x, fresh = false) {
     const e = { ...x }; const ok = await dialog(fresh ? 'Eigene Übung' : 'Übung ändern', (c) => {
-      const name = voiceInput({ value: e.name, label: 'Name', placeholder: 'z. B. Bindeübung Seite 12', oninput: (v) => { e.name = v; } }); const text = e.text === undefined ? null : h('textarea', { rows: 5, 'aria-label': 'Beschreibung', placeholder: 'Was du übst, Schritt für Schritt', oninput: (q) => { e.text = q.target.value; } }, e.text);
+      const name = voiceInput({ value: e.name, label: 'Name', placeholder: 'z. B. Bindeübung Seite 12', oninput: (v) => { e.name = v; } }); const text = e.text === undefined ? null : withMic(h('textarea', { rows: 5, 'aria-label': 'Beschreibung', placeholder: 'Was du übst, Schritt für Schritt', oninput: (q) => { e.text = q.target.value; } }, e.text), 'Beschreibung');
       const groups = h('div.chips'); const g = () => fill(groups, GROUPS.map(([k, l]) => h('button.tog' + (e.group === k ? '.on' : ''), { 'aria-pressed': String(e.group === k), onclick: () => { e.group = k; g(); } }, l))); g(); const inst = select('Instrument', [['', 'Alle Instrumente'], ...ps.map((p) => [p.id, p.name])], e.inst, (v) => { e.inst = v; });
       return h('div.col', h('label.f', 'Name', name), text ? h('label.f', 'Beschreibung', text) : null, h('div', h('div.small.mut', 'Steht unter'), groups), inst, h('div.act', h('button', { onclick: () => c() }, 'Abbrechen'), h('button.pri', { onclick: () => { e.name = name.input.value.trim() || (e.text || '').split('\n')[0].slice(0, 40); if (!e.name) { toast('Gib der Übung einen Namen.', true); name.input.focus(); return; } c(true); } }, 'Speichern')));
     }); stopDictation(); if (!ok) return null; if (fresh) b.own.push(e); else Object.assign(x, e); await keep(); draw(); return e;

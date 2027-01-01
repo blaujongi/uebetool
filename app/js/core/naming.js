@@ -1,5 +1,5 @@
 // Einheitliche Bezeichnung der Übestücke: Titel. Untertitel (Vorname NACHNAME), Takt x - y
-import { beatName } from './stelle.js';
+import { beatName } from './stelle.js'; import { signName } from './zeichen.js';
 const SMALL = /^(von|vom|van|de|den|der|del|della|di|da|du|la|le|zu|zur|zum|ten|ter|y|e|und)$/i;
 const NONE = /^(trad\.?|traditional|traditionell|volkslied|volksweise|anonym(us)?|unbekannt|überliefert)\b/i;
 const tidy = (t) => String(t || '').replace(/\s+/g, ' ').trim();
@@ -30,7 +30,7 @@ export const dash = (t) => t.replace(/([\d)a-z]) - (?=\d)/g, '$1–');
 export const pieceName = (s, from, to, at) => `${baseName(s)}, ${rangeName(s, from, to, at)}`;
 /** Kurze Beschriftung eines Übeabschnitts: eigener Name oder die Takte groß, darunter das Stück (Untertitel vor Titel) */
 export function sectionLabel(s, sec) {
-  const last = s.measures.length - 1; const range = rangeName(s, Math.min(sec.from, last), Math.min(sec.to, last), sec); const own = !/(^|, )Takt \d+( \([^()]*\))?( - \d+( \([^()]*\))?)?$/.test(tidy(sec.name)); return { main: own ? tidy(sec.name) : range, sub: [own ? range : '', tidy(s.subtitle) || tidy(s.title) || 'Ohne Titel'].filter(Boolean).join(' · ') };
+  const last = s.measures.length - 1; const range = rangeName(s, Math.min(sec.from, last), Math.min(sec.to, last), sec); const sign = sec.zeichen ? signName(s, sec) : ''; const own = !!sign || !/(^|, )Takt \d+( \([^()]*\))?( - \d+( \([^()]*\))?)?$/.test(tidy(sec.name)); return { main: sign || (own ? tidy(sec.name) : range), sub: [own ? range : '', tidy(s.subtitle) || tidy(s.title) || 'Ohne Titel'].filter(Boolean).join(' · ') };
 }
 /** Welche Angaben noch offen sind. `score.none` merkt sich, was es bei diesem Stück ausdrücklich nicht gibt. */
 export const missing = (s) => ['title', 'subtitle', 'composer'].filter((k) => (k === 'title' && !s.none?.title && /^(ohne titel|neues stück)$/i.test(tidy(s.title))) || (!tidy(s[k]) && !s.none?.[k]));

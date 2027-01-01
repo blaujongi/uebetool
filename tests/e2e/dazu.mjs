@@ -1,4 +1,4 @@
-// Weitere Seite zu einem vorhandenen Stück: Foto aus der Liste, nach Taktzahl einsortiert, Entwurf eines anderen Stücks bleibt, Schreibweisen, Übehinweis umhängen
+// Weitere Seite zu einem vorhandenen Stück: Foto aus der Liste, nach Taktzahl einsortiert, Entwurf eines anderen Stücks bleibt, Schreibweisen, Übeschwerpunkt umhängen
 // node tests/e2e/dazu.mjs [breite] [höhe]
 import { chromium } from 'playwright-core'; import { spawn } from 'node:child_process';
 const [w, hh] = [+process.argv[2] || 975, +process.argv[3] || 1390]; const port = 9400 + (w % 90); const srv = spawn('node', ['tools/serve.mjs', 'app', String(port)]); await new Promise((r) => setTimeout(r, 400)); let bad = 0; const ok = (v, t) => { if (!v) bad++; console.log(v ? 'ok ' : '!! ', t); };
@@ -15,7 +15,7 @@ try {
   // Schreibweisen
   await p.locator('.werk').first().waitFor(); ok(await p.locator('.werk').count() === 2, 'Bilder einer Ausstellung ist eine Zeile'); await btn('Bilder einer Ausstellung: aufklappen').tap(); ok(/MUSSORGSKI ·/.test(await p.locator('.werk', { hasText: 'Bilder' }).locator('.zeile2').first().innerText()), 'Zeile zeigt MUSSORGSKI'); await shot('namen'); await p.locator('.schreibweise button').first().tap(); await p.locator('.schreibweise').waitFor({ state: 'detached' }); ok(await p.evaluate(async () => (await (await import('/js/store.js')).all('pieces')).filter((x) => /Bilder/.test(x.title)).every((x) => /MUSSORGSKI/.test(x.title) && x.score.composer === 'Modest MUSSORGSKI')), 'ein Tipp: überall MUSSORGSKI'); await btn('Bilder einer Ausstellung: zuklappen').tap();
   // Hinweis umhängen
-  await btn('Arcus: aufklappen').tap(); await p.locator('.hinweisknopf').tap(); await p.locator('dialog .chips button', { hasText: 'Takt 66' }).tap(); await shot('hinweis'); await btn('Speichern').tap(); await p.locator('.abschnitt .hinweis', { hasText: 'Metrik, Taktart' }).waitFor(); let s = await get(); ok(!s.hinweis && s.sec[0][2] === 'Metrik, Taktart', 'Hinweis gehört jetzt zum Abschnitt');
+  await btn('Arcus: aufklappen').tap(); await p.locator('.hinweisknopf').tap(); await p.locator('dialog .chips button', { hasText: 'Takt 66' }).tap(); await shot('hinweis'); await btn('Fertig').last().tap(); await p.locator('.abschnitt .hinweis', { hasText: 'Metrik, Taktart' }).waitFor(); let s = await get(); ok(!s.hinweis && s.sec[0][2] === 'Metrik, Taktart', 'Hinweis gehört jetzt zum Abschnitt');
   await shot('liste'); ok(await fits('.werk'), 'nichts ragt hinaus'); ok(!(await big('.werk .mehrzeile button')), 'Knöpfe groß genug: ' + await big('.werk .mehrzeile button'));
   // Ein anderer Entwurf wartet
   await btn('Foto oder PDF').tap(); await p.locator('dialog input[type=file]').nth(1).setInputFiles([await pic(7)]); await btn('Fertig: 1 Seite').waitFor(); await btn('Später').tap(); await p.getByText('Eine aufgenommene Seite wartet noch.').waitFor();

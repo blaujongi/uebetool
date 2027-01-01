@@ -5,7 +5,7 @@ const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args
 p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) { errs++; console.log(m.type(), m.text().slice(0, 300)); } }); p.on('pageerror', (e) => { errs++; console.log('ERR', e.stack.slice(0, 500)); }); const shot = (n) => p.screenshot({ path: `${out}/${w}-${n}.png` }); const step = async (n, f) => { try { await f(); await shot(n); console.log('ok', n); } catch (e) { errs++; await shot(n + '-FEHLER'); console.log('FEHLER', n, e.message.split('\n').slice(0, 4).join(' | ')); } };
 const btn = (t) => p.getByRole('button', { name: t }).first();
 await step('01-start', async () => { await p.goto(`http://localhost:${port}/#/stuecke`); await btn('Beispielstück öffnen').waitFor(); });
-await step('01b-experte', async () => { await btn('Experte').click(); await btn('Stück').waitFor({ state: 'attached' }).catch(() => {}); });
+await step('01b-experte', async () => { if (!(await btn('Experte').isVisible())) { await p.goto(`http://localhost:${port}/#/mehr`); await btn('Experte').click(); await p.goto(`http://localhost:${port}/#/stuecke`); return; } await btn('Experte').click(); await btn('Stück').waitFor({ state: 'attached' }).catch(() => {}); });
 await step('02-ueben', async () => { await btn('Beispielstück öffnen').click(); await p.locator('.sheet svg').first().waitFor(); });
 await step('03-spielt', async () => { await btn('Start').click(); await p.waitForTimeout(5200); });
 await step('04-stopp', async () => { await btn('Stopp').click(); await btn('Start').waitFor(); });

@@ -53,7 +53,7 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 
 1. Jedes Werk hat eine Zeile. **›** klappt auf: Sätze und darunter deine Übeabschnitte.
 2. Stücke mit gleichem Titel stehen von selbst zusammen, der Untertitel ist der Satz. Ändern: **⋯ → Gehört zu welchem Werk?**
-3. **Übehinweis** (freiwillig): **+ Hinweis** beim Satz, oder **⋯ → Name und Übehinweis** beim Abschnitt, zum Beispiel „Läufe sauber“. Mit Tastatur oder Mikrofon. Er steht auch beim Üben oben. Gibt es schon Abschnitte, wählst du unter **Gilt für**, wozu er gehört. Ein Tipp auf den Hinweis ändert ihn.
+3. **Übeschwerpunkt** (freiwillig): **+ Hinweis** beim Satz, oder **⋯ → Name und Übeschwerpunkt** beim Abschnitt, zum Beispiel „Läufe sauber“. Mit Tastatur oder Mikrofon. Er steht auch beim Üben oben. Gibt es schon Abschnitte, wählst du unter **Gilt für**, wozu er gehört. Ein Tipp auf den Hinweis ändert ihn.
 4. **Archivieren**: **⋯ → Abschnitt archivieren** oder **Stück archivieren**. Nichts wird gelöscht. Abschnitte holst du beim Satz unter **Archiv** zurück, Stücke unter der Liste bei **Archivierte Stücke**.
 5. **Umbenennen**: Stück öffnen und oben auf den Titel tippen.
 
@@ -73,14 +73,45 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 2. **Zeichnen** (rot): Erst jetzt schreibt der Stift in die Noten. Stift, Marker, Radierer und Farben stehen darunter.
 3. **Ohne Werkzeug** kreist der Stift ein, der Finger schiebt und blättert.
 4. Unter der Auswahl: **Als Übeabschnitt speichern** (mit Übeschwerpunkt, neu oder erweitern) und **Üben**.
-5. Hast du beim Zeichnen einen Kreis um Takte gezogen, macht **Als Auswahl verwenden** daraus eine Auswahl. Ohne diesen Tipp bleibt es eine Zeichnung.
+5. **Eintippen** (Tastaturzeichen): Takte oder Abschnittszeichen schreiben, sagen oder antippen. Danach ist die Stelle wie eingekreist.
+6. Hast du beim Zeichnen einen Kreis um Takte gezogen, macht **Als Auswahl verwenden** daraus eine Auswahl. Ohne diesen Tipp bleibt es eine Zeichnung.
 
 ## Übeabschnitt ändern, erweitern, zusammenführen
 
 1. **Direkt ändern:** beim Abschnitt auf **⋯**, dann **Anfang und Ende ändern**. Die Noten öffnen sich mit zwei blauen Griffen. Griff ziehen, auch mitten in den Takt. Oder antippen und einkreisen, was dazukommen soll. Mit den Pfeilen neben **Anfang** und **Ende** geht es Note für Note. Dann **Übernehmen**.
 2. **Beim Speichern:** Schließt deine Auswahl an einen Abschnitt an oder überlappt ihn, wirst du gefragt: **Takt 66–68 erweitern** oder **Neuer Abschnitt**.
 3. **Zwei Abschnitte verbinden:** beim Abschnitt auf **⋯**, dann **Mit Takt … zusammenführen**. Der Knopf steht dort, wenn sie aneinander anschließen.
-4. Tempo, Übehinweis und Verlauf bleiben. **Rückgängig** steht danach kurz unten.
+4. Tempo, Übeschwerpunkt und Verlauf bleiben. **Rückgängig** steht danach kurz unten.
+
+## Übeschwerpunkt, Tempo und Diktat
+
+1. **Übeschwerpunkt beim Üben:** neben „Du übst“ auf **+ Übeschwerpunkt**. Rhythmus, Tempo, Intonation, Artikulation, Läufe, Dynamik antippen, auch mehrere, oder frei schreiben und sagen. **Fertig**, mehr ist nicht nötig. Eigene, zuletzt benutzte Schwerpunkte stehen vorn.
+2. Ist die Auswahl noch kein Übeabschnitt, speichert die App sie mit dem Schwerpunkt als Übeabschnitt.
+3. **Tempo in der Liste:** beim Abschnitt auf **+ Tempo** oder die Tempozahl. Notenwert wählen (Viertel, Halbe, punktierte Viertel), Zahl eintippen oder sagen.
+4. **Abschnitt bearbeiten** (beim Abschnitt auf **⋯**): Takte, Übeschwerpunkt, Tempo wie **Viertel = 120**, Zieltempo und Name in einem Fenster. Das Zieltempo gilt für **Tempo** und **Festigen**.
+5. **Diktieren:** Mikrofon neben dem Feld. Ein Satz genügt: „Takt 287 bis 288, Rhythmus, Viertel gleich 80“ oder „Takt 4, Zählzeit 2 bis Takt 6, Zählzeit 3“. Das Verstandene steht vor dem Speichern da.
+6. **Beim Üben:** Mikrofon neben **Takte wählen**. Auf kleinen Handys: **Takte wählen**, **Eintippen**, Mikrofon.
+
+## Abschnittszeichen statt Takte
+
+1. In jedem Fenster für Takte oben auf **Abschnittszeichen**. Gemeint sind die gedruckten Ziffern oder Buchstaben im Kasten.
+2. Ein Zeichen antippen, für einen Bereich danach das letzte. Oder schreiben und sagen: „3-5“, „ab Ziffer 4 bis zum Ende“, „B“.
+3. Beim Üben stehen die Zeichen auch unter **Takte wählen**.
+4. Kommt eine Taktzahl mehrfach vor, fragt die App, welche Stelle du meinst.
+
+## Lücke in den Taktzahlen
+
+1. Fehlt eine Zahl, etwa weil nach Takt 531 gleich 587 folgt, zeigt die App die Lücke, sobald du einen fehlenden Takt eingibst.
+2. Laufen die Abschnittszeichen weiter, ist meist nur eine Zahl falsch gelesen. Vergleiche die Zeile mit dem Blatt, mit **Zeile davor** gehst du zurück.
+3. **Ja, ab hier … zählen** berichtigt. Noten und Übeabschnitte bleiben an ihrer Stelle.
+4. Alle Sprünge stehen auch unter **Teile ordnen**.
+
+## Prüfhinweise ignorieren
+
+1. Gezählt werden nur Stellen in deinen Übeabschnitten. Ohne Übeabschnitte zählt das ganze Stück.
+2. **Einzeln:** unter **Bearbeiten**, **Nächste prüfen**, dann **Ignorieren**. **Alle:** **⋯** neben „Nächste prüfen“ oder im Menü des Stücks.
+3. Ignorieren blendet aus, es bestätigt nicht. **Ignorierte wieder zeigen** holt alles zurück.
+4. Legst du später einen Übeabschnitt über ignorierte Stellen außerhalb, erscheinen sie dort wieder.
 
 ## Projekte und Auftritte
 

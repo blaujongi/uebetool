@@ -1,4 +1,4 @@
-# Prüfstand Version 0.57.0 (01.01.2027)
+# Prüfstand Version 0.58.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -41,6 +41,17 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 
+## Neu in 0.58.0
+
+- Übeschwerpunkt direkt beim Üben, Auswahl zum Antippen, eigene zuletzt benutzte vorn. Gilt sofort.
+- Tempo mit Notenwert direkt am Abschnitt, „Abschnitt bearbeiten“ mit Takten, Schwerpunkt, Tempo, Zieltempo, Name. Mit Rückgängig.
+- Diktat: Takte, Zählzeiten, Schwerpunkt und Tempo in einem Satz. Mikrofon auch beim Üben und an den übrigen Textfeldern.
+- Abschnittszeichen statt Taktzahlen; Nachfrage bei mehrfachen Taktzahlen.
+- „Eintippen“ in der Ansicht „Noten“.
+- Lücken in der Taktzählung werden erklärt und rückwärts berichtigt, mit Bild der Zeile.
+- Prüfhinweise ignorieren; gezählt wird, was in Übeabschnitten liegt.
+- Geprüft mit `tests/e2e/fokus.mjs` in vier Bildschirmgrößen. Das Diktat ist nur mit einer nachgestellten Spracherkennung geprüft, nicht mit echter Stimme.
+
 ## Neu in 0.57.0
 
 - Ansicht „Noten“: „Takte auswählen“ und „Zeichnen“ getrennt und sichtbar, der Stift kreist ohne Werkzeug ein (nachgestellter Stift, `tests/e2e/auswaehlen.mjs`, vier Bildschirmgrößen). Vorhandene Zeichnungen bleiben.
@@ -75,7 +86,7 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 - **Foto dazu** am geöffneten Stück: öffnet die Kamera, daneben Galerie und PDF. Die Seite wird nach ihren Taktzahlen davor, dazwischen oder dahinter eingeordnet. Abschnitte, Aufnahmen, Stiftnotizen, Tonart und Taktart des Stücks bleiben. Geprüft mit Testnoten und nachgestellter Erkennung in vier Größen, nicht mit einem echten zweiten Foto.
 - Nachfrage nur bei unsicherer Taktzahl oder wenn Takte schon im Stück stehen. Wartende Seiten eines anderen Stücks bleiben erhalten.
 - Gleicher Titel mit fast gleichem Komponistennamen ist ein Werk. Die Schreibweise lässt sich mit einem Tipp vereinheitlichen.
-- Übehinweis: Auswahl, ob er für das ganze Stück oder einen Abschnitt gilt.
+- Übeschwerpunkt: Auswahl, ob er für das ganze Stück oder einen Abschnitt gilt.
 
 ## Neu in 0.53.0
 
@@ -112,9 +123,9 @@ Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
 ## Neu in 0.49.0
 
 - „Meine Stücke“: eine Zeile je Werk, zum Aufklappen. Darunter die Sätze (Untertitel) und Übeabschnitte. Gleicher Titel gehört zusammen, ein einzelner Tippfehler in einem langen Titel stört nicht. Was offen war, bleibt auf dem Gerät gemerkt.
-- Freiwilliger Übehinweis je Stück und Übeabschnitt (Tastatur oder Mikrofon), steht in der Liste und beim Üben. Beim Anlegen eines Abschnitts gleich mit Name oder Untertitel.
+- Freiwilliger Übeschwerpunkt je Stück und Übeabschnitt (Tastatur oder Mikrofon), steht in der Liste und beim Üben. Beim Anlegen eines Abschnitts gleich mit Name oder Untertitel.
 - Stücke lassen sich von Hand einem Werk zuordnen oder herausnehmen. Gespeicherte Titel bleiben unverändert.
-- Übeabschnitte und ganze Stücke archivieren: aus der Liste, nicht aus dem Gerät. Übehinweis, Tempo, Aufnahmen und Übeverlauf bleiben, **Zurückholen** stellt sie wieder hin.
+- Übeabschnitte und ganze Stücke archivieren: aus der Liste, nicht aus dem Gerät. Übeschwerpunkt, Tempo, Aufnahmen und Übeverlauf bleiben, **Zurückholen** stellt sie wieder hin.
 - Titel oben im Stück antippen und umbenennen. „Stückprogramme“ heißen jetzt „Konzertprogramme“.
 - Behoben: Im Namensdialog waren „Ohne Titel“, „Kein Untertitel“ und „Unbekannt“ zu schmal.
 - Geprüft im Testbrowser (360×640, 384×754, 975×1390, 1560×780): `tests/unit/werke.test.mjs`, `tests/e2e/werke.mjs`, dazu Löschen, Umbenennen, Einkreisen, Teilen, Import, PDF. Nicht auf echten Geräten geprüft.

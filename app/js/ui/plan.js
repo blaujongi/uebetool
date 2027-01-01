@@ -1,5 +1,5 @@
 // Übeplan (Tag, Woche) und Übetagebuch mit denselben Kategorien
-import { h, fill, icon, head, toast, dialog, confirmBox, fmtTime, num, select } from './dom.js'; import { voiceInput, stopDictation } from './voice.js'; import { celebrate, goalsView, rewardState } from './reward.js'; import { showResult } from './result.js';
+import { h, fill, icon, head, toast, dialog, confirmBox, fmtTime, num, select } from './dom.js'; import { voiceInput, stopDictation, withMic } from './voice.js'; import { celebrate, goalsView, rewardState } from './reward.js'; import { showResult } from './result.js';
 import { all, del, setting, saveSetting } from '../store.js'; import { myInsts, profiles, isSheet } from '../data.js'; import { uid } from '../core/model.js'; import { timeData, KEY as ZEIT } from '../uebezeit.js';
 import { rangeName, baseName } from '../core/naming.js'; import { CATS, dayKey, dayDate, addDays, weekOf, planned, practised, inOrder, byCategory, copyItems, diary, spread, timeline, clockAdd, sessionsOf, itemsIn } from '../core/plan.js';
 
@@ -55,7 +55,7 @@ export async function mount(root, tab = 'tag') {
   }
   const editCats = () => dialog('Kategorien', (close) => {
     let list = cats.map((c) => ({ ...c })); const box = h('div.col');
-    const d = () => fill(box, list.map((c, i) => h('div.row.nw', h(hue(c.id)), h('input.grow', { value: c.name, 'aria-label': `Kategorie ${i + 1}`, oninput: (e) => { c.name = e.target.value; } }), h('button.ghost', { 'aria-label': 'Nach oben', disabled: !i, onclick: () => { list.splice(i - 1, 0, ...list.splice(i, 1)); d(); } }, icon('up')), h('button.ghost', { 'aria-label': `${c.name} entfernen`, disabled: list.length < 2, onclick: () => { list.splice(i, 1); d(); } }, icon('trash')))),
+    const d = () => fill(box, list.map((c, i) => h('div.row.nw', h(hue(c.id)), withMic(h('input.grow', { value: c.name, 'aria-label': `Kategorie ${i + 1}`, oninput: (e) => { c.name = e.target.value; } }), 'Kategorie'), h('button.ghost', { 'aria-label': 'Nach oben', disabled: !i, onclick: () => { list.splice(i - 1, 0, ...list.splice(i, 1)); d(); } }, icon('up')), h('button.ghost', { 'aria-label': `${c.name} entfernen`, disabled: list.length < 2, onclick: () => { list.splice(i, 1); d(); } }, icon('trash')))),
       h('button', { onclick: () => { list.push({ id: uid('kat'), name: '' }); d(); box.querySelectorAll('input')[list.length - 1].focus(); } }, icon('plus'), 'Kategorie hinzufügen'), h('button.ghost', { onclick: () => { list = CATS.map((c) => ({ ...c })); d(); } }, icon('undo'), 'Standard wiederherstellen')); d();
     return [h('p.small.mut', 'Gelten für Übeplan und Übetagebuch. Einträge einer entfernten Kategorie bleiben unter „Weiteres“ stehen.'), box, h('div.act', h('button', { onclick: () => close() }, 'Abbrechen'), h('button.pri', { onclick: async () => { list = list.filter((c) => c.name.trim()); if (list.length) { cats = list; await saveSetting('planKategorien', cats); } close(); draw(); } }, 'Übernehmen'))];
   });

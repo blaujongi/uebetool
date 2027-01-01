@@ -6,7 +6,7 @@ export async function mount(root) {
   if (!resumed) { resumed = true; const r = await draftInterrupted(); if (r.run || r.cam) { sessionStorage.setItem('oeffne', r.run ? 'weiter' : 'kamera'); location.replace('#/stuecke'); return null; } }
   const page = h('div.page.home'); root.append(page); let off = () => {};
   const draw = async () => {
-    off(); off = () => {}; const [pieces, waiting, prize] = await Promise.all([all('pieces'), draftCount(), setting('belohnung', null)]); const last = pieces.filter((p) => !isSheet(p)).sort((a, b) => b.updated - a.updated)[0];
+    off(); off = () => {}; const [pieces, waiting, prize] = await Promise.all([all('pieces'), draftCount(), setting('belohnung', null)]); const last = pieces.filter((p) => !isSheet(p) && !p.archiv).sort((a, b) => b.updated - a.updated)[0];
     const cont = last ? h('a.cont', { href: `#/stueck/${last.id}/ueben` }, icon('play'), h('span', h('small', 'Weiterüben'), h('b', last.title))) : null; const wait = waiting ? h('div.note.ok.row.sp', h('span', waiting === 1 ? 'Eine aufgenommene Seite wartet noch.' : `${waiting} aufgenommene Seiten warten noch.`), h('button.pri', { onclick: go('#/stuecke', 'oeffne', 'foto') }, 'Weitermachen')) : null;
     if (!isExpert()) {
       const inst = await myInst(); const n = await openTasks(); const big = (label, sub, ic, cls, hash, ...k) => h('button.feld.' + cls, { onclick: go(hash, ...k) }, icon(ic), h('span', h('b', label), sub ? h('small', sub) : null));

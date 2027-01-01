@@ -1,4 +1,4 @@
-# Prüfstand Version 0.48.1 (01.01.2027)
+# Prüfstand Version 0.49.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,16 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.49.0
+
+- „Meine Stücke“: eine Zeile je Werk, zum Aufklappen. Darunter die Sätze (Untertitel) und Übeabschnitte. Gleicher Titel gehört zusammen, ein einzelner Tippfehler in einem langen Titel stört nicht. Was offen war, bleibt auf dem Gerät gemerkt.
+- Freiwilliger Übehinweis je Stück und Übeabschnitt (Tastatur oder Mikrofon), steht in der Liste und beim Üben. Beim Anlegen eines Abschnitts gleich mit Name oder Untertitel.
+- Stücke lassen sich von Hand einem Werk zuordnen oder herausnehmen. Gespeicherte Titel bleiben unverändert.
+- Übeabschnitte und ganze Stücke archivieren: aus der Liste, nicht aus dem Gerät. Übehinweis, Tempo, Aufnahmen und Übeverlauf bleiben, **Zurückholen** stellt sie wieder hin.
+- Titel oben im Stück antippen und umbenennen. „Stückprogramme“ heißen jetzt „Konzertprogramme“.
+- Behoben: Im Namensdialog waren „Ohne Titel“, „Kein Untertitel“ und „Unbekannt“ zu schmal.
+- Geprüft im Testbrowser (360×640, 384×754, 975×1390, 1560×780): `tests/unit/werke.test.mjs`, `tests/e2e/werke.mjs`, dazu Löschen, Umbenennen, Einkreisen, Teilen, Import, PDF. Nicht auf echten Geräten geprüft.
 
 ## Neu in 0.48.1
 

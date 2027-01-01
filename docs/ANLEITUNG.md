@@ -36,11 +36,19 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 5. **PC**: Dateien auf die Startseite ziehen oder einen Screenshot mit **Strg+V** einfügen.
 6. **Ohne Installieren**: **Foto oder PDF → Galerie**.
 
+## Meine Stücke: Werke, Sätze, Übeabschnitte
+
+1. Jedes Werk hat eine Zeile. **›** klappt auf: Sätze und darunter deine Übeabschnitte.
+2. Stücke mit gleichem Titel stehen von selbst zusammen, der Untertitel ist der Satz. Ändern: **⋯ → Gehört zu welchem Werk?**
+3. **Übehinweis** (freiwillig): **+ Hinweis** beim Satz, oder **⋯ → Name und Übehinweis** beim Abschnitt, zum Beispiel „Läufe sauber“. Mit Tastatur oder Mikrofon. Er steht auch beim Üben oben.
+4. **Archivieren**: **⋯ → Abschnitt archivieren** oder **Stück archivieren**. Nichts wird gelöscht. Abschnitte holst du beim Satz unter **Archiv** zurück, Stücke unter der Liste bei **Archivierte Stücke**.
+5. **Umbenennen**: Stück öffnen und oben auf den Titel tippen.
+
 ## Bestimmte Takte üben, zum Beispiel 287 bis 288
 
 **Eintippen**
 
-1. **Stücke**, unter dem Stück auf **+ Abschnitt** tippen.
+1. **Stücke**, das Stück mit **›** aufklappen und auf **+ Abschnitt** tippen.
 2. Die Zahlen eintippen, wie sie auf dem Blatt stehen: **287-288**.
 3. **Mitten im Takt** geht auch: **Takt 4, Zählzeit 2 und bis Takt 6, Zählzeit 3**, kurz **4:2+ bis 6:3**. Die Note auf der letzten Zählzeit gehört noch dazu. Darunter steht, was verstanden wurde. Gezählt wird in Nennern der Taktart, im 6/8-Takt also in Achteln.
 4. **Abschnitt speichern** legt die Stelle unter das Stück. **Start** speichert und spielt sofort.
@@ -413,7 +421,7 @@ Die Rangliste zeigt, was bei dir am besten funktioniert, nicht was allgemein am 
 2. **Scrollen oder Umblättern**: an denselben Stellen wählbar. Beim Scrollen läuft das Bild Zeile für Zeile mit, die gespielte Zeile steht an zweiter Stelle. Beim Umblättern wechselt die Seite schon, wenn du die letzte sichtbare Zeile beginnst; diese Zeile steht dann oben.
 3. **Wischen** mit dem Finger: nach links vor, nach rechts zurück. Beim Umblättern geht auch hoch und runter.
 4. **Ganze Seite**: Sobald du beim Üben startest, bleiben nur eine schmale Leiste und die Noten. Der Knopf mit den Reglern rechts oben blendet Tempo, Bewertung und Lautstärke ein und wieder aus.
-5. **Mehrere Stücke auf einer Seite**: in **Noten** unter **Aa → Stück dazunehmen**. In einem Stückprogramm: **Alle auf einer Seite ansehen**. Stehen auf einem Foto mehrere Stücke, im Editor unter **Takt** den ersten Takt des zweiten Stücks wählen, **Neues Stück ab hier**.
+5. **Mehrere Stücke auf einer Seite**: in **Noten** unter **Aa → Stück dazunehmen**. In einem Konzertprogramm: **Alle auf einer Seite ansehen**. Stehen auf einem Foto mehrere Stücke, im Editor unter **Takt** den ersten Takt des zweiten Stücks wählen, **Neues Stück ab hier**.
 
 ## Änderungen sprechen oder schreiben
 

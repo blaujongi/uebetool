@@ -148,7 +148,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
           const k = c.attrs.number || 1;
           if (c.attrs.type === 'start') { ev.sl = (ev.sl || 0) + 1; slurs[k] = 1; } else if (c.attrs.type === 'stop' && slurs[k]) { ev.se = (ev.se || 0) + 1; slurs[k] = 0; }
         } else if (c.tag === 'tied' && c.attrs.type === 'start') ev.tie = true;
-        else if (c.tag === 'articulations') for (const a of c.children) { if (!ARTS[a.tag]) noteLost(score, now, a.tag); if (ARTS[a.tag]) addArt(ev, ARTS[a.tag]); if (a.tag === 'breath-mark') ev.br = true; } else if (c.tag === 'ornaments') { for (const a of c.children) if (ORN[a.tag]) ev.orn = ORN[a.tag]; else noteLost(score, now, a.tag); } else if (c.tag === 'technical') { for (const a of c.children) noteLost(score, now, a.tag); } else if (c.tag === 'fermata') ev.ferm = true; else if (c.attrs.type !== 'stop') noteLost(score, now, c.tag);
+        else if (c.tag === 'articulations') for (const a of c.children) { if (!ARTS[a.tag]) noteLost(score, now, a.tag); if (ARTS[a.tag]) addArt(ev, ARTS[a.tag]); if (a.tag === 'breath-mark') ev.br = true; } else if (c.tag === 'ornaments') { for (const a of c.children) if (ORN[a.tag]) ev.orn = ORN[a.tag]; else if (a.tag === 'tremolo' && (a.attrs.type || 'single') === 'single' && +a.text.trim() >= 1 && +a.text.trim() <= 4 && ev.k === 'n') ev.rep = +a.text.trim(); else noteLost(score, now, a.tag); } else if (c.tag === 'technical') { for (const a of c.children) noteLost(score, now, a.tag); } else if (c.tag === 'fermata') ev.ferm = true; else if (c.attrs.type !== 'stop') noteLost(score, now, c.tag);
       }
     }
   }
@@ -271,6 +271,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
               for (let q = 0; q < (e.se || 0); q++) { N.push(`<slur type="stop" number="${Math.max(1, slurNo)}"/>`); slurNo = Math.max(0, slurNo - 1); } for (let q = 0; q < (e.sl || 0) - (loose[vi].get(e) || 0); q++) N.push(`<slur type="start" number="${++slurNo}"${e.sp && Object.values(e.sp)[0]?.u ? ` placement="${Object.values(e.sp)[0].u > 0 ? 'above' : 'below'}"` : ''}/>`);
               const g = e.dur.t?.g; if (g && !e.gr) { if (v.ev[ei - 1]?.dur.t?.g !== g) N.push(`<tuplet type="start" bracket="yes"${e.dur.t.pos ? ` placement="${e.dur.t.pos > 0 ? 'above' : 'below'}"` : ''}/>`); if (v.ev[ei + 1]?.dur.t?.g !== g) N.push('<tuplet type="stop"/>'); }
               const ar = (e.art || []).map((x) => ({ staccato: 'staccato', staccatissimo: 'staccatissimo', tenuto: 'tenuto', accent: 'accent', marcato: 'strong-accent', portato: 'detached-legato' }[x])).filter(Boolean).map((x) => `<${x}/>`); if (e.br) ar.push('<breath-mark/>');
+              if (e.rep && e.k === 'n') N.push(`<ornaments><tremolo type="single">${e.rep}</tremolo></ornaments>`);
               if (e.orn) N.push(`<ornaments><${{ trill: 'trill-mark', turn: 'turn', mordent: 'mordent', prall: 'inverted-mordent' }[e.orn]}/></ornaments>`);
               if (ar.length) N.push(`<articulations>${ar.join('')}</articulations>`); if (e.ferm) N.push('<fermata/>');
             }

@@ -1,5 +1,5 @@
 // Eine gemeinsame Zeitachse für Wiedergabe, Rhythmus, Metronom, Anzeige und Bewertung.
-import { accentLevels } from './metro.js'; import { choices, groupsOf, groupText, isUneven } from './groups.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ, stepIndex, fromStepIndex, keyAlter } from './model.js'; import { endTick } from './stelle.js';
+import { accentLevels } from './metro.js'; import { choices, groupsOf, groupText, isUneven } from './groups.js'; import { eventTicks, measureTicks, soundingMidi, contexts, openSlurs, PPQ, stepIndex, fromStepIndex, keyAlter } from './model.js'; import { endTick } from './stelle.js'; import { strokes } from './rep.js';
 
 /** Abspielreihenfolge der Takte innerhalb eines Bereichs. */
 export function playOrder(score, from = 0, to = score.measures.length - 1, repeats = false) {
@@ -71,11 +71,10 @@ export function buildTimeline(score, { pi = 0, voices = null, from = 0, to = sco
     bars.forEach((bar, bi) => {
       const v = part.m[bar.mi].v[vi]; let pos = bar.start;
       if (!v || (voices && !voices.includes(vi))) { open = []; return; }
-      for (const ev of v.ev) {
-        const d = Math.round(eventTicks(ev, bar.len));
+      for (const { ev, d, i: again } of v.ev.flatMap((e) => strokes(e, Math.round(eventTicks(e, bar.len))))) {
         if (ev.gr) { if (ev.k === 'n') grace.push(ev); continue; }
         if (ev.k !== 'n' || !ev.p.length) { open = []; pos += d; grace = []; continue; }
-        slur += starts(ev);
+        if (!again) slur += starts(ev);
         const willSlur = slur - (ev.se || 0) > 0;
         const nextOpen = [];
         let g = null;

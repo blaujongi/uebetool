@@ -1,5 +1,5 @@
 // Gesprochene Angaben zu einem Übeabschnitt: „Takt 287 bis 288, Rhythmus, Viertel gleich 80“
-import { wordNumber } from './sections.js'; import { readings } from './zeichen.js'; import { beatChoices, pulse } from './timeline.js'; import { contexts } from './model.js';
+import { parseSections, wordNumber } from './sections.js'; import { readings } from './zeichen.js'; import { beatChoices, pulse } from './timeline.js'; import { contexts } from './model.js';
 /** Vorschläge für den Übeschwerpunkt */
 export const FOCI = ['Rhythmus', 'Tempo', 'Intonation', 'Artikulation', 'Läufe', 'Dynamik'];
 export const words = (t) => String(t || '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -30,4 +30,12 @@ export function setTempo(piece, s, t) {
   const ziel = t.ziel ? Math.round((t.ziel * q) / p.q) : null; const now = Math.round(bpm / p.q);
   if (ziel || (old.program && old.view === 'trainer')) { const o = { ...old.program, q: p.q, target: ziel || Math.max(now, 5), auto: false }; delete o.eigen; o.start = ziel && now < ziel ? now : Math.max(5, Math.round(o.target * 0.7)); if (o.mode === 'festigen') o.start = Math.max(5, Math.round(o.start / 5) * 5); set.program = o; } else if (old.program?.auto === false && t.ziel === null) set.program = { ...old.program, auto: true };
   s.set = set; if (piece.practice?.sec === s.id) piece.practice.sec = null; return s;
+}
+/** Viele Abschnitte in einem Zug: „443-451, Rhythmus, 475-477, Viertel = 80“ → [{ text, range, options, hinweis, tempo }]. Was keine Takte nennt, gehört zum Abschnitt davor. prep: Schreibweise je Stück (Abschnittszeichen) */
+export function spokenList(text, score, rows = null, prep = (x) => x) {
+  const out = []; const wrong = []; const last = () => out[out.length - 1]; const parts = String(text || '').replace(/,\s*(?=(?:z(?:ä|ae)hlzeit|schlag|zz))/gi, ' ').split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+  for (const raw of parts) {
+    const t = prep(raw); const many = parseSections(t, score, rows); const x = many.length > 1 && many.every((r) => !r.error) ? { options: [] } : spokenSection(t, score, rows); if (x.range || x.options.length) { out.push({ ...x, text: raw }); continue; } if (many.length && many.every((r) => !r.error)) { out.push(...many.map((r) => ({ range: r, options: [], hinweis: '', tempo: null, text: '' }))); continue; }
+    if (/\d\s*[-–]\s*\d|^\d+$|\btakt/i.test(raw) || !out.length) { wrong.push({ text: raw, error: x.error }); continue; } const q = spokenTempo(raw); if (q.tempo) last().tempo = q.tempo; const w = clean(q.rest); if (w) last().hinweis = [last().hinweis, big(w)].filter(Boolean).join(', ');
+  } return { list: out, wrong };
 }

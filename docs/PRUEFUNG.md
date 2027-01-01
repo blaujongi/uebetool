@@ -1,4 +1,4 @@
-# Prüfstand Version 0.58.0 (02.01.2027)
+# Prüfstand Version 0.59.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,13 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.59.0
+
+- Tabelle aller Übeabschnitte: mehrere Bereiche in einem Zug, je Zeile Takte oder Abschnittszeichen, Tempo, Übeschwerpunkt. Nachfrage bei mehrfachen Taktzahlen, Rückgängig (`tests/e2e/tabelle.mjs`, vier Bildschirmgrößen).
+- Beim Üben öffnet „Ändern“ neben den Takten ein Fenster mit allen Angaben: Takte oder Abschnittszeichen, Übeschwerpunkt, Tempo, Zieltempo, Name, Projekt, Archiv. Tempo beim Üben und im Abschnitt bleiben gleich; weichen alte Stände ab, lässt sich das Übetempo übernehmen (`tests/e2e/aendern.mjs`, vier Größen).
+- Wiederholungsstriche am Hals (Achtel, Sechzehntel, Zweiunddreißigstel, auch punktiert): Notenbild, Klang, Bewertung als einzelne Töne, MusicXML, Ausschreiben, Zusammenfassen, Ansage (`tests/unit/rep.test.mjs`, `tests/e2e/wiederholung.mjs`). Die Fotoerkennung liest diese Striche nicht, sie werden von Hand gesetzt.
+- Scheinbar doppelte Takte mit verschiedenen Noten: Hinweis auf die Zählung statt auf das Löschen einer Fassung.
 
 ## Neu in 0.58.0
 

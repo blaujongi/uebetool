@@ -205,6 +205,7 @@ function buildMeasure(VF, score, part, mi, ctx, voices) {
           if (pend.length) { n.addModifier(new VF.GraceNoteGroup(pend.splice(0), true), 0); }
           const pos = dir ? (dir > 0 ? 3 : 4) : ps[0].p && stepIndex(ps[ps.length - 1].p) - mid >= 0 ? 3 : 4; // gegenüber dem Hals
           for (const a of e.art || []) { if (a === 'portato') { n.addModifier(new VF.Articulation('a-').setPosition(pos), 0); n.addModifier(new VF.Articulation('a.').setPosition(pos), 0); } else if (ART[a]) n.addModifier(new VF.Articulation(ART[a]).setPosition(a === 'marcato' ? 3 : pos), 0); }
+          if (e.rep) n.addModifier(new VF.Tremolo(e.rep), 0);
           if (e.orn) n.addModifier(new VF.Ornament({ trill: 'tr', turn: 'turn', mordent: 'mordent', prall: 'mordentInverted' }[e.orn]), 0);
           if (e.br) n.addModifier(new VF.Annotation(',').setFont('serif', 20).setVerticalJustification(1), 0);
         }

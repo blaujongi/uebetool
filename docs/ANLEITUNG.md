@@ -92,6 +92,30 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 5. **Diktieren:** Mikrofon neben dem Feld. Ein Satz genügt: „Takt 287 bis 288, Rhythmus, Viertel gleich 80“ oder „Takt 4, Zählzeit 2 bis Takt 6, Zählzeit 3“. Das Verstandene steht vor dem Speichern da.
 6. **Beim Üben:** Mikrofon neben **Takte wählen**. Auf kleinen Handys: **Takte wählen**, **Eintippen**, Mikrofon.
 
+## Alle Angaben eines Abschnitts ändern
+
+1. Beim Üben auf **Takt … Ändern** tippen (am Handy auf die Taktangabe mit dem Stift). In der Stückeliste: **⋯**, **Abschnitt bearbeiten**.
+2. Takte, Übeschwerpunkt, Tempo und Zieltempo, Name, Projekt ändern oder den Abschnitt archivieren.
+3. **Speichern**. **Rückgängig** nimmt es zurück.
+4. Das Tempo beim Üben und im Abschnitt ist dasselbe. Steht bei einem älteren Abschnitt ein anderes Tempo, erscheint „Dieses Tempo merken“.
+
+## Wiederholungsstriche am Notenhals
+
+1. **Bearbeiten**, **Mehrere**, die Noten mit Strichen antippen.
+2. **Wiederholungsstriche**, dann den Wert wählen: 1 Strich an einer Viertel = Achtel, 2 = Sechzehntel, 3 = Zweiunddreißigstel.
+3. Klang und Bewertung zählen jeden Anschlag einzeln. Ein Akzent gilt für den ersten.
+4. **Ausschreiben** macht daraus einzelne Noten, **Zu Strichen zusammenfassen** ist der Rückweg.
+5. Beim Lesen von Fotos werden solche Striche nicht erkannt. Bitte von Hand setzen.
+
+## Alle Übeabschnitte in einer Tabelle
+
+1. Unter **Stücke** beim Stück auf **Tabelle**. Beim Üben: **Takte wählen**, dann **Tabelle**.
+2. Oben alle Bereiche auf einmal eintippen oder sagen, mit Komma getrennt: „443-451, 475-477, 510-513“. **Zeilen anlegen**. Bei **Abschnittszeichen** zum Beispiel „1, 3-5, 6“.
+3. Je Zeile Tempo mit Notenwert und **+ Übeschwerpunkt**, beides freiwillig. Auch gleich mit: „17-18, Rhythmus, Viertel = 90“.
+4. **Tempo für alle** trägt ein Tempo in jede Zeile ein, danach ist jede einzeln änderbar.
+5. Vorhandene Abschnitte stehen mit in der Tabelle. Gelöscht wird hier nichts.
+6. Erst **Speichern** übernimmt alles, **Rückgängig** nimmt es zurück.
+
 ## Abschnittszeichen statt Takte
 
 1. In jedem Fenster für Takte oben auf **Abschnittszeichen**. Gemeint sind die gedruckten Ziffern oder Buchstaben im Kasten.

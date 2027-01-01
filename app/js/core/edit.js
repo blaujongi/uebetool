@@ -114,7 +114,7 @@ export const DUR_LABEL = { 1: 'Ganze', 2: 'Halbe', 4: 'Viertel', 8: 'Achtel', 16
 export function notesToRests(s, ids) { for (const id of ids) { const f = findEvent(s, id); if (!f) continue; if (f.ev.gr) { removeEvent(s, id); continue; } if (f.ev.k === 'n') { stripSigns(s, [id]); dropSpans(f.ev); toggleRest(s, id); delete f.ev.keep; } } closeOpen(s); for (const p of s.parts) for (const m of p.m) for (const v of m.v) if (v.ev.length > 1 && ids.some((id) => v.ev.some((e) => e.id === id)) && v.ev.every((e) => e.k === 'r' && !e.dur.t && !e.ferm && !e.text)) { const full = timeTicks(contexts(s, p)[p.m.indexOf(m)].time); if (Math.abs(v.ev.reduce((a, e) => a + eventTicks(e, full), 0) - full) <= 2) v.ev.splice(0, v.ev.length, fullRest()); } }
 const dropSpans = (ev) => { for (const k of ['sl', 'se', 'tie']) delete ev[k]; };
 /** Alle Zeichen an Noten entfernen (Artikulation, Verzierung, Dynamik, Texte), Töne bleiben */
-export function stripSigns(s, ids) { for (const id of ids) { const ev = findEvent(s, id)?.ev; if (ev) for (const k of ['art', 'orn', 'ferm', 'br', 'dyn', 'hp', 'hpe', 'text', 'lyr', 'ott']) delete ev[k]; } }
+export function stripSigns(s, ids) { for (const id of ids) { const ev = findEvent(s, id)?.ev; if (ev) for (const k of ['art', 'rep', 'orn', 'ferm', 'br', 'dyn', 'hp', 'hpe', 'text', 'lyr', 'ott']) delete ev[k]; } }
 /** Ein einzelnes Zeichen löschen. kind und ref stammen aus der Notenzeichnung (notation.js, res.items). */
 export function removeMark(s, pi, kind, ref) {
   const m = s.measures[ref]; const pm = s.parts[pi].m[ref];

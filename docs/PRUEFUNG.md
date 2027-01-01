@@ -1,4 +1,4 @@
-# Prüfstand Version 0.44.0 (01.01.2027)
+# Prüfstand Version 0.45.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.45.0
+
+- Metronom, klarere Namen: **Tempoverlauf**, **Taktart**, **Unterteilung**, **Klang**, **Weiteres** (vorher Tempo, Takt, Zusätze).
+- Umsortiert: Zählweise, eigene Taktart und Taktfolge stehen unter Taktart, der eigene Rhythmus unter Unterteilung. Unter Weiteres bleiben Anzeige, Training und Favoriten (`tests/e2e/einseite.mjs`, `tests/e2e/tools.mjs`).
 
 ## Neu in 0.44.0
 

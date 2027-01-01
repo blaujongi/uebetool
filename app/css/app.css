@@ -557,3 +557,6 @@ dialog.tippen{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;
 @media (max-width:380px){.klappen .name{font-size:10.5px}.klappen .stand{font-size:14.5px}}
 @media (orientation:landscape) and (max-height:500px) and (min-width:700px){.klapp .rechts .uebezeit{margin:8px auto 0;font-size:15px}.klapp .rechts .uebezeit .ansporn{font-size:20px}.klapp .rechts .uebezeit .zb{margin-top:5px;height:8px}}
 .klapp.aufgeklappt .stage .startrow{margin-top:7px}
+.klappen{grid-template-columns:1.16fr .95fr 1.12fr .88fr .95fr}.vorn details.tief{margin:4px 0 0;padding:0}.vorn details.tief>summary{min-height:44px;line-height:44px;padding-top:0;padding-bottom:0;cursor:pointer;font-size:calc(14px*var(--z));color:var(--dark)}
+@media (min-width:700px) and (min-height:900px) and (orientation:portrait){body:not(.simple) .metropage .vorn .kacheln .tile{min-height:72px}body:not(.simple) .metropage .vorn .kacheln .tile svg.nb{height:36px}body:not(.simple) .metropage .stage{padding-top:14px;padding-bottom:12px}}
+@media (min-width:900px) and (min-height:561px) and (orientation:landscape){body:not(.simple) .metropage .vorn .kacheln .tile{min-height:58px}body:not(.simple) .vorn .reihe+.reihe{margin-top:4px}}

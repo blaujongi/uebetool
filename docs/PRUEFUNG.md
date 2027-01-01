@@ -1,4 +1,4 @@
-# Prüfstand Version 0.51.0 (01.01.2027)
+# Prüfstand Version 0.51.1 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,10 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.51.1
+
+- Originalfoto teilen oder speichern: im Stück unter **⋮ → Originalfoto teilen oder speichern** (beide Modi), im Reiter **Original** über jeder Seite und beim Fotografieren in der Seitenansicht. Im Testbrowser geprüft: Die gespeicherte Datei ist Byte für Byte das Foto im Übetool.
 
 ## Neu in 0.51.0
 

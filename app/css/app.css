@@ -614,3 +614,5 @@ svg path.glinie{stroke:#1c2427;stroke-width:1.2;stroke-dasharray:4 3.4;fill:none
 /* Gelesene Angaben zum Antippen */
 .angabenreihe{display:flex;flex-wrap:wrap;gap:6px}.angabeknopf{display:inline-flex;align-items:center;gap:7px;min-height:calc(44px*var(--z));padding:4px 11px}.angabeknopf svg{width:16px;height:16px;color:var(--pri)}.angabeknopf.neu{border-style:dashed;font-weight:400}.gelesen .note{margin-top:8px}.taktarten{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.taktarten .tog{min-height:calc(44px*var(--z));justify-content:center}.abtakt{margin-top:10px;max-width:160px}.taktvorschlag{margin:6px 8px}.taktvorschlag .note{margin:0;padding:7px 10px}
 .gelesen{margin-top:12px}.gelesen+div{margin-top:8px}
+/* 0.51.1 Originalfoto herausgeben */
+.fotoweg{margin:0 0 10px}.fotoweg button{min-height:44px}.fotoblatt{margin:12px 0 0}.fotokopf{max-width:520px;margin:0 auto}

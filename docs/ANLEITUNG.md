@@ -36,6 +36,19 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 5. **PC**: Dateien auf die Startseite ziehen oder einen Screenshot mit **Strg+V** einfügen.
 6. **Ohne Installieren**: **Foto oder PDF → Galerie**.
 
+## Originalfoto teilen oder speichern
+
+Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der Galerie. So bekommst du es heraus:
+
+1. Stück öffnen, oben rechts **⋮** antippen.
+2. **Originalfoto teilen oder speichern** antippen.
+3. **Foto teilen** gibt es an eine andere App, etwa an eine Nachricht. **Foto speichern** legt es unter **Downloads** ab.
+
+- Das Foto bleibt unverändert, auch seine Lage.
+- Im Expertenmodus stehen dieselben Knöpfe im Reiter **Original** über jeder Seite.
+- Vor dem Lesen: kleines Seitenbild antippen, dann **Foto teilen** oder **Foto speichern**.
+- Am PC gibt es je nach Browser nur **Foto speichern**.
+
 ## Meine Stücke: Werke, Sätze, Übeabschnitte
 
 1. Jedes Werk hat eine Zeile. **›** klappt auf: Sätze und darunter deine Übeabschnitte.

@@ -53,9 +53,16 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 
 1. Jedes Werk hat eine Zeile. **›** klappt auf: Sätze und darunter deine Übeabschnitte.
 2. Stücke mit gleichem Titel stehen von selbst zusammen, der Untertitel ist der Satz. Ändern: **⋯ → Gehört zu welchem Werk?**
-3. **Übehinweis** (freiwillig): **+ Hinweis** beim Satz, oder **⋯ → Name und Übehinweis** beim Abschnitt, zum Beispiel „Läufe sauber“. Mit Tastatur oder Mikrofon. Er steht auch beim Üben oben.
+3. **Übehinweis** (freiwillig): **+ Hinweis** beim Satz, oder **⋯ → Name und Übehinweis** beim Abschnitt, zum Beispiel „Läufe sauber“. Mit Tastatur oder Mikrofon. Er steht auch beim Üben oben. Gibt es schon Abschnitte, wählst du unter **Gilt für**, wozu er gehört. Ein Tipp auf den Hinweis ändert ihn.
 4. **Archivieren**: **⋯ → Abschnitt archivieren** oder **Stück archivieren**. Nichts wird gelöscht. Abschnitte holst du beim Satz unter **Archiv** zurück, Stücke unter der Liste bei **Archivierte Stücke**.
 5. **Umbenennen**: Stück öffnen und oben auf den Titel tippen.
+
+**Weitere Seite zu einem Stück:**
+
+1. Unter **Stücke** das Stück aufklappen und **Foto dazu** antippen. Die Kamera öffnet sich sofort. Für vorhandene Bilder gibt es daneben **Galerie, PDF**. Beides steht auch im Menü des Stücks.
+2. **Fertig: 1 Seite erkennen** antippen. Titel, Komponist und Instrument werden nicht noch einmal gefragt.
+3. Die neuen Takte kommen nach ihrer Taktzahl an die richtige Stelle. Ist die Zahl nicht sicher zu lesen, fragt das Übetool danach.
+4. Danach **Takte einkreisen** oder **Alle als Übeabschnitt** antippen.
 
 ## Taktart, Tonart oder Schlüssel falsch gelesen
 

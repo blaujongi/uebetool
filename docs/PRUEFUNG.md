@@ -1,4 +1,4 @@
-# Prüfstand Version 0.53.0 (01.01.2027)
+# Prüfstand Version 0.54.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,13 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.54.0
+
+- **Foto dazu** am geöffneten Stück: öffnet die Kamera, daneben Galerie und PDF. Die Seite wird nach ihren Taktzahlen davor, dazwischen oder dahinter eingeordnet. Abschnitte, Aufnahmen, Stiftnotizen, Tonart und Taktart des Stücks bleiben. Geprüft mit Testnoten und nachgestellter Erkennung in vier Größen, nicht mit einem echten zweiten Foto.
+- Nachfrage nur bei unsicherer Taktzahl oder wenn Takte schon im Stück stehen. Wartende Seiten eines anderen Stücks bleiben erhalten.
+- Gleicher Titel mit fast gleichem Komponistennamen ist ein Werk. Die Schreibweise lässt sich mit einem Tipp vereinheitlichen.
+- Übehinweis: Auswahl, ob er für das ganze Stück oder einen Abschnitt gilt.
 
 ## Neu in 0.53.0
 

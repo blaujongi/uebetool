@@ -1,4 +1,4 @@
-# Prüfstand Version 0.42.1 (30.12.2026)
+# Prüfstand Version 0.43.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,10 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.43.0
+
+- Metronom: **Im Takt tippen** (vorher „Tempo tippen“) macht den ganzen Bildschirm zur Tippfläche, ohne andere Einstellungen. Tempo aus bis zu zwölf Schlägen, Pausen und Tempowechsel werden erkannt (`tests/unit/tippen.test.mjs`, `tests/e2e/tippen.mjs`).
 
 ## Neu in 0.42.1
 

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.48.0 (01.01.2027)
+# Prüfstand Version 0.48.1 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,10 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.48.1
+
+- Fehler behoben (seit 0.46.0): In „Meine Stücke“ rutschten die Übeabschnitte unten aus ihren Kacheln. Ursache war ein doppelt vergebener Name im Aussehen, das Metronom hatte ihn mitbenutzt (`tests/e2e/werke.mjs`).
 
 ## Neu in 0.48.0
 

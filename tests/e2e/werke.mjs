@@ -1,0 +1,8 @@
+// „Meine Stücke“: nichts rutscht aus seiner Zeile. node tests/e2e/werke.mjs
+import { chromium } from 'playwright-core'; import { spawn } from 'node:child_process';
+const srv = spawn('node', ['tools/serve.mjs', 'app', '9396']); await new Promise((r) => setTimeout(r, 400)); let bad = 0; const ok = (x, t) => { console.log(x ? 'ok ' : '!! ', t); if (!x) bad++; }; const url = 'http://localhost:9396/';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+await Promise.all([[384, 754], [975, 1390]].map(async ([w, h]) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); const p = await c.newPage(); await p.goto(url);
+  await p.evaluate(async () => { const D = await import('/js/data.js'); for (const t of ['Eins', 'Zwei', 'Drei']) { const a = await D.demoPiece(); a.score.title = t; a.sections = [{ id: 'q' + t, name: 'x', from: 0, to: 1, set: {}, used: 1 }]; await D.savePiece(a); } }); await p.goto(url + '#/stuecke'); await p.reload(); await p.locator('.teil.abschnitt').first().waitFor(); await p.screenshot({ path: `/tmp/s/we-${w}.png` });
+  ok(await p.locator('.list.stuecke>li').evaluateAll((l) => l.length === 3 && l.every((e) => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll('*')].every((x) => { const q = x.getBoundingClientRect(); return !q.width || q.bottom <= r.bottom + 1; }); })), `${w}: Abschnitte bleiben in ihrer Kachel`); await c.close(); }));
+console.log(bad ? `${bad} Fehler` : 'alles in Ordnung'); await b.close(); srv.kill(); process.exit(bad ? 1 : 0);

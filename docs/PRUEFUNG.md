@@ -1,4 +1,4 @@
-# Prüfstand Version 0.47.0 (01.01.2027)
+# Prüfstand Version 0.48.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.48.0
+
+- Metronom: Der Knopf **Vollbild** (vorher „Groß“) ist so groß wie **Im Takt tippen** und **Aufnehmen**.
+- Im Vollbild sind alle Ansichten wählbar und mischbar: Zahl, Schläge, Unterteilung, Laufbalken, Blitz, Klick, Vibration, im Expertenmodus Kameralicht. Die Wahl bleibt gemerkt (`tests/e2e/vollbild.mjs`, 360×640 bis 1560×780).
 
 ## Neu in 0.47.0
 

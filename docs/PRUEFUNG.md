@@ -1,4 +1,4 @@
-# Prüfstand Version 0.45.0 (01.01.2027)
+# Prüfstand Version 0.46.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.46.0
+
+- Metronom im Vordergrund: farbige Fläche, Einstellungen ruhig darunter. Temporegler bleibt auch bei aufgeklappten Einstellungen sichtbar (Ausnahme: laufende Sprünge, dort steht an der Stelle der Weiter-Knopf).
+- Nach dem Start und im Querformat auf Handy und Tablet nur das Metronom, groß. **Einstellungen zeigen** holt sie zurück. Abschaltbar für den Lauf.
+- Wahlweise Unterteilung als Bild unter jedem Schlag, der laufende Teil leuchtet (`tests/e2e/vorn.mjs`, 360×640 bis 1560×780).
 
 ## Neu in 0.45.0
 

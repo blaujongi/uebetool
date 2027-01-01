@@ -479,9 +479,10 @@ Die Rangliste zeigt, was bei dir am besten funktioniert, nicht was allgemein am 
 
 1. Reiter **Bearbeiten**. Mit dem **Stift** direkt einkreisen, mit dem **Finger** vorher auf **Einkreisen** tippen.
 2. Gewählt wird alles im Kreis: Noten, Pausen, Bögen, Dynamik, Gabeln, Texte, Tempo, Klammern, Wiederholungen, Wechsel von Taktart, Tonart und Schlüssel, Stiftnotizen.
-3. **Löschen** entfernt es. Gelöschte Noten werden zu Pausen, damit der Takt stimmt; **Samt Lücke entfernen** rückt den Rest auf. **Nur Zeichen löschen** lässt die Töne stehen.
-4. Mehrere Noten zusammen: höher, tiefer, Oktave, Vorzeichen, Notenwert, Artikulation, Bindebogen.
-5. Überschrift, Komponist, Tempo und Texte antippen, dann **Bearbeiten**. **Rückgängig** nimmt jeden Schritt zurück.
+3. **Als Übeabschnitt speichern** merkt die Stelle zum Üben. Der Name kommt aus den Taktzahlen, zum Beispiel **Takt 66–76**. Gefragt wird nur, was du dort üben willst. Das Feld darf leer bleiben. Geht die Auswahl mitten durch einen Takt, wählst du **Ganze Takte** oder **Nur die gewählten Noten**.
+4. **Löschen** entfernt die Auswahl. Gelöschte Noten werden zu Pausen, damit der Takt stimmt. Unter **Mehr löschen**: **Samt Lücke entfernen** rückt den Rest auf, **Nur Zeichen löschen** lässt die Töne stehen.
+5. Alles andere steht in Gruppen zum Aufklappen: **Tonhöhe**, **Notenwert**, **Zeichen und Bögen**, **Balken und Triolen**.
+6. Überschrift, Komponist, Tempo und Texte antippen, dann **Bearbeiten**. **Rückgängig** nimmt jeden Schritt zurück.
 
 ## Triole und Sextole
 
@@ -515,6 +516,8 @@ Die Rangliste zeigt, was bei dir am besten funktioniert, nicht was allgemein am 
 5. Später ändern: in der Stückeliste **… → Taktzahlen wie gedruckt**.
 
 ## Übeabschnitte eingeben und speichern
+
+**Aus den Noten:** unter **Bearbeiten** die Stelle einkreisen und **Als Übeabschnitt speichern** antippen. Im Reiter **Takt** geht es genauso.
 
 **Mehrere auf einmal:** gleich nach dem Fotografieren im Feld **Übeabschnitte** oder später unter **Üben → Mehrere eingeben**. Mit Komma oder neuer Zeile trennen. Darunter siehst du sofort, welche Takte gemeint sind. Anfang und Ende zählen mit.
 

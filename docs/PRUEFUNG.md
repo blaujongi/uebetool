@@ -1,4 +1,4 @@
-# Prüfstand Version 0.52.0 (01.01.2027)
+# Prüfstand Version 0.53.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.53.0
+
+- **Bearbeiten, nach dem Auswählen:** vorn stehen nur Als Übeabschnitt speichern, Löschen und Auswahl aufheben, dazu passende Vorschläge wie Sextole. Alle anderen Knöpfe stehen in Gruppen, immer nur eine ist offen. Geprüft im Testbrowser in vier Größen (Tablet hoch und quer, zwei Handys): alle früheren Funktionen erreichbar, Knöpfe ganz zu sehen.
+- **Als Übeabschnitt speichern:** Name aus den Taktzahlen, Frage nach dem Übeschwerpunkt (freiwillig), ganze Takte oder genau die gewählten Noten, kein doppelter Abschnitt bei gleichen Takten.
 
 ## Neu in 0.52.0
 

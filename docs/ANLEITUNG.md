@@ -78,6 +78,14 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 5. **Doppelte Takte:** Beim Hinweis **Vergleichen** antippen, beide Fassungen ansehen und eine behalten oder **Beide behalten**. Übeabschnitte wandern zur Fassung, die bleibt.
 6. **Löschen** nimmt einen Teil heraus, **Rückgängig** holt ihn zurück. Das Originalfoto bleibt gespeichert.
 
+## Originalfoto neben den Noten
+
+1. Unter **Bearbeiten** auf **Original** tippen. Bei unsicher gelesenen Stellen öffnet **Nächste prüfen** dasselbe Fenster.
+2. **Fenster verschieben:** an der blauen Kopfzeile ziehen. Es bleibt dort, auch bei der nächsten Stelle. Die Noten rücken so, dass der Takt frei liegt.
+3. **Bild verschieben:** im Foto mit einem Finger ziehen, mit zwei Fingern vergrößern. PC: ziehen und Mausrad.
+4. **Gleichzeitig ändern:** Das Fenster bleibt offen. Tippst du eine andere Note an, zeigt das Foto diese Stelle.
+5. **Stimmt so** bestätigt die Stelle, **Nächste prüfen** geht weiter, **✕** schließt.
+
 ## Vergrößern beim Einkreisen
 
 - **Tablet und Handy:** mit zwei Fingern auseinanderziehen, mit zwei Fingern verschieben. Ein Finger oder der Stift kreist ein.

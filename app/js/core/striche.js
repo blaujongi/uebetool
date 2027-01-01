@@ -9,6 +9,13 @@ export function falseBars(score) {
   const C = contexts(score, score.parts[0]); const out = []; for (let i = 0; i < score.measures.length - 1; i++) { const [m, n] = [score.measures[i], score.measures[i + 1]]; if (m.pickup || m.irr || n.irr || m.re || n.rs || m.bar || n.time || n.mark || n.page || n.teil || C[i].time.b < 5) continue; if (around(score, i).fits) out.push(i++); } return out;
 }
 /**
+ * Wie falseBars, aber eine Länge darf ungenau gelesen sein (ein Punkt zu viel). Nur wenn die Teilung zu schon gestrichelten Linien derselben Taktart passt, etwa 4+3
+ */
+export function nearBars(score) {
+  const C = contexts(score, score.parts[0]); const M = score.measures; const D = new Map(); M.forEach((m, i) => { if (m.dash?.length === 1) { const k = `${C[i].time.b}/${C[i].time.bt}|${m.dash[0]}`; D.set(k, (D.get(k) || 0) + 1); } }); const sure = new Set(falseBars(score)); const out = [];
+  for (let i = 0; i < M.length - 1; i++) { const [m, n] = [M[i], M[i + 1]]; if (sure.has(i) || sure.has(i - 1) || sure.has(i + 1) || m.pickup || m.irr || n.irr || m.re || n.rs || m.bar || m.dash || n.dash || n.time || n.mark || n.page || n.teil || C[i].time.b < 5) continue; const A = own(score, i); const B = own(score, i + 1); if (A.full || B.full) continue; const beat = (PPQ * 4) / C[i].time.bt; if ([...D].some(([k, z]) => { const [t, x] = k.split('|'); return z > 1 && t === `${C[i].time.b}/${C[i].time.bt}` && Math.abs(A.t - x) <= 0.6 * beat && Math.abs(B.t - (A.bar - x)) <= 0.6 * beat; })) out.push(i++); } return out;
+}
+/**
  * In den Takten a bis b (ausschließlich) sind n Takte zu viel gezählt: Welche Striche zerschneiden dort einen Takt? Liste oder null, wenn es nicht aufgeht.
  * Ungenau gelesene Längen zählen mit, wenn die Teilung zu den sicheren passt (meist 4+3). n fehlt: alle, die passen.
  */

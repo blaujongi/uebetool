@@ -1,4 +1,4 @@
-# Prüfstand Version 0.55.0 (01.01.2027)
+# Prüfstand Version 0.55.1 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.55.1
+
+- Originalfoto als verschiebbares Fenster neben den Noten: kein Abdunkeln, der Takt bleibt frei, Ändern bei offenem Bild, zwei Finger vergrößern (`tests/e2e/bildfenster.mjs`, vier Bildschirmgrößen). Auf sehr kleinen Handys (360 × 640) ist neben dem Fenster nur etwa eine Notenzeile zu sehen.
+- Gestrichelte Linien werden auch angeboten, wenn eine Notenlänge daneben ungenau gelesen ist. Der Titel zeigt nach dem Zusammenfassen den richtigen letzten Takt.
 
 ## Neu in 0.55.0
 

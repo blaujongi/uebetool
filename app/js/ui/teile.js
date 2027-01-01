@@ -18,7 +18,7 @@ async function compare(piece, x) {
 }
 /** Alle Teile mit Foto, Taktzahlen, Verschieben und Verbinden */
 export async function partsDialog(piece, save, after) {
-  const urls = new Map(); const undo = []; const list = h('div.teilliste'); const foot = h('div.act'); const s = () => piece.score; let changed = false;
+  const urls = new Map(); const undo = []; const list = h('div.teilliste'); const foot = h('div.act'); list.addEventListener('touchmove', (e) => { if (e.cancelable && e.target.closest('.tgriff')) e.preventDefault(); }, { passive: false }); const s = () => piece.score; let changed = false;
   const act = (f) => { const old = copy(piece); if (f() === false) return; undo.push(old); changed = true; save(); draw(); };
   const photo = (i) => { const id = piece.pages[i]; const b = h('button.teilfoto', { 'aria-label': 'Foto groß ansehen' }); const show = (u) => { b.append(h('img', { src: u, alt: '' })); b.onclick = () => dialog('Foto', (c) => [h('img.look', { src: u, alt: 'Originalfoto' }), h('div.act', h('button.pri', { onclick: () => c() }, 'Schließen'))]); }; if (!id) return null; if (urls.has(id)) show(urls.get(id)); else getBlob(id).then((x) => { if (!x) return; const u = URL.createObjectURL(x); urls.set(id, u); show(u); }); return b; };
   const join = async (k) => { const why = seamError(s(), k); if (why && !await dialog('Passt das zusammen?', (c) => [h('p', why), h('p.small.mut', 'Stimmt eine Zahl nicht, trage sie beim Teil ein.'), h('div.act', h('button', { onclick: () => c(true) }, 'Trotzdem verbinden'), h('button.pri', { onclick: () => c(false) }, 'Getrennt lassen'))])) return; act(() => joinPart(s(), k)); toast('Nahtlos verbunden.'); };

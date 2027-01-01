@@ -8,6 +8,8 @@ export const KLICKS = [
 ];
 export const klickName = (k) => (KLICKS.find((x) => x[0] === k) || KLICKS[0])[1].replace('\u00ad', '');
 const pic = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'klangbild'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', d); s.append(p); return s; };
+/** Bild eines Klangs */
+export const klickPic = (k) => pic((KLICKS.find((x) => x[0] === k) || KLICKS[0])[2]);
 /** Vorspielen: betonter Schlag und zwei einfache, wie später im Metronom */
 export async function hearKlick(k, ueben = false) { const play = ueben ? (k2, t, lv) => hit(k2, t, { strong: lv === 3 }) : click; await audio(); await loadHits(); const t = A.ctx.currentTime + 0.06; hearKlick.on?.forEach((v) => v.stop()); hearKlick.on = [play(k, t, 3), play(k, t + 0.42, 2), play(k, t + 0.84, 2)]; }
 const one = ([k, name, d], now, on) => { const t = tile(name, pic(d), k === now, () => on(k)); t.setAttribute('aria-label', klickName(k)); return t; };

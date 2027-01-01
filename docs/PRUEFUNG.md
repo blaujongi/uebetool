@@ -1,4 +1,4 @@
-# Prüfstand Version 0.43.0 (01.01.2027)
+# Prüfstand Version 0.44.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.44.0
+
+- Metronom am Handy auf einer Seite: Tempo, Takt, Unterteilung, Klang und Zusätze als Zeile mit der jetzigen Wahl, Antippen klappt auf, immer nur ein Punkt. Übezeit und Ansporn größer. Große Bildschirme zeigen weiter alles offen (`tests/e2e/einseite.mjs`, 360×640 bis 1560×780).
+- Grenze: Auf sehr kleinen Bildschirmen und bei Sprüngen wird bei aufgeklapptem Tempo noch gescrollt.
 
 ## Neu in 0.43.0
 

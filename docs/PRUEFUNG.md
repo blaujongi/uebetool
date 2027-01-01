@@ -1,4 +1,4 @@
-# Prüfstand Version 0.46.0 (01.01.2027)
+# Prüfstand Version 0.47.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.47.0
+
+- Metronom am Handy: Auf den Kacheln steht die Überschrift groß und fett, die Auswahl klein darunter, zwei Reihen statt einer.
+- Der Ansporn mit Fortschrittsbalken steht in einem eigenen, hellgrünen Feld unter dem Metronom. Ist am Handy eine Kachel offen, ist das Feld ausgeblendet (`tests/e2e/einseite.mjs`, `tests/e2e/vorn.mjs`).
 
 ## Neu in 0.46.0
 

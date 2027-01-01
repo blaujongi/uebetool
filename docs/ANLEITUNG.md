@@ -115,6 +115,14 @@ Beginnt der Abschnitt mitten im Takt, zählt das Übetool einen Takt vor und dan
 4. Bleibt das Lesen stehen, setzt das Übetool von selbst nach der letzten fertigen Zeile neu an. Hängt dieselbe Stelle mehrmals, wird sie ausgelassen und in den Noten markiert.
 5. Schließt Android das Übetool, geht es beim nächsten Öffnen von selbst weiter. **Anhalten** beendet das Lesen, deine Seiten bleiben gespeichert.
 
+## Seite liegt quer oder auf dem Kopf
+
+- Nach dem Fotografieren prüft das Übetool die Lage und dreht die Seite, wenn nötig. Es steht dann dabei: **… ist jetzt gedreht**.
+- Du siehst vor dem Lesen das ganze Blatt. Steht es falsch, tippe auf **Drehen**. Jeder Tipp dreht um ein Viertel weiter.
+- Meldung **Keine Notenzeilen gefunden**: zuerst die Lage ansehen, dann **Drehen** und noch einmal **Fertig** antippen.
+- Meldung **Am rechten Rand sind Notenzeilen abgeschnitten**: mit mehr Abstand neu fotografieren, sonst fehlen dort Noten.
+- Seiten, die noch aus einer älteren Version warten, werden beim nächsten Öffnen ebenfalls geprüft.
+
 ## Zwei Seiten auf einem Foto
 
 - Alle Seiten stehen im Fenster in einer Reihe, seitlich schieben zeigt die übrigen.

@@ -616,3 +616,7 @@ svg path.glinie{stroke:#1c2427;stroke-width:1.2;stroke-dasharray:4 3.4;fill:none
 .gelesen{margin-top:12px}.gelesen+div{margin-top:8px}
 /* 0.51.1 Originalfoto herausgeben */
 .fotoweg{margin:0 0 10px}.fotoweg button{min-height:44px}.fotoblatt{margin:12px 0 0}.fotokopf{max-width:520px;margin:0 auto}
+/* 0.52.0 Lage der Seite: ganzes Blatt zeigen, Drehen mit einem Tipp */
+.blattkarte{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}.blattkarte .col{gap:6px}.blattkarte .shot img{object-fit:contain;background:#eee}.dreh{min-height:44px;justify-content:center}.dreh.laeuft svg{animation:drehen .6s linear infinite}@keyframes drehen{to{transform:rotate(360deg)}}.look+.dreh{width:100%;margin-bottom:8px}
+.eine .blattkarte{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}.eine .shot{width:auto;max-width:100%}.eine .shot img{width:auto;max-width:100%;height:min(38dvh,480px)}.eine .blattkarte .col{flex:1 1 104px}.eine .dreh{min-height:56px;font-weight:700}.reihe:not(.eine) .shot{width:150px}.reihe:not(.eine) .shot img{height:190px}
+@media (max-width:480px){.eine .shot img{height:30dvh}.reihe:not(.eine) .shot{width:118px}.reihe:not(.eine) .shot img{height:140px}}@media (max-height:480px){.eine .shot img{height:40dvh}.reihe:not(.eine) .shot img{height:84px}}

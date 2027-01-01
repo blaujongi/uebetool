@@ -1,4 +1,4 @@
-# Prüfstand Version 0.51.1 (01.01.2027)
+# Prüfstand Version 0.52.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,13 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.52.0
+
+- Lage der Seite: Quer oder auf dem Kopf fotografierte Blätter werden vor dem Lesen gedreht (Richtung der Notenlinien, dann Schlüssel und Vorzeichen am Zeilenanfang). Im Testbrowser geprüft mit Blättern im Violin- und Bassschlüssel sowie mit echten Fotos, jeweils in allen vier Lagen, auch mit dunklem Rand, Lichtfleck und schiefer Kamera.
+- EXIF-Lage 3, 6 und 8: wird genau einmal angewendet. Ein falsches Kennzeichen gleicht die Erkennung aus.
+- **Drehen** an jeder Seite, auch bei Seiten, die schon vor dem Update aufgenommen wurden. Hinweis, wenn Notenzeilen am Bildrand abgeschnitten sind.
+- Offen: andere Schlüssel (Alt, Tenor, Schlagzeug), Handschrift und einzelne Zeilen sind nicht eigens geprüft. Dort hilft **Drehen**.
 
 ## Neu in 0.51.1
 

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.54.1 (01.01.2027)
+# Prüfstand Version 0.55.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.55.0
+
+- Fotos eines Stücks bleiben eigene Teile: verschieben, Taktzahlen kontrollieren, verbinden, trennen, löschen, doppelte Takte vergleichen (`tests/e2e/teile.mjs`, vier Bildschirmgrößen).
+- Gedruckte Taktzahlen auf grauem oder schattigem Papier. Bisher blieb das Papier grau und die Zahlen wurden nicht gelesen. An zwei echten Fotos mit 7/4-Takten und gestrichelten Linien geprüft: 21 und 57 gelesene Abschnitte werden richtig zu 14 und 35 Takten.
+- Vergrößern mit zwei Fingern beim Einkreisen, in Bearbeiten und Üben. Im Testbrowser mit nachgestellten Fingern geprüft, nicht am Gerät.
 
 ## Neu in 0.54.1
 

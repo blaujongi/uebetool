@@ -1,10 +1,7 @@
 // Gedruckte Abschnittszeichen (Studierziffern, Buchstaben) über den Notenzeilen finden: im Rahmen, im Kreis oder als frei stehender Großbuchstabe
+import { paperWhite, toCanvas } from './papier.js';
 /** Dunkle Bildpunkte eines Ausschnitts (1 = dunkel) */
-export function ink(bmp, x, y, w, h) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bmp, x, y, w, h, 0, 0, w, h); const a = g.getImageData(0, 0, w, h).data; const L = new Uint8Array(w * h); const hist = new Uint32Array(256);
-  for (let i = 0; i < L.length; i++) { L[i] = (a[i * 4] * 77 + a[i * 4 + 1] * 151 + a[i * 4 + 2] * 28) >> 8; hist[L[i]]++; } let n = 0; let paper = 255; for (let v = 255; v >= 0; v--) { n += hist[v]; if (n > L.length * 0.3) { paper = v; break; } }
-  const cut = paper * 0.62; const D = new Uint8Array(w * h); for (let i = 0; i < L.length; i++) D[i] = L[i] < cut ? 1 : 0; return D;
-}
+export function ink(bmp, x, y, w, h, u = 12) { const { L } = paperWhite(bmp, x, y, w, h, 1, u); const D = new Uint8Array(w * h); for (let i = 0; i < L.length; i++) D[i] = L[i] < 175 ? 1 : 0; return D; }
 /** Rechteckige Rahmen in einem Schwarzweißbild; u: Abstand zweier Notenlinien. Liefert [{ x, y, w, h }] */
 export function frames(D, W, H, u) {
   const t = Math.max(1, Math.round(u / 11)); const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && D[y * W + x]; const near = (x, y, dx, dy) => { for (let j = -dy; j <= dy; j++) for (let i = -dx; i <= dx; i++) if (at(x + i, y + j)) return true; return false; };
@@ -26,7 +23,7 @@ export function blobs(D, W, H, min) {
 const ring = (D, W, b) => { let hit = 0; const N = 48; for (let i = 0; i < N; i++) { const f = (i / N) * 2 * Math.PI; let ok = false; for (let r = 0.86; r <= 1.001 && !ok; r += 0.02) { const x = Math.round(b.x + (b.w - 1) * (0.5 + 0.5 * r * Math.cos(f))); const y = Math.round(b.y + (b.h - 1) * (0.5 + 0.5 * r * Math.sin(f))); ok = !!D[y * W + x]; } if (ok) hit++; } return hit >= N * 0.94; };
 /** Kandidaten über einer Notenzeile [x, y, unit], in Bildpunkten der Seite */
 export function candidates(bmp, [x, y, u], above = 0) {
-  const X = Math.max(0, Math.round(x - 3 * u)); const Y = Math.max(0, Math.round(Math.max(y - 9 * u, above))); const W = bmp.width - X; const H = Math.round(y + 2.3 * u) - Y; const free = Math.round(y - 0.7 * u) - Y; if (H < 2 * u || W < 9 * u) return []; const D = ink(bmp, X, Y, W, H);
+  const X = Math.max(0, Math.round(x - 3 * u)); const Y = Math.max(0, Math.round(Math.max(y - 9 * u, above))); const W = bmp.width - X; const H = Math.round(y + 2.3 * u) - Y; const free = Math.round(y - 0.7 * u) - Y; if (H < 2 * u || W < 9 * u) return []; const D = ink(bmp, X, Y, W, H, u);
   const put = (b, kind) => ({ x: b.x + X, y: b.y + Y, w: b.w, h: b.h, kind, u }); const F = frames(D, W, H, u).filter((b) => b.y < y - Y - 1.2 * u); const inF = (b) => F.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y); const B = blobs(D, W, H, 0.5 * u).filter((b) => !inF(b)); const C = B.filter((b) => b.w >= 2 * u && b.w <= 5.5 * u && b.h >= 2 * u && b.h <= 5.5 * u && Math.abs(b.w - b.h) < 0.35 * Math.max(b.w, b.h) && ring(D, W, b));
   const alone = (b) => !B.some((o) => o !== b && o.x < b.x + b.w + 1.4 * u && o.x + o.w > b.x - 1.4 * u && o.y < b.y + b.h && o.y + o.h > b.y);
   const A = B.filter((b) => b.h >= 1.25 * u && b.h <= 3.6 * u && b.w >= 0.3 * u && b.w <= 3.8 * u && b.y + b.h < free && !C.includes(b) && alone(b) && b.n > 0.12 * b.w * b.h);
@@ -34,9 +31,9 @@ export function candidates(bmp, [x, y, u], above = 0) {
 }
 /** Inhalt eines Kandidaten für die Texterkennung freistellen; signs: Zahl der Zeichen darin (fette Einzelbuchstaben liest Tesseract sonst doppelt) */
 function crop(bmp, c) {
-  const e = c.kind === 'rahmen' ? 0.3 * c.u : c.kind === 'kreis' ? 0.14 * c.w : -0.15 * c.u; const x = Math.round(c.x + e); const y = Math.round(c.y + e); const w = Math.round(c.w - 2 * e); const h = Math.round(c.h - 2 * e); if (w < 4 || h < 4) return null; const D = ink(bmp, x, y, w, h);
+  const e = c.kind === 'rahmen' ? 0.3 * c.u : c.kind === 'kreis' ? 0.14 * c.w : -0.15 * c.u; const x = Math.round(c.x + e); const y = Math.round(c.y + e); const w = Math.round(c.w - 2 * e); const h = Math.round(c.h - 2 * e); if (w < 4 || h < 4) return null; const D = ink(bmp, x, y, w, h, c.u);
   const B = blobs(D, w, h, 0.45 * c.u).filter((b) => c.kind === 'frei' || b.h > 0.6 * c.u); if (!B.length) return null; const x0 = Math.min(...B.map((b) => b.x)); const x1 = Math.max(...B.map((b) => b.x + b.w)); const y0 = Math.min(...B.map((b) => b.y)); const y1 = Math.max(...B.map((b) => b.y + b.h)); if (y1 - y0 < 0.7 * c.u) return null;
-  const k = Math.min(6, 44 / (y1 - y0)); const o = document.createElement('canvas'); o.width = Math.round((x1 - x0) * k) + 60; o.height = Math.round((y1 - y0) * k) + 60; const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.imageSmoothingQuality = 'high'; g.filter = 'grayscale(1) contrast(1.3)'; g.drawImage(bmp, x + x0, y + y0, x1 - x0, y1 - y0, 30, 30, o.width - 60, o.height - 60); o.signs = B.filter((b) => b.h > 0.5 * (y1 - y0)).length; return o;
+  const k = Math.min(6, 44 / (y1 - y0)); const P = paperWhite(bmp, x + x0, y + y0, x1 - x0, y1 - y0, k, 9 * c.u); const o = toCanvas(P.L, P.W, P.H, 30); o.signs = B.filter((b) => b.h > 0.5 * (y1 - y0)).length; return o;
 }
 const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; const after = (t) => (/^\d+$/.test(t) ? String(+t + 1) : t.length > 1 && t[0] === t[1] ? AZ[AZ.indexOf(t[0]) + 1]?.repeat(t.length) : t === 'Z' ? 'AA' : AZ[AZ.indexOf(t) + 1]); const follows = (a, b) => { const n = after(a); return b === n || (b.length === 1 && b === after(n || '')); };
 /**

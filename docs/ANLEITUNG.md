@@ -61,9 +61,28 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 
 1. Unter **Stücke** das Stück aufklappen und **Foto dazu** antippen. Die Kamera öffnet sich sofort. Für vorhandene Bilder gibt es daneben **Galerie, PDF**. Beides steht auch im Menü des Stücks.
 2. **Fertig: 1 Seite erkennen** antippen. Titel, Komponist und Instrument werden nicht noch einmal gefragt.
-3. Die neuen Takte kommen nach ihrer Taktzahl an die richtige Stelle. Ist die Zahl nicht sicher zu lesen, fragt das Übetool danach.
+3. Das Foto wird ein eigener Teil und steht nach seiner Taktzahl an der richtigen Stelle. Ist die Zahl nicht sicher zu lesen, fragt das Übetool danach.
 4. Danach **Takte einkreisen**, **Takte eingeben** (von, bis) oder **Alle** antippen. **Takte eingeben** steht auch sonst unter **Bearbeiten**, am Handy im Reiter **Takt**.
-5. Stehen die Seiten in falscher Reihenfolge, erscheint **Seiten ordnen**. Noten und Übeabschnitte bleiben, **Rückgängig** holt den alten Stand zurück.
+5. Stehen die Seiten in falscher Reihenfolge, erscheint **Fotos ordnen**. Noten und Übeabschnitte bleiben, **Rückgängig** holt den alten Stand zurück.
+
+## Mehrere Fotos in einem Stück: Teile
+
+- Jedes Foto bleibt ein eigener Teil mit eigener Überschrift, zum Beispiel „Teil 2 · Takt 41–75“. Nichts wird von selbst nahtlos aneinandergehängt.
+- Gedruckte Taktzahlen am Zeilenanfang und Zahlen im Kasten bestimmen die Zählung. Gestrichelte Linien im Takt erkennt das Übetool daran, dass sonst zu viele Takte entstehen.
+- War eine Zahl nicht lesbar, fragt das Übetool nach dem ersten und dem letzten Takt des Fotos. Ohne Eingabe steht „Zahlen unsicher“ dabei.
+
+1. **Teile öffnen:** unter **Bearbeiten** auf die grüne Zeile über einem Teil tippen oder unter **Stücke** auf **Teile (3)**.
+2. **Verschieben:** am Griff ≡ ziehen oder ▲ ▼ antippen.
+3. **Taktzahlen:** ersten und letzten gedruckten Takt eintragen. Sind zu viele Takte gelesen, nennt das Übetool die Zahl und bietet an, gestrichelte Linien zusammenzufassen.
+4. **Nahtlos an Teil 1:** verbindet zwei Fotos. Passen Taktzahlen oder Abschnittszeichen nicht, wird vorher gefragt. **Fotos trennen** macht es rückgängig.
+5. **Doppelte Takte:** Beim Hinweis **Vergleichen** antippen, beide Fassungen ansehen und eine behalten oder **Beide behalten**. Übeabschnitte wandern zur Fassung, die bleibt.
+6. **Löschen** nimmt einen Teil heraus, **Rückgängig** holt ihn zurück. Das Originalfoto bleibt gespeichert.
+
+## Vergrößern beim Einkreisen
+
+- **Tablet und Handy:** mit zwei Fingern auseinanderziehen, mit zwei Fingern verschieben. Ein Finger oder der Stift kreist ein.
+- **PC:** Strg halten und das Mausrad drehen.
+- **220 % ✕** oben rechts zeigt wieder die ganze Seite. Es geht unter **Bearbeiten** und unter **Üben** bei **Takte wählen**.
 
 ## Taktart, Tonart oder Schlüssel falsch gelesen
 

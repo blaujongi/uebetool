@@ -6,7 +6,16 @@ const NEAR = 2; const own = (score, mi) => { const bar = timeTicks(contexts(scor
 export function around(score, mi) { const A = own(score, mi); const B = own(score, mi + 1); let { t: a } = A; let { t: b } = B; if (A.full && !B.full) a = Math.max(0, A.bar - b); if (B.full && !A.full) b = Math.max(0, A.bar - a); if (A.full && B.full) a = b = 0; return { a, b, bar: A.bar, whole: A.full && B.full, fits: Math.abs(a + b - A.bar) <= NEAR && a > NEAR && b > NEAR && !(A.full || B.full) }; }
 /** Striche, die einen Takt der geltenden Taktart zerschneiden: beide Nachbartakte sind zu kurz und gehen zusammen genau auf */
 export function falseBars(score) {
-  const C = contexts(score, score.parts[0]); const out = []; for (let i = 0; i < score.measures.length - 1; i++) { const [m, n] = [score.measures[i], score.measures[i + 1]]; if (m.pickup || m.irr || n.irr || m.re || n.rs || m.bar || n.time || n.mark || C[i].time.b < 5) continue; if (around(score, i).fits) out.push(i++); } return out;
+  const C = contexts(score, score.parts[0]); const out = []; for (let i = 0; i < score.measures.length - 1; i++) { const [m, n] = [score.measures[i], score.measures[i + 1]]; if (m.pickup || m.irr || n.irr || m.re || n.rs || m.bar || n.time || n.mark || n.page || n.teil || C[i].time.b < 5) continue; if (around(score, i).fits) out.push(i++); } return out;
+}
+/**
+ * In den Takten a bis b (ausschließlich) sind n Takte zu viel gezählt: Welche Striche zerschneiden dort einen Takt? Liste oder null, wenn es nicht aufgeht.
+ * Ungenau gelesene Längen zählen mit, wenn die Teilung zu den sicheren passt (meist 4+3). n fehlt: alle, die passen.
+ */
+export function halves(score, a, b, n = null) {
+  const M = score.measures; const all = falseBars(score); const L = all.filter((i) => i >= a && i + 1 < b); if (L.length === n) return L; const V = new Map(); for (const i of all) { const r = around(score, i); const k = `${r.a}|${r.b}`; V.set(k, (V.get(k) || 0) + 1); } const top = [...V].sort((x, y) => y[1] - x[1])[0]; const out = []; const C = contexts(score, score.parts[0]);
+  if (top) { const [x, y] = top[0].split('|').map(Number); const beat = PPQ * 0.6; for (let i = a; i < b - 1; i++) { const q = M[i + 1]; if (q.page || q.teil || q.time || q.mark || C[i].time.b < 5) continue; const r = around(score, i); if (L.includes(i) || (!r.whole && Math.abs(own(score, i).t - x) <= beat && Math.abs(own(score, i + 1).t - y) <= beat)) out.push(i++); } } if (n === null || out.length === n) return n === null && !top ? [] : out;
+  if (b - a === 2 * n && !M.slice(a + 1, b).some((m, i) => (i % 2 ? 0 : m.time || m.mark || m.page))) return Array.from({ length: n }, (_, i) => a + 2 * i); return null;
 }
 /** Zählzeiten der Teile, „4+3“; leer, wenn die Teile nicht auf Zählzeiten fallen */
 const partsOf = (dash, time) => { const beat = (PPQ * 4) / time.bt; const P = [0, ...dash, beat * time.b]; const g = P.slice(1).map((x, i) => (x - P[i]) / beat); return g.every((x) => x > 0.9 && Math.abs(x - Math.round(x)) < 0.01) ? groupText(g.map(Math.round)) : ''; };
@@ -37,6 +46,11 @@ export function joinBars(score, mi, dash = false) {
   // Eigene Taktart im rechten Teil: 4/4 und 3/4 werden 7/4, danach geht es mit der alten weiter
   if (n.time && !(ta.b === tb.b && ta.bt === tb.bt)) { const bt = Math.max(ta.bt, tb.bt); const beats = (a + b) / ((PPQ * 4) / bt); if (Math.abs(beats - Math.round(beats)) < 0.01) { m.time = { b: Math.round(beats), bt }; if (next && !next.time) next.time = { ...tb }; } }
   const D = [...(m.dash || []), ...(dash && !whole ? [a] : []), ...(n.dash || []).map((x) => x + a)]; if (D.length) m.dash = D; else delete m.dash; delete m.gb; delete m.grp; M.splice(mi + 1, 1); regroup(score, mi); renumber(score); return move;
+}
+/** Striche hinter den Takten list im ganzen Stück entfernen (bleiben gestrichelt); Übeabschnitte, Übestelle und Stiftzeichen wandern mit */
+export function joinAt(piece, list) {
+  const s = piece.score; const ids = s.measures.map((m) => m.id); const moves = []; for (const mi of [...list].sort((a, b) => b - a)) { const r = joinBars(s, mi, true); if (typeof r === 'string') continue; moves.push(r); for (const k of piece.ink?.score || []) { const w = r.at / (r.at + r.b || 1); if (k.m === r.from) { k.m = r.to; k.ax = w + k.ax * (1 - w); } else if (k.m === r.to) k.ax *= w; else continue; k.re = 1; } }
+  for (const r of [...piece.sections, piece.practice]) if (r && r.from >= 0 && r.to < ids.length) { const q = moveSpan(r, ids, s, moves); Object.assign(r, { from: q.from, to: q.to }); for (const k of ['fromAt', 'toAt']) if (q[k] === undefined) delete r[k]; else r[k] = q[k]; } return moves.length;
 }
 /** Aus einer Stelle mitten im Takt wieder einen Taktstrich machen. Liefert { from, to, at, back } oder einen Fehlertext */
 export function splitBar(score, mi, at) {

@@ -1,5 +1,5 @@
 // Gedruckte Taktnummern am Zeilenanfang lesen und mit der Zählung der Erkennung abgleichen (Tesseract, auf dem Gerät)
-import { textReader } from './heading.js'; import { scanMarks, settle, lineBars } from './marks.js'; import { movements, numberAt, renumber } from './core/model.js';
+import { textReader } from './heading.js'; import { paperWhite, toCanvas } from './papier.js'; import { scanMarks, settle, lineBars } from './marks.js'; import { partStarts } from './core/einfuegen.js'; import { halves, joinAt } from './core/striche.js'; import { suggestTime, takeSuggestion } from './core/angaben.js'; import { movements, numberAt, renumber } from './core/model.js';
 /**
  * starts: Index des ersten Takts jeder Notenzeile; reads: je Zeile die dort gelesenen Zahlen; pickup: Seite beginnt mit Auftakt.
  * Ergebnis { first, sure, lines: [{ line, printed }], off: Zeilen, ab denen Druck und Zählung auseinanderlaufen } oder null
@@ -16,11 +16,9 @@ export function decide(starts, reads, pickup = false) {
 }
 /** Streifen links über einer Notenzeile, vergrößert; was von unten hineinragt (Schlüssel, Hälse), wird entfernt */
 function strip(bmp, [x, y, unit]) {
-  const sx = Math.max(0, x - 2.5 * unit); const sy = Math.max(0, y - 6 * unit); const w = Math.min(bmp.width - sx, 9 * unit); const hh = y - 0.35 * unit - sy; if (hh < unit || w < unit) return null; const k = Math.min(6, 26 / unit); const c = document.createElement('canvas'); const pad = 24; c.width = Math.round(w * k) + 2 * pad; c.height = Math.round(hh * k) + 2 * pad;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, sx, sy, w, hh, pad, pad, c.width - 2 * pad, c.height - 2 * pad); const d = g.getImageData(0, 0, c.width, c.height); const a = d.data; const W = c.width; const H = c.height; let min = 255; let max = 0; const L = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) { const v = (a[i * 4] * 77 + a[i * 4 + 1] * 151 + a[i * 4 + 2] * 28) >> 8; L[i] = v; if (v < min) min = v; if (v > max) max = v; }
-  const cut = min + (max - min) * 0.72; const todo = []; const low = H - pad - 2; for (let xx = pad; xx < W - pad; xx++) for (let yy = low - 2; yy <= low + 1; yy++) if (L[yy * W + xx] < cut) todo.push(yy * W + xx);
-  while (todo.length) { const i = todo.pop(); if (L[i] >= cut) continue; L[i] = max; const xx = i % W; for (const j of [i - 1, i + 1, i - W, i + W]) if (j >= 0 && j < W * H && Math.abs((j % W) - xx) < 2 && L[j] < cut) todo.push(j); }
-  for (let i = 0; i < W * H; i++) { const v = Math.min(255, Math.max(0, ((L[i] - min) / Math.max(1, max - min)) * 255)); a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = v > 215 ? 255 : v; a[i * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c;
+  const sx = Math.max(0, x - 2.5 * unit); const sy = Math.max(0, y - 6 * unit); const w = Math.min(bmp.width - sx, 9 * unit); const hh = y - 0.35 * unit - sy; if (hh < unit || w < unit) return null; const k = Math.min(6, 30 / unit); const { L, W, H } = paperWhite(bmp, sx, sy, w, hh, k, unit);
+  const cut = 170; const todo = []; for (let xx = 0; xx < W; xx++) for (let yy = H - 4; yy < H; yy++) if (L[yy * W + xx] < cut) todo.push(yy * W + xx);
+  while (todo.length) { const i = todo.pop(); if (L[i] >= cut) continue; L[i] = 255; const xx = i % W; for (const q of [i - 1, i + 1, i - W, i + W]) if (q >= 0 && q < W * H && Math.abs((q % W) - xx) < 2 && L[q] < cut) todo.push(q); } return toCanvas(L, W, H);
 }
 /** Oberste Notenzeile jedes Systems aus dem Erkennungsergebnis */
 export function tops(r, k) { const s = r.staffs || []; const rows = k === r.k && r.rows?.reduce((a, b) => a + b, 0) === s.length ? r.rows : s.length % k ? null : Array(s.length / k).fill(k); if (!rows) return []; let i = 0; return rows.map((n) => { const t = s[i]; i += n; return t; }); }
@@ -41,9 +39,27 @@ export async function readBarNumbers(score, results, k, blobs, { ms = 90000, say
       for (const [i, box] of T.entries()) { if (late()) break; say(S.length + 1); S.push(starts[p][i]); const c = strip(bmp, box); const words = c ? await t.words(c, '0123456789') : []; R.push(words.filter((w) => w.conf >= 40 && /^\d{1,4}$/.test(w.text) && w.h > 9).map((w) => +w.text)); }
       const low = (r.staffs || []).map((s) => s[1] + 5 * s[2]); const rows = T.map((box, i) => ({ bmp, box, above: Math.max(0, ...low.filter((y) => y < box[1])), bars: lineBars(score, starts[p][i], (flat[flat.indexOf(starts[p][i]) + 1] ?? score.measures.length) - 1, p) })); found.push(...await scanMarks(rows, t, () => spent() > 2.5 * ms)); bmp.close();
     }
-  } finally { await t.end(); } const marks = settle(found); const c = decideAll(S, R, up, movements(score)); return c || marks.length ? { ...(c || { first: 0, fix: [], off: [], lines: [], anchors: [], sure: false }), marks } : null;
+  } finally { await t.end(); } const marks = settle(found); const c = decideAll(S, R, up, movements(score)); const chains = []; const parts = partStarts(score); if (movements(score).length < 2 && !up) for (const [q, lo] of parts.entries()) { const hi = parts[q + 1] ?? score.measures.length; const A = [...S.flatMap((mi, i) => R[i].map((no) => ({ mi, no }))), ...marks.filter((m) => /^\d+$/.test(m.mark)).map((m) => ({ mi: m.mi, no: +m.mark }))].filter((x) => x.mi >= lo && x.mi < hi).sort((a, b) => a.mi - b.mi || a.no - b.no); const x = chain(A); if (x && (parts.length > 1 || !c?.sure || (c.off.length && x.length > c.lines.length))) chains.push({ lo, hi, A: x }); }
+  if (chains.length) return { first: 0, fix: [], off: [], lines: chains[0].A.map((x) => ({ printed: x.no })), anchors: [], sure: false, chains, marks }; return c || marks.length ? { ...(c || { first: 0, fix: [], off: [], lines: [], anchors: [], sure: false }), marks } : null;
+}
+/**
+ * Längste glaubwürdige Reihe gedruckter Zahlen, wenn jede Zeile um eine andere Zahl von Takten daneben liegt (gestrichelte Linien als Taktstriche gelesen).
+ * A: [{ mi, no }] in Seitenreihenfolge, auch mehrere Lesungen je Takt. Liefert die Reihe ab drei Zahlen oder null
+ */
+export function chain(A) {
+  const run = []; let best = []; A.forEach((x, q) => { let b = []; for (let r = 0; r < q; r++) { const y = A[r]; const d = x.no - y.no; const g = x.mi - y.mi; if (g > 0 && d > 0 && d >= 0.4 * g && d <= g + 4 && run[r].length > b.length) b = run[r]; } run[q] = [...b, x]; if (run[q].length > best.length) best = run[q]; }); return best.length >= 3 ? best : null;
+}
+/**
+ * Takte eines Teils [lo, hi) nach den gedruckten Zahlen A richten: Striche, die einen Takt zerschneiden, werden gestrichelte Linien. Übeabschnitte von piece wandern mit.
+ * Liefert { first, joined, off }; off: Zahl der Stellen, die nicht aufgehen
+ */
+export function byPrint(piece, A, lo = 0, hi = piece.score.measures.length) {
+  const score = piece.score; const M = score.measures; const extra = A.some((x, i) => i && x.mi - A[i - 1].mi > x.no - A[i - 1].no); let off = 0; if (extra) { const x = suggestTime(score); if (x && x.start >= lo && x.start < hi) takeSuggestion(score, x); }
+  const cut = []; let good = 0; A.forEach((x, i) => { if (!i) return; const y = A[i - 1]; const d = x.mi - y.mi - (x.no - y.no); if (!d) return; const L = d > 0 ? halves(score, y.mi, x.mi, d) : null; if (L) { cut.push(...L); good++; } else off++; });
+  if (good) cut.push(...halves(score, lo, A[0].mi), ...halves(score, A[A.length - 1].mi, hi)); const end = M[hi]; const P = A.map((x) => ({ id: M[x.mi].id, no: x.no })); if (end && !end.no) end.no = end.n; const joined = cut.length ? joinAt(piece, cut) : 0;
+  const stop = end ? M.indexOf(end) : M.length; for (let i = lo; i < stop; i++) delete M[i].no; const at = P.map((x) => ({ mi: M.findIndex((m) => m.id === x.id), no: x.no })).filter((x) => x.mi >= 0); const first = at[0].no - (at[0].mi - lo); if (first > 0) { if (lo) M[lo].no = first; else score.firstNumber = first; delete M[lo].frag; } renumber(score); for (const x of at) if (M[x.mi].n !== x.no) { M[x.mi].no = x.no; renumber(score); } return { first, joined, off };
 }
 /** Gelesene Zahlen und Abschnittszeichen ins Stück übernehmen */
-export function applyCount(score, c) {
-  const M = score.measures; if (!c) return; for (const x of c.marks || []) if (M[x.mi] && !M[x.mi].mark) M[x.mi].mark = x.mark; if (c.pickup) return; if (c.first > 1) { score.firstNumber = c.first; numberAt(score, 0, c.first); for (const x of c.fix) M[x.mi].no = x.no; } for (const x of c.anchors || []) M[x.mi].no = x.no; renumber(score);
+export function applyCount(score, c, piece = { score, sections: [], practice: null }) {
+  const M = score.measures; if (!c) return; for (const x of c.marks || []) if (M[x.mi] && !M[x.mi].mark) M[x.mi].mark = x.mark; if (c.chains) { let joined = 0; let loose = 0; let first = 0; for (const g of [...c.chains].reverse()) { const r = byPrint(piece, g.A, g.lo, g.hi); joined += r.joined; loose += r.off; if (!g.lo) first = r.first; } Object.assign(c, { joined, loose, ...(first > 0 ? { first, sure: first > 1 } : {}) }); if (c.chains.some((g) => !g.lo)) return; } if (c.pickup) return; if (c.first > 1) { score.firstNumber = c.first; numberAt(score, 0, c.first); for (const x of c.fix) M[x.mi].no = x.no; } for (const x of c.anchors || []) M[x.mi].no = x.no; renumber(score);
 }

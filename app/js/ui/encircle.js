@@ -47,7 +47,7 @@ export function encircle(o) {
     const p = o.res().toLocal(e); const grab = o.grab?.(p) || null; const el = document.createElementNS(NS, 'path'); el.setAttribute('class', 'umkreis'); o.res().svg.append(el); ring = { id: e.pointerId, el, P: [[p.x, p.y]], rect: o.shape() === 'rect', grab, at: [e.clientX, e.clientY], last: [e.clientX, e.clientY], far: 0 }; try { sheet.setPointerCapture(e.pointerId); } catch { /* schon losgelassen */ }
   });
   on('pointermove', (e) => {
-    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, e.clientY); if (two) { e.stopPropagation(); two.d = two.y - mid(); if (!o.turn()) scr.scrollTop = two.top + two.d; return; } if (!ring || ring.id !== e.pointerId) return; e.stopPropagation(); e.preventDefault();
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, e.clientY); if (two) { e.stopPropagation(); two.d = two.y - mid(); return; } if (!ring || ring.id !== e.pointerId) return; e.stopPropagation(); e.preventDefault();
     for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = o.res().toLocal(c); ring.P.push([p.x, p.y]); } ring.far = Math.max(ring.far, Math.hypot(e.clientX - ring.at[0], e.clientY - ring.at[1])); ring.last = [e.clientX, e.clientY]; if (ring.far > (ring.grab ? 4 : 8)) { paint(); edge.raf ||= requestAnimationFrame(follow); }
   });
   const end = (e) => {

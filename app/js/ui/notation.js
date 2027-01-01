@@ -1,3 +1,4 @@
+import { partsOf } from '../core/einfuegen.js';
 // Zeichnet das Notenmodell mit VexFlow (globales Skript vendor/vexflow-bravura.js) als SVG.
 import { groupsOf } from '../core/groups.js'; import { contexts, eventTicks, timeTicks, stepIndex, fromStepIndex, keyAlter, openSlurs, PPQ, measureTicks } from '../core/model.js';
 import { tiedFrom } from '../core/musicxml.js'; import { staffNames, shortVoice } from '../core/choir.js';
@@ -39,7 +40,8 @@ export function drawScore(host, score, o = {}) {
   }
   const head = (mi, first) => 40 + 10 * Math.abs(ctx[mi].key) + (first || score.measures[mi].time ? 26 : 0);
   // Zeilen: vorhandene Umbrüche bleiben; passt eine Originalzeile nicht, wird sie gleichmäßig auf mehrere verteilt
-  const groups = []; for (const it of items) { const m = score.measures[it.mi]; if (!groups.length || (keepBreaks && (m.sys || m.page) && it.mi !== from)) groups.push([]); groups[groups.length - 1].push(it); }
+  const PT = o.ohneTeile || from ? [] : partsOf(score); const TK = new Map(PT.length > 1 ? PT.map((p, i) => [p.a, [i, p]]) : []);
+  const groups = []; for (const it of items) { const m = score.measures[it.mi]; if (!groups.length || (keepBreaks && (m.sys || m.page) && it.mi !== from) || TK.has(it.mi)) groups.push([]); groups[groups.length - 1].push(it); }
   // Namen der Stimmen vor den Notenzeilen: in der ersten Zeile ausgeschrieben, danach kurz
   const names = part.names || staffNames(score, pi); const wide = (f) => (names?.some((n) => n.some(Boolean)) ? 13 + Math.max(...names.flat().map((n) => f(n).length), 1) * 6.4 : 0); const lead = (first) => (first ? wide((n) => n) : wide(shortVoice));
   const systems = []; const room = W * 1.06;
@@ -60,8 +62,9 @@ export function drawScore(host, score, o = {}) {
     const marks = sys.some(({ mi }) => { const m = score.measures[mi]; return m.tempo || m.segno || m.coda || m.volta || m.fine || m.toCoda || m.jump || m.text || m.mark; }) ? 24 : 0;
     const texts = sys.some(({ mi }) => part.m[mi].v.some((v) => v.ev.some((e) => e.text || e.ott))) ? 18 : 0;
     const bow = sys.some(({ mi }) => part.m[mi].v.some((v) => v.ev.some((e) => e.ss || e.se))) ? 8 : 0; // Platz für Bindebögen, damit sich die zweier Zeilen nicht berühren
+    const y0 = y; const tk = TK.get(sys[0].mi); if (tk) { const [i, p] = tk; if (si) y += 26; const t = `Teil ${i + 1} · Takt ${p.from}–${p.to}${p.frag ? ' (Zahlen unsicher)' : ''}`; const fs = Math.min(17, Math.max(12, 12 / scale)); svgPath(box, `M${L} ${y + 2}h${W}v${fs + 11}h${-W}z`).setAttribute('class', 'teilkopf band'); svgText(box, t, L + 9, y + fs + 5, 'bold', fs, 'start', 'teilkopf'); y += fs + 16; }
     let sy = y + 6 + bow; const tops = stavesShown.map((st, k) => { const t = sy + Math.max(k ? 14 : 16 + small * 0.72, ext[k].up * 5) + (k ? 6 : marks + texts); sy = t + 40 + Math.max(14, ext[k].down * 5) + (ext[k].dyn ? 26 : 4) + (ext[k].lyr ? 18 : 0); return t; }); sy += bow;
-    let x = L + ld; const sysInfo = { y, h: sy - y, tops, staves: stavesShown, x, bars: [] };
+    let x = L + ld; const sysInfo = { y: y0, h: sy - y0, tops, staves: stavesShown, x, bars: [] };
     if (ld) stavesShown.forEach((st, k) => { const n = (names[st] || []).filter(Boolean); n.forEach((t, i) => svgText(box, si ? shortVoice(t) : t, x - 16, tops[k] + 24 + (i - (n.length - 1) / 2) * 15, 'normal', 11.5, 'end', 'vname')); });
     sys.forEach((it, k) => {
       const { mi } = it; const m = score.measures[mi]; const w = it.w * stretch + (k ? 0 : h0); const b = build(mi);
@@ -109,7 +112,7 @@ export function drawScore(host, score, o = {}) {
         // Hohe Noten am Taktanfang: die Zahl rückt darüber
         const near = x + (k ? 2 : 0) + String(m.n).length * small * 0.52 + 3; const high = k ? Math.min(1e9, ...b.voices.filter((v) => v.st === stavesShown[0]).flatMap((v) => v.notes.filter((n) => !n.ghost && n.ev.k === 'n' && n.vf.getAbsoluteX() - 10 < near).map((n) => Math.min(...n.vf.getYs(), n.vf.hasStem?.() ? n.vf.getStemExtents().topY : 1e9)))) : 1e9;
         const ny = Math.min(k ? top - 5 : top - 16, high - 7); if (k) lab = Math.min(lab, ny - small * 0.72 - (m.mark && !m.tempo ? 7 : 4)); // Beschriftung steht über der Taktzahl, nicht darauf
-        label(String(m.n) + (o.headEdit && mi && m.n > score.measures[mi - 1].n + 1 ? `  (Takt ${score.measures[mi - 1].n + 1}${m.n > score.measures[mi - 1].n + 2 ? `–${m.n - 1}` : ''} fehlt)` : ''), x + (k ? 2 : 0), ny, 'normal', small, 'start', 'mnum' + (k ? '' : ' erste'));
+        label(String(m.n) + (o.headEdit && mi && !TK.has(mi) && m.n > score.measures[mi - 1].n + 1 ? `  (Takt ${score.measures[mi - 1].n + 1}${m.n > score.measures[mi - 1].n + 2 ? `–${m.n - 1}` : ''} fehlt)` : ''), x + (k ? 2 : 0), ny, 'normal', small, 'start', 'mnum' + (k ? '' : ' erste'));
       }
       if (m.tempo) reg('tempo', mi, label(`${m.tempo.text ? m.tempo.text + ' ' : ''}${{ 2: '𝅗𝅥', 4: '♩', 8: '♪' }[m.tempo.unit || 4] || '♩'}${m.tempo.dot ? '.' : ''} = ${m.tempo.per || m.tempo.bpm}`, x + (k ? 4 : 30), lab, 'bold', 13)); else if (o.headEdit && mi === 0) reg('tempo', 0, label('♩ = ? Tempo ergänzen', x + 30, lab, 'normal', 13, 'start', 'ph'), { ph: true });
       if (m.mark) { const mx = x + (k ? 4 : 10 + 0.58 * small * String(m.n || '').length); const my = lab - (m.tempo ? 13 : 0); const bw = 9 * m.mark.length + 8; svgPath(box, `M${mx - 4} ${my - 13}h${bw}v17h${-bw}z`); reg('mark', mi, label(m.mark, mx - 4 + bw / 2, my, 'bold', 14, 'middle', 'mark')); }

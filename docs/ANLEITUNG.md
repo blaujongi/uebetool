@@ -65,6 +65,16 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 4. Danach **Takte einkreisen**, **Takte eingeben** (von, bis) oder **Alle** antippen. **Takte eingeben** steht auch sonst unter **Bearbeiten**, am Handy im Reiter **Takt**.
 5. Stehen die Seiten in falscher Reihenfolge, erscheint **Fotos ordnen**. Noten und Übeabschnitte bleiben, **Rückgängig** holt den alten Stand zurück.
 
+## In „Noten“: Takte auswählen oder zeichnen
+
+Über den Noten stehen zwei Werkzeuge. Das eingeschaltete ist farbig, noch ein Tipp schaltet es aus.
+
+1. **Takte auswählen** (blau): mit Finger, Stift oder Maus einkreisen, ein Rechteck ziehen oder einen Takt antippen. Ein weiterer Tipp nimmt Takte dazu. Die Auswahl ist blau gestrichelt.
+2. **Zeichnen** (rot): Erst jetzt schreibt der Stift in die Noten. Stift, Marker, Radierer und Farben stehen darunter.
+3. **Ohne Werkzeug** kreist der Stift ein, der Finger schiebt und blättert.
+4. Unter der Auswahl: **Als Übeabschnitt speichern** (mit Übeschwerpunkt, neu oder erweitern) und **Üben**.
+5. Hast du beim Zeichnen einen Kreis um Takte gezogen, macht **Als Auswahl verwenden** daraus eine Auswahl. Ohne diesen Tipp bleibt es eine Zeichnung.
+
 ## Übeabschnitt ändern, erweitern, zusammenführen
 
 1. **Direkt ändern:** beim Abschnitt auf **⋯**, dann **Anfang und Ende ändern**. Die Noten öffnen sich mit zwei blauen Griffen. Griff ziehen, auch mitten in den Takt. Oder antippen und einkreisen, was dazukommen soll. Mit den Pfeilen neben **Anfang** und **Ende** geht es Note für Note. Dann **Übernehmen**.
@@ -608,13 +618,13 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 5. **Test starten** und die sieben Aufgaben spielen. Gute Töne kannst du danach anhören und als eigenen Klang speichern.
 6. **Stücke → Foto oder PDF → +**. Eine ganze Seite gerade von oben, hell. Für jede weitere Seite wieder auf **+** tippen, oder mit **Galerie** vorhandene Fotos zusammen wählen. **PDF** übernimmt Seiten aus einer PDF-Datei. Dann **Fertig: … Seiten erkennen**. App offen lassen.
 7. Überschrift, Komponist und Tempo werden vom Foto vorgeschlagen: vergleichen, Instrument wählen, speichern. Im Editor führt **Nächste prüfen** durch unsichere Stellen und zeigt den Ausschnitt des Fotos. **Schärferes Foto** ersetzt einen einzelnen Takt.
-8. **Noten**: mit dem Stift direkt hineinschreiben, der Finger scrollt. Tippen rechts oder Wischen nach links blättert vor.
+8. **Noten**: Der Stift kreist Takte ein, der Finger scrollt. Zum Hineinschreiben erst auf **Zeichnen** tippen. Tippen rechts oder Wischen nach links blättert vor.
 9. **Üben → Anhören**: Takte wählen, Stimme, Rhythmus oder Metronom, Start. Tempo lässt sich beim Spielen ändern.
 10. **Üben → Tempo erreichen** oder **Festigen**, dann **Start**. Grün ist richtig, Rot falsch mit Grund, Grau unsicher. Tippen auf eine Note zeigt Einzelheiten. **Stopp** zeigt die Auswertung. Nach jedem Durchlauf steht unten, wie viel Prozent richtig waren, wie viel nötig ist und wie viele Durchläufe bis zur nächsten Stufe fehlen.
 
 ## Android-Handy
 
-Wie am Tablet. Das Bedienfeld liegt unter den Noten und lässt sich scrollen. Zum Schreiben mit dem Finger im Reiter **Noten** auf den Stift und dann auf **Auch Finger** tippen. Stücke vom Tablet übernehmen: Am Tablet beim Stück **⋯ → Stück herunterladen (mit allem)** oder unter **Mehr** eine Sicherung speichern, Datei zum Beispiel über OneDrive aufs Handy bringen, dort **Datei**.
+Wie am Tablet. Das Bedienfeld liegt unter den Noten und lässt sich scrollen. Zum Schreiben mit dem Finger im Reiter **Noten** auf **Zeichnen** und dann auf **Auch Finger** tippen. Stücke vom Tablet übernehmen: Am Tablet beim Stück **⋯ → Stück herunterladen (mit allem)** oder unter **Mehr** eine Sicherung speichern, Datei zum Beispiel über OneDrive aufs Handy bringen, dort **Datei**.
 
 ## PC
 
@@ -638,7 +648,7 @@ Etwa 15 Minuten auf dem Tablet, danach dasselbe kürzer auf dem Handy.
 3. Flugmodus aus. Verzögerung messen: Erwartet wird ein Wert zwischen etwa 30 und 300 ms.
 4. Mikrofon-Testlauf mit deinem Instrument. Notieren, was unsicher blieb.
 5. Eine echte Notenseite fotografieren: Dauer und Fehler notieren.
-6. Mit dem Stift etwas eintragen, mit dem Finger scrollen, durch Tippen blättern.
+6. **Zeichnen** antippen, mit dem Stift etwas eintragen, mit dem Finger scrollen, durch Tippen blättern.
 7. Vier Takte mit **Tempo erreichen** üben, **Mit Mikrofon** ist gewählt: einmal richtig, einmal absichtlich mit falschem Ton, Auslassung und verspätetem Einsatz.
 8. Dasselbe mit Klick über den Lautsprecher und nur mit sichtbarem Puls.
 9. Metronom: Blitz, Vibration und Laufbalken ausprobieren. Manche Tablets haben keinen Vibrationsmotor, und nicht jedes Gerät gibt das Kameralicht frei.

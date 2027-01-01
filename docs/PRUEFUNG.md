@@ -1,4 +1,4 @@
-# Prüfstand Version 0.56.0 (01.01.2027)
+# Prüfstand Version 0.57.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.57.0
+
+- Ansicht „Noten“: „Takte auswählen“ und „Zeichnen“ getrennt und sichtbar, der Stift kreist ohne Werkzeug ein (nachgestellter Stift, `tests/e2e/auswaehlen.mjs`, vier Bildschirmgrößen). Vorhandene Zeichnungen bleiben.
+- Untere Leiste: Die App richtet sich nach der kleinsten gemeldeten Bildschirmhöhe. Nur nachgestellt, der Fehler selbst ließ sich im Testbrowser nicht auslösen.
 
 ## Neu in 0.56.0
 

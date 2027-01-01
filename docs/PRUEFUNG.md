@@ -1,4 +1,4 @@
-# Prüfstand Version 0.49.0 (01.01.2027)
+# Prüfstand Version 0.50.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,14 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.50.0
+
+- Bearbeiten: Taktstriche lassen sich antippen und entfernen, auch mehrere nacheinander. Aus zwei Takten wird einer, kein Ton geht verloren, „Rückgängig“ stellt alles her.
+- Statt ganz zu entfernen: als gestrichelte Linie behalten. Sie gliedert den Takt (7/4 als 4+3), das Metronom betont danach. Aus der Linie lässt sich wieder ein Taktstrich machen. MusicXML behält sie.
+- Zerteilte Takte (beide Nachbarn zu kurz, zusammen genau ein Takt) werden gefunden und mit einem Tipp gemeinsam geändert. Das Foto selbst wird dafür nicht auf Striche untersucht.
+- Taktzahlen zählen danach richtig, Übeabschnitte und Stiftnotizen rücken mit. Übeabschnitte rücken jetzt auch beim Einfügen und Löschen von Takten mit.
+- Geprüft im Testbrowser (384×754, 975×1390, 1560×780): `tests/unit/striche.test.mjs`, `tests/e2e/striche.mjs`. Nicht auf echten Geräten geprüft.
 
 ## Neu in 0.49.0
 

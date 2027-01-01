@@ -609,3 +609,5 @@ dialog.tippen{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;
 .zusatzfelder{margin-bottom:10px}
 .top .umbenennen{cursor:pointer;border-radius:8px}.top .umbenennen::before{content:"✎ ";color:var(--mut);font-weight:400}.top .umbenennen:focus-visible{outline:2px solid var(--pri)}.werk .teil.alt{background:none;border:1px dashed var(--line)}.werk .teil .holen{font-size:calc(13.5px*var(--z));color:var(--pri);flex:0 0 auto;padding:0 8px}.unterzeile{display:block;font-weight:400}.archivbox{margin-top:14px}
 .angabe .kopf>button{width:auto;min-width:0;padding:0 12px;white-space:nowrap}
+/* Gestrichelte Linien im Takt, gewählte Taktstriche */
+svg path.glinie{stroke:#1c2427;stroke-width:1.2;stroke-dasharray:4 3.4;fill:none}svg .strichsel{fill:#0b62c4;fill-opacity:.35;stroke:#0b62c4;stroke-width:1}.strichliste{max-height:45vh;overflow:auto;display:flex;flex-direction:column}

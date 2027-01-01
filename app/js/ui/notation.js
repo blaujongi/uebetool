@@ -77,7 +77,7 @@ export function drawScore(host, score, o = {}) {
         s.setEndBarType(m.re ? T.REPEAT_END : m.bar === 'final' || mi === score.measures.length - 1 ? T.END : m.bar === 'double' ? T.DOUBLE : T.SINGLE);
         s.setContext(g).draw(); return s;
       });
-      if (m.rs) reg('rs', mi, null, { x: x + (k ? 5 : h0 - 8), y: tops[0] + 20 }); if (m.re) reg('re', mi, null, { x: x + w - 5, y: tops[0] + 20 }); if (m.bar === 'double') reg('bar', mi, null, { x: x + w - 2, y: tops[0] + 20 });
+      if (m.rs) reg('rs', mi, null, { x: x + (k ? 5 : h0 - 8), y: tops[0] + 20 }); if (m.re) reg('re', mi, null, { x: x + w - 5, y: tops[0] + 20 }); if (m.bar === 'double') reg('bar', mi, null, { x: x + w - 2, y: tops[0] + 20 }); if (mi < score.measures.length - 1 && !m.re) reg('strich', mi, null, { x: x + w, y: tops[0] + 20, top: tops[0], bottom: tops[tops.length - 1] + 40 });
       if (staves.length > 1) { const T = VF.StaveConnector.type; if (!k) for (const t of [T.BRACE, T.SINGLE_LEFT]) new VF.StaveConnector(staves[0], staves[staves.length - 1]).setType(t).setContext(g).draw(); new VF.StaveConnector(staves[0], staves[staves.length - 1]).setType(m.bar === 'final' || mi === score.measures.length - 1 ? T.BOLD_DOUBLE_RIGHT : T.SINGLE_RIGHT).setContext(g).draw(); }
       const x0 = Math.max(...staves.map((s) => s.getNoteStartX())); staves.forEach((s) => s.setNoteStartX(x0)); if (m.time && mi) reg('time', mi, null, { x: x0 - 14, y: tops[0] + 20 });
       const x1 = x + w;
@@ -120,6 +120,8 @@ export function drawScore(host, score, o = {}) {
         const vp = svgPath(box, `M${vx} ${first ? vy + 14 : vy} V${vy} H${x1 - 3} ${last && m.re ? `V${vy + 14}` : ''}`); reg('volta', mi, first ? [vp, label(m.volta.join('.') + '.', vx + 5, vy + 12, 'normal', 11)] : vp);
       }
       if (m.re > 2) label(`${m.re}×`, x1 - 4, top - 6, 'normal', 11, 'end');
+      // Gestrichelte Linien gliedern den Takt; sie stehen vor der ersten Note nach der Stelle
+      for (const at of m.dash || []) { let gx = 1e9; let last = x0; for (const v of b.voices) for (const n of v.notes) { if (n.ghost) continue; const nx = n.vf.getAbsoluteX(); if (n.at >= at - 2) gx = Math.min(gx, nx - (n.vf.getMetrics?.().modLeftPx || 0)); else last = Math.max(last, nx + 12); } const dx = gx > 1e8 ? (last + x1) / 2 : Math.max((last + gx) / 2, gx - 9); const bt = tops[tops.length - 1] + 40; const el = svgPath(box, `M${dx} ${top}V${bt}`, 'glinie'); reg('glinie', `${mi}:${at}`, el, { x: dx, y: top + 20, top, bottom: bt }); }
       const bar = { mi, sys: si, x, w, x0, top, bottom: tops[tops.length - 1] + 40, y, h: sysInfo.h, tops, anchors: [...anchors].sort((a, c) => a[0] - c[0]), len: lens[mi] };
       res.bars.set(mi, bar); sysInfo.bars.push(bar);
       if (o.uncertain?.has(mi)) svgRect(box, x + 1, top - 12, w - 2, bar.bottom - top + 24, 'unsbar');

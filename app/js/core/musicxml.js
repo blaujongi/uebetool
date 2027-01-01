@@ -96,7 +96,7 @@ export function importMusicXml(src, { symbols = null, page = 0, minConf = 0.75 }
           if (e?.attrs.type === 'start') volta.cur = (e.attrs.number || '1').split(/[ ,]+/).map(Number).filter(Boolean);
           if (volta.cur) M.volta = volta.cur;
           if (e && e.attrs.type !== 'start') volta.cur = null;
-          const bs = x.val('bar-style'); if (!r && bs === 'light-light') M.bar = 'double'; if (!r && (bs === 'light-heavy' || bs === 'heavy-heavy')) M.bar = 'final';
+          const bs = x.val('bar-style'); if (x.attrs.location === 'middle') { if (/dashed|dotted/.test(bs || '') && pos > 0) { const at = Math.round(pos); if (!M.dash?.includes(at)) (M.dash ||= []).push(at); } continue; } if (!r && bs === 'light-light') M.bar = 'double'; if (!r && (bs === 'light-heavy' || bs === 'heavy-heavy')) M.bar = 'final';
           if (x.get('segno')) M.segno = true; if (x.get('coda')) M.coda = true;
         } else if (x.tag === 'note') {
           const st = (x.num('staff') || 1) - 1; const grace = !!x.get('grace'); const dticks = grace ? 0 : ((x.num('duration') || 0) * PPQ) / div;
@@ -253,6 +253,7 @@ export function exportMusicXml(score, { sounding = false } = {}) {
           if (e.dyn) dir(`<dynamics>${/^(p|pp|ppp|f|ff|fff|mp|mf|sf|sfz|fp|fz|rf|sfp)$/.test(e.dyn) ? `<${e.dyn}/>` : `<other-dynamics>${esc(e.dyn)}</other-dynamics>`}</dynamics>`);
           if (e.hp) dir(`<wedge type="${e.hp === '<' ? 'crescendo' : 'diminuendo'}"/>`);
           if (e.text) out.push(`<direction placement="above"><direction-type><words>${esc(e.text)}</words></direction-type>${st}</direction>`);
+          if (!vi && !e.gr && m.dash?.some((x) => Math.abs(x - len) <= 2)) out.push('<barline location="middle"><bar-style>dashed</bar-style></barline>');
           const d = Math.round(eventTicks(e, bar)); len += d;
           const list = e.k === 'n' && e.p.length ? e.p : [null];
           list.forEach((pp, k) => {

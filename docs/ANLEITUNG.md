@@ -44,6 +44,12 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 4. **Archivieren**: **⋯ → Abschnitt archivieren** oder **Stück archivieren**. Nichts wird gelöscht. Abschnitte holst du beim Satz unter **Archiv** zurück, Stücke unter der Liste bei **Archivierte Stücke**.
 5. **Umbenennen**: Stück öffnen und oben auf den Titel tippen.
 
+## Taktstriche entfernen, gestrichelte Linien
+
+1. **Bearbeiten** öffnen. Teilen Striche einen Takt, zum Beispiel 7/4 in 4+3, steht oben ein Hinweis. **Ja, ändern** zeigt alle Stellen, **gestrichelt behalten** ändert sie auf einmal.
+2. Von Hand: den Taktstrich antippen, er wird blau. Weitere Striche antippen nimmt sie dazu. Dann **Taktstrich entfernen** oder **Gestrichelt (4+3)**.
+3. Zurück: **Rückgängig**. Später: gestrichelte Linie antippen, **Zum Taktstrich machen**.
+
 ## Bestimmte Takte üben, zum Beispiel 287 bis 288
 
 **Eintippen**

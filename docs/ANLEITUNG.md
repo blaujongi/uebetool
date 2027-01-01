@@ -92,6 +92,21 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 5. **Diktieren:** Mikrofon neben dem Feld. Ein Satz genügt: „Takt 287 bis 288, Rhythmus, Viertel gleich 80“ oder „Takt 4, Zählzeit 2 bis Takt 6, Zählzeit 3“. Das Verstandene steht vor dem Speichern da.
 6. **Beim Üben:** Mikrofon neben **Takte wählen**. Auf kleinen Handys: **Takte wählen**, **Eintippen**, Mikrofon.
 
+## Stücke nach Sätzen ordnen
+
+1. Trägt ein Abschnitt oder Untertitel eine Nummer („3. Tuileries“), steht er unter **Stücke** von selbst im passenden Satz. „3 Tuileries“ und „3. Tuileries“ sind derselbe Satz.
+2. Auf den Satz tippen klappt ihn auf oder zu. Der zuletzt geübte ist offen.
+3. Passt etwas nicht: **⋯**, **In einen Satz einsortieren**, Satz wählen oder einen neuen eintragen.
+4. Unter **Hinzufügen** stehen Abschnitt, Foto dazu, Galerie und PDF, Übeschwerpunkt und Teile.
+
+## Gedruckte Taktzahlen eintragen
+
+1. Beim Stück auf **⋯**, **Taktzahlen wie gedruckt**.
+2. Schnell über Abschnittszeichen: „75 = 544, 77 = 555“, dann **Eintragen**. Oder die Seite aufklappen und die Zahl bei der Zeile eintragen. Das Kamerazeichen zeigt die Stelle im Foto.
+3. Jede Zahl gilt ab ihrer Stelle, davor bleibt alles gleich. Nach „tacet“ sind Sprünge normal.
+4. **Übernehmen**. Liegt ein Übeabschnitt in berichtigten Takten, wählst du: Noten wie bisher oder Taktzahlen wie bisher.
+5. **Rückgängig** nimmt alles zurück.
+
 ## Alle Angaben eines Abschnitts ändern
 
 1. Beim Üben auf **Takt … Ändern** tippen (am Handy auf die Taktangabe mit dem Stift). In der Stückeliste: **⋯**, **Abschnitt bearbeiten**.

@@ -1,4 +1,4 @@
-# Prüfstand Version 0.59.0 (02.01.2027)
+# Prüfstand Version 0.60.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,14 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.60.0
+
+- Stückeliste nach Sätzen: Übeabschnitte aus dem ganzen Stück und einzelne Fotos mit derselben Satznummer stehen in einer aufklappbaren Zeile. Nur die Anordnung, nichts wird zusammengeführt (`tests/unit/saetze.test.mjs`, `tests/e2e/saetze.mjs`, vier Größen).
+- Knöpfe unter jedem Stück in „Hinzufügen“, doppelte Takte als aufklappbare Zeile.
+- Gedruckte Taktzahlen nach „tacet“ oder langen Pausen werden übernommen, wenn die Zahlen danach zueinander passen. An einer echten Seite geprüft: alle neun Zeilenzahlen richtig.
+- Mehrere gedruckte Zahlen auf einmal eintragen, jede gilt ab ihrer Stelle. Liegt ein Übeabschnitt in berichtigten Takten, wird gefragt, ob er bei den Noten oder bei den Zahlen bleibt (`tests/unit/anker.test.mjs`).
+- Offen: Die Länge von Mehrtaktpausen wird teils zu kurz gelesen; die Zählung stimmt danach trotzdem, sobald die nächste gedruckte Zahl gelesen oder eingetragen ist.
 
 ## Neu in 0.59.0
 

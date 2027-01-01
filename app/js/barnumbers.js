@@ -39,15 +39,22 @@ export async function readBarNumbers(score, results, k, blobs, { ms = 90000, say
       for (const [i, box] of T.entries()) { if (late()) break; say(S.length + 1); S.push(starts[p][i]); const c = strip(bmp, box); const words = c ? await t.words(c, '0123456789') : []; R.push(words.filter((w) => w.conf >= 40 && /^\d{1,4}$/.test(w.text) && w.h > 9).map((w) => +w.text)); }
       const low = (r.staffs || []).map((s) => s[1] + 5 * s[2]); const rows = T.map((box, i) => ({ bmp, box, above: Math.max(0, ...low.filter((y) => y < box[1])), bars: lineBars(score, starts[p][i], (flat[flat.indexOf(starts[p][i]) + 1] ?? score.measures.length) - 1, p) })); found.push(...await scanMarks(rows, t, () => spent() > 2.5 * ms)); bmp.close();
     }
-  } finally { await t.end(); } const marks = settle(found); const c = decideAll(S, R, up, movements(score)); const chains = []; const parts = partStarts(score); if (movements(score).length < 2 && !up) for (const [q, lo] of parts.entries()) { const hi = parts[q + 1] ?? score.measures.length; const A = [...S.flatMap((mi, i) => R[i].map((no) => ({ mi, no }))), ...marks.filter((m) => /^\d+$/.test(m.mark)).map((m) => ({ mi: m.mi, no: +m.mark }))].filter((x) => x.mi >= lo && x.mi < hi).sort((a, b) => a.mi - b.mi || a.no - b.no); const x = chain(A); if (x && (parts.length > 1 || !c?.sure || (c.off.length && x.length > c.lines.length))) chains.push({ lo, hi, A: x }); }
+  } finally { await t.end(); } const marks = settle(found); const c = decideAll(S, R, up, movements(score)); const chains = []; const parts = partStarts(score); if (movements(score).length < 2 && !up) for (const [q, lo] of parts.entries()) { const hi = parts[q + 1] ?? score.measures.length; const A = [...S.flatMap((mi, i) => R[i].map((no) => ({ mi, no }))), ...marks.filter((m) => /^\d+$/.test(m.mark)).map((m) => ({ mi: m.mi, no: +m.mark }))].filter((x) => x.mi >= lo && x.mi < hi).sort((a, b) => a.mi - b.mi || a.no - b.no); const x = chain(A); if (x && (parts.length > 1 || !c?.sure || ((c.off.length || leaps(x)) && x.length > c.lines.length))) chains.push({ lo, hi, A: x }); }
   if (chains.length) return { first: 0, fix: [], off: [], lines: chains[0].A.map((x) => ({ printed: x.no })), anchors: [], sure: false, chains, marks }; return c || marks.length ? { ...(c || { first: 0, fix: [], off: [], lines: [], anchors: [], sure: false }), marks } : null;
 }
+/** Springt die Reihe irgendwo weit voraus (tacet)? */
+const leaps = (A) => A.some((x, i) => i && x.no - A[i - 1].no > x.mi - A[i - 1].mi + 2);
 /**
  * Längste glaubwürdige Reihe gedruckter Zahlen, wenn jede Zeile um eine andere Zahl von Takten daneben liegt (gestrichelte Linien als Taktstriche gelesen).
  * A: [{ mi, no }] in Seitenreihenfolge, auch mehrere Lesungen je Takt. Liefert die Reihe ab drei Zahlen oder null
  */
 export function chain(A) {
-  const run = []; let best = []; A.forEach((x, q) => { let b = []; for (let r = 0; r < q; r++) { const y = A[r]; const d = x.no - y.no; const g = x.mi - y.mi; if (g > 0 && d > 0 && d >= 0.4 * g && d <= g + 4 && run[r].length > b.length) b = run[r]; } run[q] = [...b, x]; if (run[q].length > best.length) best = run[q]; }); return best.length >= 3 ? best : null;
+  // Nach „tacet“ oder einer langen Pause springt die Zählung weit voraus (513, danach 544). Das gilt nur, wenn die Zahlen danach untereinander wieder passen.
+  const near = (y, x) => { const d = x.no - y.no; const g = x.mi - y.mi; return g > 0 && d > 0 && d >= 0.4 * g && d <= g + 4; }; const leap = (y, x) => { const d = x.no - y.no; const g = x.mi - y.mi; return g > 0 && d > g + 4 && d <= g + 150; };
+  const run = []; A.forEach((x, q) => { let b = []; for (let r = 0; r < q; r++) if (near(A[r], x) && run[r].length > b.length) b = run[r]; run[q] = [...b, x]; }); const from = []; // from[q]: längste passende Reihe ab q
+  for (let q = A.length - 1; q >= 0; q--) { let b = []; for (let r = q + 1; r < A.length; r++) if (near(A[q], A[r]) && from[r].length > b.length) b = from[r]; from[q] = [A[q], ...b]; }
+  let best = run.reduce((a, l) => (l.length > a.length ? l : a), []); for (let n = 0; n < 8 && best.length >= 3; n++) { const z = best[best.length - 1]; const o = best[0]; const after = A.map((x, q) => [x, from[q]]).filter(([x, l]) => l.length >= 2 && leap(z, x)).sort((a, b) => b[1].length - a[1].length)[0]; const before = A.map((x, q) => [x, run[q]]).filter(([x, l]) => l.length >= 2 && leap(x, o)).sort((a, b) => b[1].length - a[1].length)[0]; if (after) best = [...best, ...after[1]]; else if (before) best = [...before[1], ...best]; else break; }
+  return best.length >= 3 ? best : null;
 }
 /**
  * Takte eines Teils [lo, hi) nach den gedruckten Zahlen A richten: Striche, die einen Takt zerschneiden, werden gestrichelte Linien. Übeabschnitte von piece wandern mit.

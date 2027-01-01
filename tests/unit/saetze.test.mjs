@@ -1,0 +1,9 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { arrangeWork, readSatz, satzText } from '../../app/js/core/saetze.js'; import { parse } from '../fixtures/pieces.mjs';
+test('Satznummern lesen', () => { const r = (t) => { const x = readSatz(t); return x && satzText(x); }; assert.deepEqual(['3 Tuileries', '3. Tuileries', 'III. Largo', '2. Satz', 'Satz 2', 'Nr. 4', '7. Limoge. Le marché'].map(r), ['3. Tuileries', '3. Tuileries', '3. Largo', '2. Satz', '2. Satz', 'Nr. 4', '7. Limoge. Le marché']); for (const t of ['Takt 14 - 15', '8 Takte', '16tel üben', '3/4-Takt', 'Lauf', '12', 'In der Mitte']) assert.equal(r(t), null, t); });
+test('Werk nach Sätzen ordnen, nichts ändern', () => {
+  const P = (sub, secs, n = 1) => { const s = parse(Array(20).fill('C4:1').join(' | ')); s.title = 'Bilder'; s.subtitle = sub; s.firstNumber = n; return { id: sub || 'ganz', score: s, sections: secs.map(([name, from, to, x], i) => ({ id: 's' + i, name, from, to, ...x })) }; };
+  const W = [P('', [['7. Limoge. Le marché', 8, 9], ['6. Samuel Goldberg und Schmyle', 4, 5], ['7. Limoge. Le marché', 11, 12], ['Takt 2 - 3', 1, 2], ['Gnomus', 0, 0]]), P('1. Gnomus', [['Takt 3 - 4', 2, 3]]), P('3 Tuileries', [['x', 1, 2]]), P('3. Tuileries', [])]; const before = JSON.stringify(W); const a = arrangeWork(W);
+  assert.deepEqual(a.saetze.map((x) => [x.label, x.teile.length, x.stellen.length]), [['1. Gnomus', 1, 1], ['3. Tuileries', 2, 0], ['6. Samuel Goldberg und Schmyle', 0, 1], ['7. Limoge. Le marché', 0, 2]]); assert.deepEqual(a.frei.map((p) => p.id), ['ganz']); assert.equal(JSON.stringify(W), before);
+  W[0].sections[3].satz = '3. Tuileries'; W[1].satz = ''; const c = arrangeWork(W); assert.deepEqual(c.saetze.map((x) => [x.label, x.teile.length, x.stellen.length]), [['3. Tuileries', 2, 1], ['6. Samuel Goldberg und Schmyle', 0, 1], ['7. Limoge. Le marché', 0, 2]]);
+  assert.deepEqual(arrangeWork([P('2. Satz', [['Lauf', 1, 2]])]).saetze, []);
+});

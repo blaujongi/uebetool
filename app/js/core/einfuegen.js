@@ -1,20 +1,20 @@
 // Neue Seiten in ein gespeichertes Stück einsortieren: Die gedruckten Taktzahlen entscheiden, ob sie davor, dazwischen oder dahinter gehören.
 // Noten, Abschnitte, Anmerkungen und Aufnahmen des Stücks bleiben, nur ihre Stellen rücken mit.
-import { clone, contexts, fullRest, renumber, tidySlurs, uid } from './model.js'; import { appendPage } from './merge.js';
+import { clone, contexts, fullRest, movements, renumber, tidySlurs, uid } from './model.js'; import { appendPage } from './merge.js';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b); const starts = (M) => M.flatMap((m, i) => (!i || m.page ? [i] : []));
 /** Was nach dem letzten Takt gilt, auch nach einem Schlüsselwechsel mitten darin */
 const after = (s, p) => contexts({ measures: [...s.measures, {}] }, { ...p, m: [...p.m, { v: [] }] }).at(-1);
-/** Steigen die Taktzahlen durchgehend? Bei mehreren Sätzen nicht, dann gehört Neues ans Ende. */
-export const rising = (s) => s.measures.every((m, i, M) => !i || m.n > M[i - 1].n);
-/** Zusammenhängende Takte als [[von, bis], …], getrennt an Lücken: 57–76 und 90–110 */
-export function spans(s) { const out = []; if (!rising(s)) return s.measures.length ? [[s.measures[0].n || 1, s.measures[s.measures.length - 1].n]] : []; for (const m of s.measures) { if (!m.n) continue; const l = out[out.length - 1]; if (l && m.n === l[1] + 1) l[1] = m.n; else out.push([m.n, m.n]); } return out; }
+/** Zählt das Stück nur einmal durch? Beginnt es unterwegs wieder bei Takt 1, hat es mehrere Sätze, dann gehört Neues ans Ende. Kleine Rücksprünge kommen von falsch gelesenen Taktstrichen. */
+export const rising = (s) => { const S = new Set(movements(s)); return s.measures.every((m, i, M) => !i || !S.has(i) || m.n > 1 || M[i - 1].n < 1); };
+/** Vorhandene Takte als [[von, bis], …], getrennt an Lücken: 57–76 und 90–110 */
+export function spans(s) { const out = []; if (!s.measures.length) return out; if (!rising(s)) return [[s.measures[0].n || 1, s.measures[s.measures.length - 1].n]]; for (const n of [...new Set(s.measures.map((m) => m.n))].filter(Boolean).sort((a, b) => a - b)) { const l = out[out.length - 1]; if (l && n === l[1] + 1) l[1] = n; else out.push([n, n]); } return out; }
 /** Taktzahlen der neuen Seiten, die das Stück schon hat */
 export function doubled(s, fresh) { if (!rising(s)) return []; const have = new Set(s.measures.map((m) => m.n)); return fresh.measures.map((m) => m.n).filter((n) => n && have.has(n)); }
-/** Stelle im Stück, an die Takte von a bis b gehören */
+/** Stelle im Stück, an die Takte von a bis b gehören. Überschneiden sie sich mit vorhandenen, kommt nur eine Seitengrenze in Frage. */
 export function placeOf(s, a, b = a) { const M = s.measures; if (!rising(s)) return M.length; const mixed = M.some((m) => m.n >= a && m.n <= b); const i = M.findIndex((m, k) => m.n > a && (!mixed || !k || m.page)); return i < 0 ? M.length : i; }
 /** Takte a bis b als eigenes Stück, mit allem, was dort gilt */
 function cut(s, a, b) { const C = s.parts.map((p) => contexts(s, p)[a]); const out = { ...s, measures: s.measures.slice(a, b), parts: s.parts.map((p, k) => ({ ...p, clefs: clone(C[k].clefs), m: p.m.slice(a, b).map((m, i) => { if (i) return m; const x = { ...m, key: C[k].key }; delete x.clef; return x; }) })) }; out.measures[0] = { ...out.measures[0], time: clone(C[0].time) }; return out; }
-function put(piece, chunk, ids) {
+function put(piece, chunk, ids, frei = null) {
   const s = piece.score; const M = s.measures; const at = placeOf(s, chunk.measures[0].n, chunk.measures[chunk.measures.length - 1].n); const no = chunk.measures[0].n; const add = chunk.measures.length; const S = starts(M); const known = ids.length && piece.pages.includes(ids[0]); const page = known ? piece.pages.indexOf(ids[0]) : S.length === piece.pages.length ? S.filter((i) => i < at).length : piece.pages.length;
   // Bilder der Seiten: neue Nummern für alles, was dahinter kommt
   const events = (x, f) => { for (const p of x.parts) for (const m of p.m) for (const v of m.v) for (const e of v.ev) if (e.img) f(e); }; if (!known) { events(s, (e) => { if (e.img[0] >= page) e.img[0] += ids.length; }); const P = {}; for (const [k, v] of Object.entries(piece.ink?.pages || {})) P[+k >= page ? +k + ids.length : k] = v; if (piece.ink) piece.ink.pages = P; piece.pages.splice(page, 0, ...ids); } events(chunk, (e) => { e.img[0] += page; });
@@ -23,7 +23,7 @@ function put(piece, chunk, ids) {
   const head = at ? { ...s, measures: M.slice(0, at), parts: s.parts.map((p) => ({ ...p, m: p.m.slice(0, at) })) } : { ...s, measures: [{ id: uid('m'), time: clone(C0[0].time) }], parts: s.parts.map((p, k) => ({ ...p, clefs: clone(C0[k].clefs), m: [{ key: C0[k].key, v: [{ st: 0, ev: [fullRest()] }] }] })) };
   appendPage(head, chunk); if (known) { delete head.measures[head.measures.length - add].page; head.measures[head.measures.length - add].sys = true; } if (!at) { const t = cut(head, 1, head.measures.length); head.measures = t.measures; head.parts = t.parts; delete head.measures[0].page; }
   if (tail) { head.parts.forEach((p, k) => { const c = after(head, p); const q = tail.parts[k]; if (!q) { p.m.push(...tail.measures.map(() => ({ v: [{ st: 0, ev: [fullRest()] }] }))); return; } if (q.m[0].key === c.key) delete q.m[0].key; q.clefs.forEach((x, st) => { if (!same(x, c.clefs[st])) (q.m[0].clef ||= {})[st] = x; }); p.m.push(...q.m); }); const f = tail.measures[0]; if (same(f.time, after(head, head.parts[0]).time)) delete f.time; f.no = tailNo; if (!at) f.page = true; else if (!f.page) f.sys = true; head.measures.push(...tail.measures); }
-  const old = M.length; s.measures = head.measures; s.parts = head.parts; if (at) s.measures[at].no = no; else { s.firstNumber = no; delete s.measures[0].no; delete s.firstPage; } tidySlurs(s); renumber(s);
+  const old = M.length; s.measures = head.measures; s.parts = head.parts; if (at) { if (s.measures[at - 1].id === frei) delete s.measures[at].no; else s.measures[at].no = no; } else { s.firstNumber = no; delete s.measures[0].no; delete s.firstPage; } tidySlurs(s); renumber(s);
   const go = (i) => (i >= at ? i + add : i); const all = piece.practice && !piece.practice.sec && piece.practice.from === 0 && piece.practice.to === old - 1; for (const r of [...(piece.sections || []), piece.practice]) if (r && r.from >= 0) { r.from = go(r.from); if (r.to < old) r.to = go(r.to); } if (all) { piece.practice.from = 0; piece.practice.to = s.measures.length - 1; }
   for (const r of piece.recs || []) { for (const b of r.bars || []) b.mi = go(b.mi); for (const k of ['from', 'to']) if (r[k] !== undefined && r[k] !== null) r[k] = go(r[k]); } return chunk.measures.map((m) => m.id);
 }
@@ -31,6 +31,21 @@ function put(piece, chunk, ids) {
 export function insertPages(piece, fresh, ids, { fehlend = false } = {}) {
   renumber(piece.score); delete fresh.measures[0].pickup; renumber(fresh); const twice = new Set(fehlend ? doubled(piece.score, fresh) : []); const S = starts(fresh.measures); const each = S.length === ids.length; const out = []; const chunks = [];
   (each ? S : [0]).forEach((a, k) => { const b = (each && S[k + 1]) || fresh.measures.length; let from = -1; for (let i = a; i <= b; i++) { const use = i < b && !twice.has(fresh.measures[i].n); if (use && from < 0) from = i; else if (!use && from >= 0) { chunks.push([from, i, k]); from = -1; } } });
-  const parts = chunks.map(([a, b, k]) => { const c = clone(cut(fresh, a, b)); c.parts.forEach((p) => p.m.forEach((m) => m.v.forEach((v) => v.ev.forEach((e) => { if (e.img && each) e.img[0] -= k; })))); return [c, each ? [ids[k]] : ids]; }); for (const [c, l] of parts) out.push(...put(piece, c, l));
+  const parts = chunks.map(([a, b, k]) => { const c = clone(cut(fresh, a, b)); c.parts.forEach((p) => p.m.forEach((m) => m.v.forEach((v) => v.ev.forEach((e) => { if (e.img && each) e.img[0] -= k; })))); return [c, each ? [ids[k]] : ids, a && !fresh.measures[a].no ? fresh.measures[a - 1].id : null]; }); for (const [c, l, f] of parts) out.push(...put(piece, c, l, f));
   if (fresh.lost?.length) piece.score.lost = [...(piece.score.lost || []), ...fresh.lost.filter((x) => out.includes(x.m))]; return out;
 }
+/** Zahlen am Seitenanfang, die nur weitergezählt waren und stehen blieben, als davor Taktstriche wegfielen: Lücke = Zahl der entfernten Striche */
+function stale(s) { const M = s.measures; const S = starts(M); return S.slice(1).filter((i, k) => { const gap = (M[i].no || 0) - M[i - 1].n - 1; return gap > 0 && gap === M.slice(S[k], i).reduce((a, m) => a + (m.dash?.length || 0), 0); }); }
+/** Stimmt die Reihenfolge der Seiten nicht, oder steht eine veraltete Taktzahl am Seitenanfang? Liefert die Spannen nach dem Ordnen oder null */
+export function disorder(s) { if (!rising(s) || !s.measures.some((m, i) => i && m.page)) return null; const t = { ...s, measures: s.measures.map((m) => ({ ...m })) }; const old = stale(t); old.forEach((i) => { delete t.measures[i].no; }); renumber(t); const n = starts(t.measures).map((i) => t.measures[i].n); const turn = n.some((x, i) => i && x < n[i - 1]); return turn || old.length ? { turn, spans: spans(t) } : null; }
+/** Seiten nach ihren Taktzahlen ordnen. Kein Takt geht verloren; Abschnitte, Aufnahmen, Stiftnotizen und Bilder gehen mit ihren Takten mit. */
+export function orderPages(piece) {
+  const s = piece.score; renumber(s); stale(s).forEach((i) => { delete s.measures[i].no; }); renumber(s); const ids = s.measures.map((m) => m.id); const S = starts(s.measures); const C = S.map((a, k) => ({ k, n: s.measures[a].n, c: cut(s, a, S[k + 1] ?? s.measures.length), own: s.measures[a].no || !a, next: k + 1 })).sort((a, b) => a.n - b.n || a.k - b.k); if (C.every((x, i) => x.k === i)) return piece;
+  const [first, ...rest] = C; const M = [...first.c.measures]; const P = first.c.parts; delete M[0].page; s.firstNumber = first.n; delete M[0].no; delete s.firstPage; let prev = first;
+  for (const x of rest) { const t = x.c; P.forEach((p, k) => { const c = after({ measures: M }, p); const q = t.parts[k]; if (q.m[0].key === c.key) delete q.m[0].key; q.clefs.forEach((y, st) => { if (!same(y, c.clefs[st])) (q.m[0].clef ||= {})[st] = y; }); }); const f = t.measures[0]; if (same(f.time, after({ measures: M }, P[0]).time)) delete f.time; f.page = true; if (x.own || x.k !== prev.k + 1) f.no = x.n; P.forEach((p, k) => p.m.push(...t.parts[k].m)); M.push(...t.measures); prev = x; }
+  s.measures = M; s.parts = P; tidySlurs(s); renumber(s);
+  if (S.length === piece.pages.length) { const to = []; C.forEach((x, i) => { to[x.k] = i; }); for (const p of s.parts) for (const m of p.m) for (const v of m.v) for (const e of v.ev) if (e.img) e.img[0] = to[e.img[0]] ?? e.img[0]; piece.pages = C.map((x) => piece.pages[x.k]); if (piece.ink) piece.ink.pages = Object.fromEntries(Object.entries(piece.ink.pages || {}).map(([k, v]) => [to[k] ?? k, v])); }
+  const now = new Map(M.map((m, i) => [m.id, i])); const go = (i) => now.get(ids[i]) ?? i; const last = ids.length - 1; for (const r of [...(piece.sections || []), piece.practice, ...(piece.recs || [])]) { if (!r) continue; for (const b of r.bars || []) b.mi = go(b.mi); if (r.from === 0 && r.to === last) continue; if (r.from >= 0) r.from = go(r.from); if (r.to >= 0) r.to = go(r.to); if (r.to < r.from) [r.from, r.to] = [r.to, r.from]; } return piece;
+}
+/** Takt a bis b nach den gedruckten Zahlen suchen; kommen sie doppelt vor, gelten zuerst die Takte in `zuerst`. Liefert [von, bis] oder null */
+export function findBars(s, a, b, zuerst = []) { const M = s.measures; const w = new Set(zuerst); const F = M.flatMap((m, i) => (m.n === a ? [i] : [])); F.sort((x, y) => w.has(M[y].id) - w.has(M[x].id) || x - y); for (const i of F) { const j = M.findIndex((m, k) => k >= i && m.n === b); if (j >= 0) return [i, j]; } return null; }

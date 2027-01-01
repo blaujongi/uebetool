@@ -1,4 +1,4 @@
-# Prüfstand Version 0.54.0 (01.01.2027)
+# Prüfstand Version 0.54.1 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.54.1
+
+- **Takte eingeben** neben Einkreisen: von, bis (Zahlentastatur), auf Wunsch angesagt, dazu der Übeschwerpunkt. Ansagen ist nicht mit echter Stimme geprüft.
+- Behoben: Neue Seiten kamen ans Ende, wenn die Zählung des Stücks durch falsch gelesene Taktstriche einen kleinen Rücksprung hatte. Weitergezählte Taktzahlen am Seitenanfang rücken nach, wenn davor Striche entfernt werden.
+- **Seiten ordnen** für schon falsch zusammengesetzte Stücke, mit Rückgängig. Lücken stehen in Bearbeiten über den Noten.
 
 ## Neu in 0.54.0
 

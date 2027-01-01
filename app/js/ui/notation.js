@@ -109,7 +109,7 @@ export function drawScore(host, score, o = {}) {
         // Hohe Noten am Taktanfang: die Zahl rückt darüber
         const near = x + (k ? 2 : 0) + String(m.n).length * small * 0.52 + 3; const high = k ? Math.min(1e9, ...b.voices.filter((v) => v.st === stavesShown[0]).flatMap((v) => v.notes.filter((n) => !n.ghost && n.ev.k === 'n' && n.vf.getAbsoluteX() - 10 < near).map((n) => Math.min(...n.vf.getYs(), n.vf.hasStem?.() ? n.vf.getStemExtents().topY : 1e9)))) : 1e9;
         const ny = Math.min(k ? top - 5 : top - 16, high - 7); if (k) lab = Math.min(lab, ny - small * 0.72 - (m.mark && !m.tempo ? 7 : 4)); // Beschriftung steht über der Taktzahl, nicht darauf
-        label(String(m.n), x + (k ? 2 : 0), ny, 'normal', small, 'start', 'mnum' + (k ? '' : ' erste'));
+        label(String(m.n) + (o.headEdit && mi && m.n > score.measures[mi - 1].n + 1 ? `  (Takt ${score.measures[mi - 1].n + 1}${m.n > score.measures[mi - 1].n + 2 ? `–${m.n - 1}` : ''} fehlt)` : ''), x + (k ? 2 : 0), ny, 'normal', small, 'start', 'mnum' + (k ? '' : ' erste'));
       }
       if (m.tempo) reg('tempo', mi, label(`${m.tempo.text ? m.tempo.text + ' ' : ''}${{ 2: '𝅗𝅥', 4: '♩', 8: '♪' }[m.tempo.unit || 4] || '♩'}${m.tempo.dot ? '.' : ''} = ${m.tempo.per || m.tempo.bpm}`, x + (k ? 4 : 30), lab, 'bold', 13)); else if (o.headEdit && mi === 0) reg('tempo', 0, label('♩ = ? Tempo ergänzen', x + 30, lab, 'normal', 13, 'start', 'ph'), { ph: true });
       if (m.mark) { const mx = x + (k ? 4 : 10 + 0.58 * small * String(m.n || '').length); const my = lab - (m.tempo ? 13 : 0); const bw = 9 * m.mark.length + 8; svgPath(box, `M${mx - 4} ${my - 13}h${bw}v17h${-bw}z`); reg('mark', mi, label(m.mark, mx - 4 + bw / 2, my, 'bold', 14, 'middle', 'mark')); }

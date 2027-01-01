@@ -62,7 +62,8 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 1. Unter **Stücke** das Stück aufklappen und **Foto dazu** antippen. Die Kamera öffnet sich sofort. Für vorhandene Bilder gibt es daneben **Galerie, PDF**. Beides steht auch im Menü des Stücks.
 2. **Fertig: 1 Seite erkennen** antippen. Titel, Komponist und Instrument werden nicht noch einmal gefragt.
 3. Die neuen Takte kommen nach ihrer Taktzahl an die richtige Stelle. Ist die Zahl nicht sicher zu lesen, fragt das Übetool danach.
-4. Danach **Takte einkreisen** oder **Alle als Übeabschnitt** antippen.
+4. Danach **Takte einkreisen**, **Takte eingeben** (von, bis) oder **Alle** antippen. **Takte eingeben** steht auch sonst unter **Bearbeiten**, am Handy im Reiter **Takt**.
+5. Stehen die Seiten in falscher Reihenfolge, erscheint **Seiten ordnen**. Noten und Übeabschnitte bleiben, **Rückgängig** holt den alten Stand zurück.
 
 ## Taktart, Tonart oder Schlüssel falsch gelesen
 

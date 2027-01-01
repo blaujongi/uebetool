@@ -1,0 +1,10 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { newScore, newEvent, PPQ } from '../../app/js/core/model.js'; import { extendable, setSpan, touching, union } from '../../app/js/core/bereich.js'; import { pieceName } from '../../app/js/core/naming.js';
+const S = newScore('Stück'); S.measures[0].time = { b: 4, bt: 4 }; const one = S.measures[0]; S.measures = Array.from({ length: 8 }, (_, i) => ({ ...(i ? {} : one), n: i < 4 ? i + 1 : i + 20 })); S.parts[0].m = S.measures.map(() => ({ v: [{ ev: [0, 1, 2, 3].map(() => newEvent()) }] })); const H = PPQ;
+test('Halber Takt davor und danach schließt an, über die Lücke nicht', () => {
+  assert.ok(touching(S, { from: 0, to: 1 }, { from: 2, to: 2, toAt: H })); assert.ok(touching(S, { from: 2, to: 2, toAt: H }, { from: 0, to: 1 })); assert.ok(!touching(S, { from: 0, to: 0 }, { from: 2, to: 2 })); assert.ok(!touching(S, { from: 2, to: 3 }, { from: 4, to: 5 })); assert.ok(touching(S, { from: 2, to: 4 }, { from: 4, to: 5 })); assert.ok(!touching(S, { from: 0, to: 1, toAt: H }, { from: 2, to: 2 }));
+  assert.deepEqual(union(S, { from: 0, to: 1 }, { from: 2, to: 2, toAt: H }), { from: 0, to: 2, toAt: H }); assert.deepEqual(union(S, { from: 1, to: 2, fromAt: 2 * PPQ }, { from: 1, to: 1, toAt: H }), { from: 1, to: 2 });
+});
+test('Erweitern: eigener Name, Hinweis und Tempo bleiben, Name aus Taktzahlen geht mit', () => {
+  const a = { id: 'a', from: 0, to: 1, name: pieceName(S, 0, 1), set: { bpm: 70 }, hinweis: 'leicht' }; const b = { id: 'b', from: 0, to: 1, name: 'Streit' }; const P = { score: S, sections: [a, { id: 'c', from: 1, to: 2, name: 'alt', archiv: 1 }] }; const L = extendable(P, { from: 2, to: 2, toAt: H }); assert.equal(L.length, 1); assert.equal(extendable(P, { from: 0, to: 0 }).length, 0);
+  for (const s of [a, b]) setSpan(P, s, L[0].span); assert.match(a.name, /3/); assert.deepEqual([a.from, a.to, a.toAt, a.set.bpm, a.hinweis, a.id], [0, 2, H, 70, 'leicht', 'a']); assert.equal(b.name, 'Streit');
+});

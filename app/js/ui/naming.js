@@ -1,27 +1,30 @@
 // Angaben zum Stück: offene Angaben einzeln erfragen oder alle auf einmal bearbeiten
 import { h, fill, dialog } from './dom.js'; import { voiceInput, canDictate, stopDictation } from './voice.js'; import { pieceName, composerName, missing } from '../core/naming.js'; import { renumber, lineStarts, movements, countedAt, numberAt } from '../core/model.js';
 const Q = {
-  title: ['Titel', 'Wie heißt das Stück?', 'z. B. Sonate Nr. 1', 'Ohne Titel'], subtitle: ['Untertitel', 'Gibt es einen Untertitel oder einen Satz?', 'z. B. 2. Satz, Andante', 'Kein Untertitel'], composer: ['Komponist', 'Wer hat das Stück komponiert?', 'Vorname Nachname', 'Unbekannt'],
+  title: ['Titel', 'Wie heißt das Stück?', 'z. B. Sonate Nr. 1'], subtitle: ['Untertitel', 'Gibt es einen Untertitel oder einen Satz?', 'z. B. 2. Satz, Andante'], composer: ['Komponist', 'Wer hat das Stück komponiert?', 'Vorname Nachname'],
 };
+const NIX = 'Keine Angabe';
 const note = () => (canDictate() ? h('p.small.mut', 'Mikrofon antippen und sprechen oder tippen. Beim Diktat kann der Browser die Sprache online auswerten.') : null);
 const put = (s, k, v) => { s[k] = k === 'composer' ? composerName(v) : v.trim(); if (s[k] && s.none && !(k === 'title' && s[k] === 'Ohne Titel')) delete s.none[k]; };
 const skip = (s, k) => { s.none = { ...s.none, [k]: 1 }; s[k] = k === 'title' ? 'Ohne Titel' : ''; };
 /** Fragt nur, was fehlt, eine Frage nach der anderen. Liefert false bei Abbruch; bisherige Antworten bleiben. */
 export async function askMissing(s) {
   const open = missing(s); for (let i = 0; i < open.length; i++) {
-    const k = open[i]; const [name, ask, ph, none] = Q[k];
-    const r = await dialog(open.length > 1 ? `Frage ${i + 1} von ${open.length}` : 'Noch eine Frage', (c) => { let v = ''; const f = voiceInput({ label: name, placeholder: ph, format: k === 'composer' ? composerName : undefined, oninput: (x) => { v = x; ok.disabled = !x.trim(); show(); }, onenter: () => v.trim() && c(['ok', v]) }); const ok = h('button.pri', { disabled: true, onclick: () => c(['ok', f.input.value]) }, 'Weiter'); const pre = h('b'); const show = () => { pre.textContent = pieceName({ ...s, [k]: v.trim() || (k === 'title' ? 'Ohne Titel' : '') }); }; show(); if (!canDictate()) setTimeout(() => f.input.focus(), 60);
-      return [h('label.f', { style: 'font-size:18px' }, ask, f), h('div.chips.skip', h('button.tog', { onclick: () => c(['none']) }, none), open.length - i > 1 ? h('button.tog', { onclick: () => c(['rest']) }, 'Alles Weitere weglassen') : null), note(), h('p.small', 'Bezeichnung: ', pre), h('div.act', i ? h('button', { onclick: () => c(['back']) }, 'Zurück') : null, ok)]; }); stopDictation();
+    const k = open[i]; const [name, ask, ph] = Q[k];
+    const r = await dialog(open.length > 1 ? `Frage ${i + 1} von ${open.length}` : 'Noch eine Frage', (c) => { let v = ''; const f = voiceInput({ label: name, placeholder: ph, format: k === 'composer' ? composerName : undefined, oninput: (x) => { v = x; show(); }, onenter: () => c(v.trim() ? ['ok', v] : ['none']) }); const ok = h('button.pri', { onclick: () => c(f.input.value.trim() ? ['ok', f.input.value] : ['none']) }, 'Weiter'); const pre = h('b'); const show = () => { pre.textContent = pieceName({ ...s, [k]: v.trim() || (k === 'title' ? 'Ohne Titel' : '') }); }; show(); if (!canDictate()) setTimeout(() => f.input.focus(), 60);
+      return [h('label.f', { style: 'font-size:18px' }, ask, f), h('div.chips.skip', h('button.tog', { 'aria-label': `${name}: ${NIX}`, onclick: () => c(['none']) }, NIX), open.length - i > 1 ? h('button.tog', { onclick: () => c(['rest']) }, 'Alles Weitere weglassen') : null), note(), h('p.small', 'Bezeichnung: ', pre), h('div.act', i ? h('button', { onclick: () => c(['back']) }, 'Zurück') : null, ok)]; }); stopDictation();
     if (!r) return false; if (r[0] === 'back') { const b = open[i - 1]; s[b] = ''; if (s.none) delete s.none[b]; i -= 2; continue; } if (r[0] === 'rest') { for (const q of open.slice(i)) skip(s, q); return true; } if (r[0] === 'none') skip(s, k); else put(s, k, r[1]);
   } return true;
 }
+/** Im Fenster mit allen Feldern gesehen und leer gelassen heißt „Keine Angabe“; nur nach dem Titel wird noch einmal gefragt. */
+export const leftEmpty = (s) => { for (const k of ['subtitle', 'composer']) if (!s[k]) skip(s, k); };
 /** Eingabefelder für alle Angaben; `o` wird laufend beschrieben. Neben jedem Feld steht, was gilt, wenn es die Angabe nicht gibt (o.none). */
 export function nameFields(o, onchange = () => {}) {
   return ['title', 'subtitle', 'composer'].map((k) => {
-    const [name, , ph, none] = Q[k]; const off = () => !!o.none?.[k];
-    const b = h('button.tog.skipit', { onclick: () => { stopDictation(); const n = { ...o.none }; if (off()) { delete n[k]; o[k] = ''; } else { n[k] = 1; o[k] = k === 'title' ? none : ''; f.input.value = ''; } o.none = n; show(); onchange(); } }, none);
+    const [name, , ph] = Q[k]; const off = () => !!o.none?.[k];
+    const b = h('button.tog.skipit', { 'aria-label': `${name}: ${NIX}`, onclick: () => { stopDictation(); skip(o, k); f.input.value = ''; show(); onchange(); } }, NIX);
     const f = voiceInput({ label: name, value: off() ? '' : o[k] || '', placeholder: ph, format: k === 'composer' ? composerName : undefined, oninput: (v) => { if (off()) { if (!v.trim()) return; o.none = { ...o.none }; delete o.none[k]; show(); } o[k] = v; onchange(); } });
-    const show = () => { b.classList.toggle('on', off()); b.setAttribute('aria-pressed', String(off())); f.input.placeholder = off() ? none : ph; f.classList.toggle('leer', off()); }; show();
+    const show = () => { b.classList.toggle('on', off()); b.setAttribute('aria-pressed', String(off())); f.input.placeholder = off() ? NIX : ph; f.classList.toggle('leer', off()); }; show();
     return h('div.angabe', h('div.kopf', h('span', name), b), f);
   });
 }
@@ -44,5 +47,5 @@ export async function editCount(s) { const t = trial(s); const r = await dialog(
 export async function editNames(s, heading = 'Name und Angaben') {
   const o = { title: s.title, subtitle: s.subtitle, composer: s.composer, none: s.none }; const t = s.measures; const pre = h('b'); const show = () => { pre.textContent = t ? pieceName({ ...s, ...o }) : ''; }; show();
   const r = await dialog(heading, (c) => [nameFields(o, show), note(), t ? h('p.small', 'Bezeichnung: ', pre) : null, h('div.act', h('button', { onclick: () => c(false) }, 'Abbrechen'), h('button.pri', { onclick: () => c(true) }, 'Übernehmen'))]); stopDictation(); if (!r) return false; if (o.none) s.none = { ...o.none };
-  for (const k of ['title', 'subtitle', 'composer']) put(s, k, o[k] || ''); return true;
+  for (const k of ['title', 'subtitle', 'composer']) put(s, k, o[k] || ''); if (t) leftEmpty(s); return true;
 }

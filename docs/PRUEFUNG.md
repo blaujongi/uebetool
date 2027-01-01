@@ -1,4 +1,4 @@
-# Prüfstand Version 0.55.1 (01.01.2027)
+# Prüfstand Version 0.56.0 (01.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,13 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.56.0
+
+- Übeabschnitt: Anfang und Ende ändern (Griffe, Antippen, mitten im Takt), beim Speichern erweitern statt neu anlegen, zusammenführen, jeweils mit Rückgängig. Tempo, Hinweis und Kennung bleiben (`tests/e2e/projekt.mjs`, `tests/unit/bereich.test.mjs`, vier Bildschirmgrößen).
+- Projekte und Auftritte: zuordnen, Datum, Filter, Archiv samt Stücken. Die Daten der Konzertprogramme werden weiterverwendet.
+- Menü ⋯ gruppiert. „Keine Angabe“ statt drei verschiedener Wörter, leere Untertitel und Komponisten werden nicht mehr nachgefragt (`tests/e2e/angaben.mjs`).
+- Nicht auf echten Geräten geprüft.
 
 ## Neu in 0.55.1
 

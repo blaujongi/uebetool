@@ -23,7 +23,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 
 1. Jedes Stück heißt einheitlich: `Titel. Untertitel (Vorname NACHNAME), Takt x - y`. Fehlende Teile entfallen. Übeabschnitte bekommen denselben Namen mit ihrem Taktbereich.
 2. Titel, Untertitel und Komponist werden vom Foto gelesen oder vorab eingegeben: bei **Foto oder PDF** unter **Weitere Angaben**. Deine Eingabe hat Vorrang vor dem Foto.
-3. **Instrument** steht oben und ist die einzige Pflichtangabe. Zuletzt benutzte Instrumente wählst du mit einem Tipp. Titel, Untertitel und Komponist schreibst oder diktierst du (Mikrofon). Gibt es eine Angabe nicht, tippe direkt am Feld auf **Ohne Titel**, **Kein Untertitel** oder **Unbekannt**. Nur was ganz leer bleibt, wird beim Speichern erfragt.
+3. **Instrument** steht oben und ist die einzige Pflichtangabe. Zuletzt benutzte Instrumente wählst du mit einem Tipp. Titel, Untertitel und Komponist schreibst oder diktierst du (Mikrofon). Gibt es eine Angabe nicht, tippe direkt am Feld auf **Keine Angabe**. Leer gelassene Untertitel und Komponisten zählen ebenso als keine Angabe. Nur ein fehlender Titel wird beim Speichern einmal erfragt, **Weiter** geht auch dort ohne Eingabe.
 4. Das Diktat macht der Browser. Je nach Gerät braucht es Internet, und die Sprache wird dann online ausgewertet. Die Tastatur geht immer.
 5. Später ändern: in **Stücke** auf **…** neben dem Stück, dann **Name und Komponist**.
 
@@ -64,6 +64,21 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 3. Das Foto wird ein eigener Teil und steht nach seiner Taktzahl an der richtigen Stelle. Ist die Zahl nicht sicher zu lesen, fragt das Übetool danach.
 4. Danach **Takte einkreisen**, **Takte eingeben** (von, bis) oder **Alle** antippen. **Takte eingeben** steht auch sonst unter **Bearbeiten**, am Handy im Reiter **Takt**.
 5. Stehen die Seiten in falscher Reihenfolge, erscheint **Fotos ordnen**. Noten und Übeabschnitte bleiben, **Rückgängig** holt den alten Stand zurück.
+
+## Übeabschnitt ändern, erweitern, zusammenführen
+
+1. **Direkt ändern:** beim Abschnitt auf **⋯**, dann **Anfang und Ende ändern**. Die Noten öffnen sich mit zwei blauen Griffen. Griff ziehen, auch mitten in den Takt. Oder antippen und einkreisen, was dazukommen soll. Mit den Pfeilen neben **Anfang** und **Ende** geht es Note für Note. Dann **Übernehmen**.
+2. **Beim Speichern:** Schließt deine Auswahl an einen Abschnitt an oder überlappt ihn, wirst du gefragt: **Takt 66–68 erweitern** oder **Neuer Abschnitt**.
+3. **Zwei Abschnitte verbinden:** beim Abschnitt auf **⋯**, dann **Mit Takt … zusammenführen**. Der Knopf steht dort, wenn sie aneinander anschließen.
+4. Tempo, Übehinweis und Verlauf bleiben. **Rückgängig** steht danach kurz unten.
+
+## Projekte und Auftritte
+
+1. **Stück zuordnen:** unter **Stücke** beim Stück auf **⋯**, dann **Projekt oder Auftritt**. Vorhandene antippen, mehrere sind möglich, oder **Neues Projekt oder neuer Auftritt** mit Name und freiwilligem Datum.
+2. **Beim Einlesen:** im Fenster „Erkanntes prüfen“ das Feld **Projekt oder Auftritt** ausfüllen (freiwillig).
+3. **Filtern:** Oben über der Liste steht je Projekt ein Knopf. **Alle** zeigt wieder alles.
+4. **Reihenfolge, Name, Datum:** Projekt unter **Projekte und Auftritte** antippen. Frühere Konzertprogramme stehen hier unverändert.
+5. **Nach dem Auftritt:** Kästchen neben dem Projekt antippen und wählen, ob nur das Projekt oder auch seine Stücke ins Archiv gehen. **Zurückholen** unter „Archivierte Projekte“.
 
 ## Mehrere Fotos in einem Stück: Teile
 
@@ -490,7 +505,7 @@ Die Rangliste zeigt, was bei dir am besten funktioniert, nicht was allgemein am 
 2. **Scrollen oder Umblättern**: an denselben Stellen wählbar. Beim Scrollen läuft das Bild Zeile für Zeile mit, die gespielte Zeile steht an zweiter Stelle. Beim Umblättern wechselt die Seite schon, wenn du die letzte sichtbare Zeile beginnst; diese Zeile steht dann oben.
 3. **Wischen** mit dem Finger: nach links vor, nach rechts zurück. Beim Umblättern geht auch hoch und runter.
 4. **Ganze Seite**: Sobald du beim Üben startest, bleiben nur eine schmale Leiste und die Noten. Der Knopf mit den Reglern rechts oben blendet Tempo, Bewertung und Lautstärke ein und wieder aus.
-5. **Mehrere Stücke auf einer Seite**: in **Noten** unter **Aa → Stück dazunehmen**. In einem Konzertprogramm: **Alle auf einer Seite ansehen**. Stehen auf einem Foto mehrere Stücke, im Editor unter **Takt** den ersten Takt des zweiten Stücks wählen, **Neues Stück ab hier**.
+5. **Mehrere Stücke auf einer Seite**: in **Noten** unter **Aa → Stück dazunehmen**. In einem Projekt: **Alle auf einer Seite ansehen**. Stehen auf einem Foto mehrere Stücke, im Editor unter **Takt** den ersten Takt des zweiten Stücks wählen, **Neues Stück ab hier**.
 
 ## Änderungen sprechen oder schreiben
 

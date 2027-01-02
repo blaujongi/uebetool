@@ -1,4 +1,4 @@
-# Prüfstand Version 0.69.0 (02.01.2027)
+# Prüfstand Version 0.69.1 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.69.1
+
+- Fenster „Noten aus Foto oder PDF“ passt wieder ohne Scrollen auf Tablet quer und Handy, „Nächste Seite“ ist nicht mehr angeschnitten.
+- Neun ältere Bedientests an die heutige Oberfläche angepasst; alle zehn zuvor scheiternden laufen durch.
 
 ## Neu in 0.69.0
 

@@ -1,6 +1,6 @@
 // Bewertetes Üben: verbindet Player (Zeitbasis, Klick), Eingabe (Mikrofon/MIDI), Bewertung und Tempoprogramm.
 import { A, audio, CLICK_UP } from '../audio/engine.js'; import { Player } from '../audio/player.js'; import { Mic, detectConfig } from '../audio/mic.js'; import { MidiIn } from '../audio/midi.js';
-import { expected, grade, RunningGrade, passResult } from './grade.js'; import { gradePoly } from './poly.js'; import { Progress } from './modes.js'; import { condense } from './tendenz.js'; import { pulse, clicks } from '../core/timeline.js';
+import { expected, grade, RunningGrade, passResult } from './grade.js'; import { gradePoly } from './poly.js'; import { Progress } from './modes.js'; import { unshift } from './befund.js'; import { condense } from './tendenz.js'; import { pulse, clicks } from '../core/timeline.js';
 
 export class Session {
   /** o: {getTimeline, getHash, profile, play: Klang, wenn das Übetool mitspielt, between, rules, program, click, input:'mic'|'midi', latency, ui:{notes, pass, info, tempo, level, stop}} */
@@ -56,8 +56,11 @@ export class Session {
     this.queue = (this.queue || []).filter((p) => p.state !== 'done');
   }
   finish(p, res, exp, a, b) {
-    p.state = 'done'; let c = passResult(res, p.rules); if (this.hidden) { c = { ...c, result: 'unsicher', hidden: true }; this.hidden = false; } this.passes.push({ ...c, bpm: Math.round(p.bpm), at: Date.now() }); for (const k of ['ok', 'bad', 'unsure', 'extra']) this.stats[k] += c[k]; this.stats.notes += c.total; this.tally(p, res, exp, !c.hidden);
-    const on = res.notes.map((n) => n.d.on).filter((x) => x !== undefined).sort((x, y) => x - y); if (on.length >= 5) { const med = on[on.length >> 1]; const iq = on[Math.floor(on.length * 0.75)] - on[Math.floor(on.length * 0.25)]; c.bias = Math.abs(med) > 0.04 && iq < 0.06 ? med : 0; }
+    p.state = 'done'; const on = res.notes.map((n) => n.d.on).filter((x) => x !== undefined).sort((x, y) => x - y); let bias = 0; if (on.length >= 5) { const med = on[on.length >> 1]; const iq = on[Math.floor(on.length * 0.75)] - on[Math.floor(on.length * 0.25)]; bias = Math.abs(med) > 0.04 && iq < 0.06 ? med : 0; }
+    // Noch nie gemessene Verzögerung: gleichmäßige Verschiebung gehört zum Gerät und zählt nicht als Fehler
+    if (bias && this.o.bias) { unshift(res, exp, p.rules, bias); this.o.latency = (this.o.latency || 0) + bias; this.o.bias(bias); this.o.ui.notes(p, res, exp); }
+    let c = passResult(res, p.rules); if (this.hidden) { c = { ...c, result: 'unsicher', hidden: true }; this.hidden = false; } this.passes.push({ ...c, bpm: Math.round(p.bpm), at: Date.now() }); for (const k of ['ok', 'bad', 'unsure', 'extra']) this.stats[k] += c[k]; this.stats.notes += c.total; this.tally(p, res, exp, !c.hidden);
+    c.bias = bias;
     const moved = this.prog.pass(c.result); void a; void b; if (moved) { this.passes[this.passes.length - 1].moved = true; this.pendTempo = this.prog.bpm; } this.applyTempo(); this.o.ui.pass({ end: true, ...c, moved, prog: this.prog }); if (this.midi) this.midi.events = this.midi.events.filter((e) => e.on > A.ctx.currentTime - 20);
   }
   /** Fehler je Takt, Abweichungen und Einzelheiten eines (Teil-)Durchlaufs festhalten */

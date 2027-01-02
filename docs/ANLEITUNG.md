@@ -362,6 +362,19 @@ Zuerst die Übeart antippen, dann **Start**. Vom Reiter **Noten** aus führen di
 4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten. Im Querformat steht die Bedienung rechts neben den Noten.
 5. Auf dem Tablet im Querformat klappt das Zeichen am Ende der Reiter die rechte Spalte ein. Die Noten nutzen dann die ganze Breite, die Bedienung liegt in einer Zeile darunter. Dasselbe Zeichen holt die Spalte zurück.
 
+### Mitspielen und prüfen
+
+Ein Tipp, ein Durchlauf, danach siehst du an den Noten, was nicht gestimmt hat. Der Knopf steht im Reiter **Üben** bei **Start**, in beiden Modi und bei jeder Übeart.
+
+1. **Takte wählen**, Tempo einstellen, **Mitspielen und prüfen** antippen. Beim ersten Mal das Mikrofon erlauben.
+2. Ein Takt wird vorgezählt, dann spielst du. Du hörst nur den Klick, damit das Mikrofon dich hört und nicht das Übetool. Am Ende der Takte hört es von selbst auf.
+3. **An den Noten:** grün genau, **orange** richtige Note, aber nicht ganz genau (**etwas hoch, tief, früh, spät**), rot falsch, grau nicht sicher gehört.
+4. **Über den Noten:** wie viele Töne genau waren und was wie oft abwich. Ein Tipp darauf, etwa auf **2 zu spät**, zeigt die nächste Stelle. Ein Tipp auf eine Note erklärt sie, im Expertenmodus mit Cent und Millisekunden.
+5. Danach **Noch einmal** oder **Takt … üben** für den schwierigsten Takt. **Wieder alles** führt zurück. **✕** räumt das Ergebnis weg.
+6. **Kopfhörer:** Mit Kopfhörern diesen Knopf einschalten, dann spielt das Übetool deine Stimme beim Prüfen mit. Er ist nach dem Schließen der App wieder aus. Klingt alles auffällig genau, fragt das Übetool, ob das Mikrofon den Lautsprecher gehört hat.
+7. Wie streng geprüft wird, steht bei **Gleiches Tempo** mit Mikrofon im Reiter **Prüfung**.
+8. Wurde die Verzögerung des Geräts nie gemessen und kommen alle Einsätze gleichmäßig zu spät, rechnet das Übetool das heraus und sagt es dazu.
+
 ### Runden: Zwischentakt, Mitspielen, Klick, Dauer
 
 Alle Knöpfe stehen im Reiter **Üben** direkt bei **Start**.
@@ -379,7 +392,7 @@ Ohne eigene Einstellung wählt das Übetool die Größe so, dass das ganze Stüc
 
 ### Zeichen an den Noten bei der Bewertung
 
-- **Grün** ist richtig, **rot** falsch, **grau** nicht sicher erkannt. Am roten Ton steht, was war: Pfeil nach **oben** zu hoch, nach **unten** zu tief, nach **links** zu früh, nach **rechts** zu spät, **Kreuz** fehlt. Darunter steht es in Worten. Antippen zeigt die genauen Werte.
+- **Grün** ist richtig, **orange** richtig, aber nicht ganz genau, **rot** falsch, **grau** nicht sicher erkannt. Am roten Ton steht, was war: Pfeil nach **oben** zu hoch, nach **unten** zu tief, nach **links** zu früh, nach **rechts** zu spät, **Kreuz** fehlt. Darunter steht es in Worten. Antippen zeigt die genauen Werte.
 - Der laufende Takt ist gelb hinterlegt.
 
 ### Pedal und Tastatur

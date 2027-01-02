@@ -1,4 +1,4 @@
-# Prüfstand Version 0.66.0 (02.01.2027)
+# Prüfstand Version 0.68.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.68.0
+
+- **Mitspielen und prüfen** in beiden Modi und bei jeder Übeart: ein Durchlauf, danach Farben, Pfeile und Worte an den Noten und eine Zusammenfassung darüber. Geprüft mit `tests/e2e/pruefen.mjs` (Tablet quer und hochkant, Handy hochkant und quer) mit nachgebildetem Mikrofon: falscher, verspäteter, fehlender und leicht zu hoher Ton werden richtig benannt, ein sauberer Durchlauf ist ganz grün, Stille, Lautsprecher im Mikrofon und Geräteverzögerung werden erkannt.
+- Farben und Pfeile bleiben nach dem Ende und beim Ändern der Notengröße stehen.
+- **Nicht geprüft:** echtes Mikrofon, echtes Instrument.
 
 ## Neu in 0.66.0
 

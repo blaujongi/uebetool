@@ -703,3 +703,7 @@ Geprüft im Testbrowser auf 384×763, 360×640, 763×336, 1096×1752 und 1560×7
 - Zwei getrennte Netzwerkumgebungen auf einem Rechner (192.168.178.20 und .21): Verbindung steht, auch wenn die Antwort erst nach 40 Sekunden gelesen wird, und auch ohne Kamerafreigabe.
 - `tests/e2e/abgleich.mjs`: nächster Schritt für beide Geräte, falscher und alter Code, Antwort per QR-Scanner im selben und in einem zweiten Fenster, Fehlerseite, vergrößerte Ansicht. `tests/unit/abgleich.test.mjs`: WLAN-Adresse zuerst, Mobilfunk raus.
 - **Ungeprüft: echte Geräte, Android 17, das Erlaubnisfenster von Chrome auf Android.**
+
+## Leeres Fenster „Welche Fassung bleibt?“ (0.70.1)
+
+- Der Hinweis „gibt es doppelt“ wurde nach dem Löschen am Ende des Abgleichs nicht erneuert. Nachgestellt und behoben, `tests/e2e/fassungen.mjs`.

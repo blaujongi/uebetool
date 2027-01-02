@@ -8,6 +8,7 @@ async function apply(x, mit) {
 }
 /** Liefert true, wenn etwas geändert wurde; „Später“ lässt alles, wie es ist */
 export async function choose(list) {
+  if (!list.length) return false;
   const hier = await me(); const von = await setting('herkunft', {}); const of = (p) => von[p.id] || hier; const names = new Map(list.flatMap((x) => [of(x.a), of(x.b)]).map((d) => [d.id, d.name])); const label = (p) => { const d = of(p); return d.id === hier.id ? `${hier.name} (dieses Gerät)` : d.name; };
   const rows = list.map((x) => ({ x, keep: x.a })); let mit = true; const box = h('div.col.aufraeumen'); const go = h('button.pri'); const edit = [];
   const row = (r) => {

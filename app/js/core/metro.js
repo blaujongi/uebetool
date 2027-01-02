@@ -59,7 +59,7 @@ export const tempoFactor = (from, to) => plainQ(from) / plainQ(to);
 /** Temposteigerung in Stufen: Zahl der Stufen, Takte und Sekunden bis zum Ziel. beats: Schläge je Takt */
 export function rampPlan({ bpm, to, step, every, beats }) { const n = Math.ceil(Math.abs(to - bpm) / step); let sec = 0; for (let i = 0; i < n; i++) sec += (every * beats * 60) / (bpm + Math.sign(to - bpm) * step * i); return { n, bars: n * every, sec }; }
 
-/** Tempofolge in Sprüngen, zum Beispiel +20 −15: 40 60 45 65 50 … Sobald das Endtempo erreicht ist, endet die Folge genau dort */
+/** Tempofolge in Sprüngen, zum Beispiel +20 −15: 40 60 45 65 50 … Sobald das Zieltempo erreicht ist, endet die Folge genau dort */
 export const JUMPS = [[10, 5], [15, 10], [20, 15]];
 export function jumpSteps(from, to, up, down) { const l = [from]; let v = from; while (v < to && l.length < 400) { v += up; if (v >= to) { l.push(to); break; } l.push(v); v -= down; l.push(v); } return l; }
 

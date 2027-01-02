@@ -29,7 +29,7 @@ test('4/4 wird Alla breve: dieselben Noten, Tempozahl halb, und zurück', async 
   const v = newPart(4, 4); setTime(v, 2, 2); assert.deepEqual(v.pat, [[1], [1]]); setTime(v, 4, 4); assert.deepEqual(v.pat, [[1], [1], [1], [1]]); const t = newPart(2, 2); t.pat = t.grp.map(() => [1, 1, 1]); const tb = ons(t); setTime(t, 4, 4); assert.deepEqual(ons(t), tb);
   assert.equal(160 * tempoFactor(1, 2), 80); assert.equal(tempoFactor(1, 1.5), 1); assert.equal(tempoFactor(0.5, 1.5), 0.5);
 });
-test('Sprünge: Tempofolge endet genau beim Endtempo', async () => {
+test('Sprünge: Tempofolge endet genau beim Zieltempo', async () => {
   const { jumpSteps } = await import('../../app/js/core/metro.js');
   assert.deepEqual(jumpSteps(50, 80, 20, 15), [50, 70, 55, 75, 60, 80]); assert.deepEqual(jumpSteps(50, 80, 10, 5), [50, 60, 55, 65, 60, 70, 65, 75, 70, 80]); assert.deepEqual(jumpSteps(43, 60, 15, 10), [43, 58, 48, 60]); assert.deepEqual(jumpSteps(80, 80, 20, 15), [80]);
 });

@@ -46,6 +46,8 @@ export class Player {
   tempoBei(e) { const { from, to, sec } = this.o.ramp; return from + (to - from) * Math.max(0, Math.min(1, e / sec)); }
   /** Zu einer anderen vergangenen Zeit: Das Tempo von dort gilt sofort, die Musik läuft weiter */
   springe(e) { if (!this.o.ramp || this.rampAb === undefined) return; e = Math.max(0, Math.min(this.o.ramp.sec, e)); if (this.halt) { this.halt.e = e; this.halt.bpm = this.tempoBei(e); return; } this.anstieg(this.until, e); this.retime(); }
+  /** Anderes Start- oder Zieltempo: Die vergangene Zeit bleibt, das Tempo passt sich sofort an */
+  umspannen(from, to) { const R = this.o.ramp; if (!R) return; const e = this.zeit().e; this.o.ramp = { ...R, from, to }; if (this.halt) { if (this.rampAb !== undefined) this.halt.bpm = this.tempoBei(e); return; } if (this.rampAb === undefined) { this.clock.set(this.until, from); } else this.anstieg(this.until, e); this.retime(); }
   /** Anhalten: Takt, Tempo und vergangene Zeit bleiben gemerkt */
   anhalten() {
     if (!this.running || this.halt) return; const t = A.ctx.currentTime - outLatency(); const L = this.segs[this.segs.length - 1]; const q = this.clock.ticks(t); let bi = -1;

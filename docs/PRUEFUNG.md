@@ -1,4 +1,4 @@
-# Prüfstand Version 0.74.0 (02.01.2027)
+# Prüfstand Version 0.75.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,13 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.75.0
+
+- **Lupe**: Stelle mitten im Takt in Schleife, gleiches Tempo oder schneller werdend, mit oder ohne Zwischentakt, auch aus laufendem Spiel. Test in fünf Bildschirmgrößen und beiden Modi: `tests/e2e/lupe.mjs` (Griffe mit Fingerbewegung, lückenlose Schleife, Rückkehr zum angehaltenen Üben im selben Takt und Tempo).
+- **Start** und **Ziel** am Zeitbalken, beim Spielen und in der Pause änderbar.
+- „Endtempo“ heißt überall **Zieltempo**.
+- Behoben: **Gleiches Tempo** ohne Prüfung brach bei Chorsätzen ab. Test: `tests/e2e/chorgleich.mjs`.
 
 ## Neu in 0.74.0
 

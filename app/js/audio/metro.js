@@ -22,7 +22,7 @@ export class Metro {
   jump(d, by) { if (this.si + d < 0 || this.si + d >= this.steps().length) return; this.jumpTo(this.si + d, by); }
   /** Steigerung neu ansetzen: ab dem jetzigen Tempo über die ganze Zeit */
   reglide() { this.glide = null; this.base = this.o.st.bpm; this.si = 0; this.since = 0; }
-  /** Endtempo oder Zeit wurden geändert: Das Ende bleibt auf den Beginn bezogen. Ist es schon vorbei, läuft eine neue Steigerung */
+  /** Zieltempo oder Zeit wurden geändert: Das Ende bleibt auf den Beginn bezogen. Ist es schon vorbei, läuft eine neue Steigerung */
   retarget() { const g = this.glide; if (!g) return; const t1 = g.begin + this.o.st.ramp.sec; if (g.done || this.t >= g.t1 || this.t >= t1) { this.glide = null; return; } Object.assign(g, { t0: this.t, b0: this.bpm, t1 }); }
   fill() {
     if (!this.running) return; uhr.beat(); const { st } = this.o; const now = A.ctx.currentTime; const hor = now + (document.hidden ? 1.6 : 0.2); if (now > this.t + 0.4) { this.t = now + 0.05; } // nach einer Zwangspause ohne Klickhagel weiter

@@ -11,7 +11,7 @@ test('Standard: 3 Erfolge → +5; Fehler setzt zurück; unsicher ändert nichts;
   const p = new Progress({ mode: 'standard', start: 60, target: 70 }); p.pass('erfolg'); p.pass('erfolg'); p.pass('unsicher'); assert.equal(p.streak, 2); assert.equal(p.pass('erfolg'), true); assert.equal(p.bpm, 65); assert.equal(p.streak, 0);
   p.pass('erfolg'); p.pass('fehler'); assert.equal(p.streak, 0); p.back(); assert.equal(p.bpm, 60); for (let i = 0; i < 9; i++) p.pass('erfolg'); assert.equal(p.bpm, 70); assert.ok(p.atEnd);
 });
-test('Festigen: Ablauf bis zum gehaltenen Endtempo', () => { const p = new Progress({ mode: 'festigen', target: 72, start: 55 }); const seen = [p.bpm]; for (let i = 0; i < 60; i++) if (p.pass('erfolg')) seen.push(p.bpm); assert.deepEqual(seen, [55, 70, 60, 75, 65, 80, 70, 85, 75, 90]); assert.equal(p.bpm, 90); });
+test('Festigen: Ablauf bis zum gehaltenen Zieltempo', () => { const p = new Progress({ mode: 'festigen', target: 72, start: 55 }); const seen = [p.bpm]; for (let i = 0; i < 60; i++) if (p.pass('erfolg')) seen.push(p.bpm); assert.deepEqual(seen, [55, 70, 60, 75, 65, 80, 70, 85, 75, 90]); assert.equal(p.bpm, 90); });
 const tl = buildTimeline(parse("C4:4 D4:4 'E4:4 r:4 | F4:2 (G4:4 A4:4)")); const T = (x) => x / PPQ * 0.75; const E = expected(tl, T); const r = defaultRules('normal');
 const play = (mod = () => ({})) => E.map((e, i) => ({ on: e.on, off: e.on + e.len * (e.art === 'staccato' ? 0.5 : 0.93), midi: e.midi, spread: 5, c: 0.95, n: 20, ...mod(e, i) })).filter((x) => !x.drop);
 const st = (ev, now, rr = r) => grade(E, ev, rr, now);

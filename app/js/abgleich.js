@@ -1,5 +1,5 @@
 // Abgleich: eigenen Stand sammeln, fremden übernehmen, als Datei oder direkt von Gerät zu Gerät (WebRTC, ohne Server)
-import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { deletePiece, upgradePiece, blobIds } from './data.js'; import { digest, keepParts, plan, partOf, packSdp, unpackSdp, PARTS } from './core/abgleich.js'; import { VERSION } from './version.js'; import { uid } from './core/model.js';
+import { all, get, put, del, getBlob, putBlob, setting, saveSetting } from './store.js'; import { deletePiece, upgradePiece, blobIds } from './data.js'; import { digest, keepParts, pending, plan, partOf, packSdp, unpackSdp, PARTS } from './core/abgleich.js'; import { baseName } from './core/naming.js'; import { dayKey } from './core/plan.js'; import { VERSION } from './version.js'; import { uid } from './core/model.js';
 export const FORMAT = 1; const KEY = 'abgleich:';
 export async function me() { let m = await setting('geraet', null); if (!m) { m = { id: uid('g') + Math.random().toString(36).slice(2, 8), name: Math.min(screen.width, screen.height) < 500 ? 'Handy' : /Android|iPad|Mobile/i.test(navigator.userAgent) ? 'Tablet' : 'PC' }; await saveSetting('geraet', m); } return m; }
 export const rename = async (name) => saveSetting('geraet', { ...await me(), name });
@@ -16,12 +16,27 @@ export async function absorb(t, blob) {
   const m = await me(); check(t, m); const h = await state(t.was); const mineOf = (await get('settings', KEY + t.id))?.v; const r = plan(h, t, [mineOf?.stand, t.seen?.[m.id]]); let missing = 0;
   for (const id of blobsOf({ pieces: r.put.pieces, profiles: r.put.profiles })) if (!(await get('blobs', id))) { const b = await blob(id); if (b) await putBlob(b, id); else missing++; }
   for (const [s, l] of Object.entries(r.put)) for (const x of l) await put(s, s === 'pieces' ? upgradePiece(x) : x); for (const [s, l] of Object.entries(r.del)) for (const id of l) await del(s, id); for (const [k, v] of Object.entries(r.settings)) await saveSetting(k, v);
+  if (Object.keys(r.von).length) await saveSetting('herkunft', { ...await setting('herkunft', {}), ...r.von });
   await remember(t, digest(t)); return { ...r, missing, name: t.name, id: t.id };
 }
 const remember = async (t, d) => { const old = (await get('settings', KEY + t.id))?.v; const blobs = [...new Set([...(old?.blobs || []), ...(t.blobIds || blobsOf(t))])]; await saveSetting(KEY + t.id, { id: t.id, name: t.name, last: Date.now(), stand: keepParts(old?.stand, d), blobs }); };
 /** Dort gelöschte Stücke auch hier löschen (nur nach Rückfrage) */
 export async function dropGone(ids) { for (const id of ids) { const p = await get('pieces', id); if (p) await deletePiece(p); } }
 export const forget = (id) => del('settings', KEY + id);
+
+/* ---------- Erinnerung ---------- */
+const MEMO = 'abgleichErinnerung'; const own = async () => (await all('pieces')).filter((p) => !p.ue?.gen).map((p) => ({ ...p, title: baseName(p.score) || p.title }));
+const open = async (stand, ruhe) => pending(await own(), Object.fromEntries((await all('settings')).filter((s) => s.id.startsWith('plan:')).map((s) => [s.id, s.v])), stand, ruhe, dayKey());
+/** Was fehlt auf einem bekannten Gerät? Ohne bekanntes Gerät erst, wenn eigene Stücke älter als ein Tag sind. → { peer, list } oder null */
+export async function due() {
+  const e = await setting(MEMO, {}); if (e.aus || Date.now() < (e.bis || 0)) return null; const P = await peers(); if (!P.length) { const l = await own(); if (!l.length || Math.min(...l.map((p) => p.created || Date.now())) > Date.now() - 864e5) return null; const list = await open(null, e.ruhe); return list.length ? { peer: null, list } : null; }
+  for (const p of P) { const list = await open(p.stand, e.ruhe); if (list.length) return { peer: { id: p.id, name: p.name }, list }; } return null;
+}
+/** Diese Änderungen nicht mehr melden. heute: vor morgen früh auch keine neuen */
+export async function ignore(list, heute) { const e = await setting(MEMO, {}); const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(4, 0, 0, 0); await saveSetting(MEMO, { ...e, ruhe: { ...e.ruhe, ...Object.fromEntries(list.map((x) => [x.id, x.sig])) }, bis: heute ? +d : 0 }); }
+/** Nach vollem Abgleich: Was jetzt noch nur hier ist, soll so sein (zum Beispiel dort gelöscht, hier behalten) */
+export async function allDone(id) { const p = (await peers()).find((x) => x.id === id); if (p) await ignore(await open(p.stand, {}), false); }
+export const reminding = async () => !(await setting(MEMO, {})).aus; export const remindOn = async (on) => saveSetting(MEMO, { ...await setting(MEMO, {}), aus: !on });
 
 /* ---------- Als Datei ---------- */
 /** to: Kennung des Zielgeräts oder '' für ein neues. Bilder, die es schon hat, bleiben weg. */
@@ -62,3 +77,7 @@ export async function talk(link, was, say = () => {}) {
   const res = await absorb({ ...t, was: r.was }, () => null); const after = await state(r.was); const d = digest(after); await link.send('fertig', await zip({ d, blobIds: blobsOf(after) })); const f = await unzip((await expect(link, 'fertig')).blob); await remember({ id: t.id, name: t.name, blobIds: f.blobIds }, f.d); await link.send('tschuess', new Blob([])); await Promise.race([link.next().catch(() => 0), new Promise((ok) => setTimeout(ok, 3000))]); return res;
 }
 void PARTS;
+
+/** Nach dem Abgleich wählt das erste Gerät die besseren Fassungen, das zweite wartet. Ältere Versionen trennen gleich: dann false. */
+export const tell = async (link, kind, n = 0) => { try { await link.send(kind, new Blob([]), { n }); return true; } catch { return false; } };
+export const hear = async (link, ms) => Promise.race([link.next().catch(() => null), new Promise((ok) => { if (ms) setTimeout(() => ok(null), ms); })]);

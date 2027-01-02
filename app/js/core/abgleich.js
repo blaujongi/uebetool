@@ -18,7 +18,7 @@ export function merge3(b, h, t, mine = true) {
 }
 /** Was abgeglichen wird. Nur gerätebezogene Einstellungen (Verzögerung, Lautstärke, Ansicht) bleiben außen vor. */
 export const PARTS = { noten: 'Stücke, Abschnitte und Übungen', plan: 'Übeplan, Übetagebuch und Fortschritt', geraete: 'Instrumente, Klangvergleiche und Metronome' };
-export const partOf = (id) => (id === 'uebungen' ? 'noten' : /^plan(Session)?:|^zeit:|^planKategorien$|^belohnung$/.test(id) ? 'plan' : /^klang:|^griffbild:|^bausteine$|^takte$|^metronomListe$/.test(id) ? 'geraete' : '');
+export const partOf = (id) => (id === 'uebungen' || id === 'aufraeumenOk' ? 'noten' : /^plan(Session)?:|^zeit:|^planKategorien$|^belohnung$/.test(id) ? 'plan' : /^klang:|^griffbild:|^bausteine$|^takte$|^metronomListe$/.test(id) ? 'geraete' : '');
 export const LISTS = { folders: 'noten', programs: 'noten', profiles: 'geraete', settings: '' };
 /** Kurzfassung eines Stands: genug, um beim nächsten Mal Änderungen und Gelöschtes zu erkennen */
 export const digest = (s) => ({ at: s.at, was: s.was, pieces: Object.fromEntries((s.pieces || []).map((p) => [p.id, p.updated])), sessions: (s.sessions || []).map((x) => x.id), folders: s.folders || [], programs: s.programs || [], profiles: s.profiles || [], settings: s.settings || {} });
@@ -33,14 +33,14 @@ const join = (n, o) => ({ ...n, sections: byId(n.sections, o.sections), recs: by
  * → { put: { pieces, sessions, folders, programs, profiles }, del, settings, gone, count }. gone: dort gelöschte Stücke, erst nach Rückfrage löschen
  */
 export function plan(h, t, anc = []) {
-  const was = h.was.filter((x) => t.was.includes(x)); const mine = h.id < t.id; const A = anc.filter(Boolean).sort((a, b) => b.at - a.at); const near = A[0]; const out = { put: { pieces: [], sessions: [], folders: [], programs: [], profiles: [] }, del: { sessions: [], folders: [], programs: [], profiles: [], settings: [] }, settings: {}, gone: [], count: { neu: 0, geaendert: 0, vereint: 0, doppelt: 0, sitzungen: 0, sonst: 0 }, was };
+  const was = h.was.filter((x) => t.was.includes(x)); const mine = h.id < t.id; const A = anc.filter(Boolean).sort((a, b) => b.at - a.at); const near = A[0]; const out = { put: { pieces: [], sessions: [], folders: [], programs: [], profiles: [] }, del: { sessions: [], folders: [], programs: [], profiles: [], settings: [] }, settings: {}, gone: [], von: {}, count: { neu: 0, geaendert: 0, vereint: 0, doppelt: 0, sitzungen: 0, sonst: 0 }, was };
   if (was.includes('noten')) {
     const H = new Map(h.pieces.map((p) => [p.id, p])); const T = new Map(t.pieces.map((p) => [p.id, p])); const known = (id) => A.map((a) => a.pieces[id]).filter((x) => x !== undefined); const take = (p, old) => out.put.pieces.push(old?.view ? { ...p, view: old.view } : p);
     for (const [id, q] of T) {
-      const p = H.get(id); const k = known(id); const there = !k.includes(q.updated); if (!p) { if (!k.length || there) { take(q); out.count.neu++; } continue; } if (p.updated === q.updated) continue; const here = !k.includes(p.updated); if (here && !there) continue; if (there && !here) { take(q, p); out.count.geaendert++; continue; }
+      const p = H.get(id); const k = known(id); const there = !k.includes(q.updated); if (!p) { if (!k.length || there) { take(q); out.von[id] = { id: t.id, name: t.name }; out.count.neu++; } continue; } if (p.updated === q.updated) continue; const here = !k.includes(p.updated); if (here && !there) continue; if (there && !here) { take(q, p); out.count.geaendert++; continue; }
       const mineNew = p.updated > q.updated; const [n, o, on] = mineNew ? [p, q, t] : [q, p, h]; if (!here && !there) { if (!mineNew) { take(q, p); out.count.geaendert++; } continue; }
       if (sheet(p) || music(p) === music(q)) { take(join(n, o), p); out.count.vereint++; continue; }
-      const c = structuredClone(o); c.id = `${id}-${o.updated.toString(36)}`; c.score.title = `${o.score.title || 'Ohne Titel'} (Stand ${on.name})`; c.copyOf = o.title; c.title = `${o.title} (Stand ${on.name})`; if (!H.has(c.id)) out.put.pieces.push(c); if (!mineNew) take(q, p); out.count.doppelt++;
+      const c = structuredClone(o); c.id = `${id}-${o.updated.toString(36)}`; c.score.title = `${o.score.title || 'Ohne Titel'} (Stand ${on.name})`; c.copyOf = o.title; c.title = `${o.title} (Stand ${on.name})`; if (!H.has(c.id)) out.put.pieces.push(c); const nn = mineNew ? h : t; out.von[c.id] = { id: on.id, name: on.name }; out.von[id] = { id: nn.id, name: nn.name }; if (!mineNew) take(q, p); out.count.doppelt++;
     }
     for (const [id, p] of H) if (!T.has(id) && known(id).includes(p.updated)) out.gone.push({ id, title: p.title, sheet: sheet(p) });
   }
@@ -58,4 +58,13 @@ export function unpackSdp(code) {
   const l = String(code).trim().replace(/^.*#\/abgleich\//s, '').split('_u_').map((x) => { try { return decodeURIComponent(x); } catch { return ''; } }); const [kind, ufrag, pwd, fp, cand] = l; const okc = (x) => /^[\w.:~-]+\*\d+$/.test(x); if (l.length !== 5 || !/^[ab]$/.test(kind) || !/^[\w+/]{4,64}$/.test(ufrag) || !/^[\w+/]{20,128}$/.test(pwd) || !/^[0-9a-f]{64}$/.test(fp) || !cand || !cand.split('!').every(okc)) return null;
   const lines = ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0', 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0', ...cand.split('!').map((x, i) => { const [ip, port] = x.split('*'); return `a=candidate:${i + 1} 1 udp ${2122260223 - i} ${ip.replace(/~$/, '.local')} ${port} typ host`; }), `a=ice-ufrag:${ufrag}`, `a=ice-pwd:${pwd}`, `a=fingerprint:sha-256 ${fp.match(/../g).join(':').toUpperCase()}`, `a=setup:${kind === 'a' ? 'actpass' : 'active'}`, 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144'];
   return { type: kind === 'a' ? 'offer' : 'answer', sdp: lines.join('\r\n') + '\r\n' };
+}
+
+/* ---------- Was ist seit dem letzten Abgleich nur hier? ---------- */
+/** Nur das Geplante zählt: Häkchen und geübte Zeit ändern sich beim Üben ständig */
+const planned = (l) => J((Array.isArray(l) ? l : []).map((x) => [x.id, x.text, x.min, x.piece, x.sec]));
+/** stand: Kurzfassung des anderen Geräts, ruhe: schon ignorierte Änderungen { id: Kennzeichen }, heute: JJJJ-MM-TT → [{ id, title, sig }] */
+export function pending(pieces, settings, stand, ruhe = {}, heute = '') {
+  const S = stand?.pieces || {}; const out = pieces.filter((p) => !sheet(p) && S[p.id] !== p.updated).map((p) => ({ id: p.id, title: p.title, sig: p.updated, at: p.updated })).sort((a, b) => b.at - a.at);
+  const P = Object.entries(settings).filter(([k, v]) => k.startsWith('plan:') && k.slice(5) >= heute && planned(v) !== planned(stand?.settings?.[k])).map(([k, v]) => k + planned(v)).sort(); if (stand && P.length) out.push({ id: 'plan', title: 'Übeplan', sig: P.join() }); return out.filter((x) => ruhe[x.id] !== x.sig).map(({ at: _, ...x }) => x);
 }

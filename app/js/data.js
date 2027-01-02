@@ -41,7 +41,7 @@ export const exportAll = async () => bundle(await all('pieces'), { profiles: awa
 /** Import ergänzt; vorhandene Stücke werden nie überschrieben, sondern kommen als weitere Kopie dazu. */
 export async function importBundle(file) {
   const { unzipSync, strFromU8 } = await z(); const f = unzipSync(new Uint8Array(await file.arrayBuffer())); if (!f['uebetool.json']) throw new Error('Das ist keine Übetool-Datei.'); const d = JSON.parse(strFromU8(f['uebetool.json'])); if (d.format > 1) throw new Error('Diese Datei stammt aus einer neueren Version. Bitte zuerst das Übetool aktualisieren.');
-  if (d.abgleich) { const x = await (await import('./abgleich.js')).takeFile(d, f); (await import('./ui/abgleich.js')).showSync(x); return x.count.neu; }
+  if (d.abgleich) { const x = await (await import('./abgleich.js')).takeFile(d, f); (await import('./ui/abgleich.js')).showFile(x); return x.count.neu; }
   const map = {}; const blob = async (id) => { if (!id || map[id]) return; const x = f['blobs/' + id]; if (x) map[id] = await putBlob(new Blob([x], { type: d.types[id] || '' })); }; const ids = {}; const have = new Set((await all('pieces')).map((p) => p.id));
   for (const p of d.pieces) { if (isSheet(p) && have.has(p.id)) continue; upgradePiece(p); for (const b of blobIds(p)) await blob(b); remap(p, map); const old = p.id; if (have.has(p.id)) { p.id = uid('st'); p.score.title = (p.score.title || 'Ohne Titel') + ' (importiert)'; } p.title = titleOf(p); ids[old] = p.id; await put('pieces', p); }
   for (const x of d.folders || []) if (!(await get('folders', x.id))) await put('folders', x); for (const g of d.programs || []) if (!(await get('programs', g.id))) { g.items = g.items.map((i) => ids[i] || i); await put('programs', g); }

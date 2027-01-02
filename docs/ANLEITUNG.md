@@ -505,7 +505,21 @@ Die Übungen erzeugt das Übetool selbst aus Tonleitern, Dreiklängen und der Na
 
 ## Geräte abgleichen
 
-Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufnahmen, Übungen, Übeplan, Übetagebuch, Klangvergleiche. Ohne Konto, nichts geht über das Internet. Der Abgleich läuft nicht von selbst, du startest ihn, wenn du willst.
+Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufnahmen, Übungen, Übeplan, Übetagebuch, Klangvergleiche. Ohne Konto, nichts geht über das Internet. Der Abgleich läuft nicht von selbst, das Übetool erinnert dich daran.
+
+### Erinnerung
+
+1. Hast du etwas geändert, steht auf der Startseite und unter **Stücke**, was auf dem anderen Gerät noch fehlt. Beim Üben stört nichts.
+2. **Abgleichen** zeigt die Anleitung in drei Schritten, **Code zeigen** startet gleich.
+3. Nach einem vollständigen Abgleich verschwindet die Erinnerung auf beiden Geräten von selbst. **Ignorieren** gibt bis zum nächsten Morgen Ruhe, danach meldet es nur neue Änderungen. **Schon erledigt** hakt die Änderungen ab.
+4. Ganz aus oder wieder an: unter **Abgleich** das Kästchen **Nach Änderungen an den Abgleich erinnern**.
+
+### Dasselbe Stück auf beiden Geräten
+
+1. Hast du ein Stück auf beiden Geräten einzeln angelegt, fragt das Gerät mit **Code zeigen** nach dem Abgleich: **Welche Fassung bleibt?** Das andere Gerät wartet so lange.
+2. **Überall nehmen: Tablet** oder **Handy** wählt alle auf einmal. Danach einzelne Stücke ändern. **Noten vergleichen** zeigt beide Fotos, **Beide behalten** lässt ein Paar, wie es ist.
+3. **Übernehmen**. Die Wahl gilt gleich auf beiden Geräten. Die andere Fassung liegt unter **Archivierte Stücke**, ihre Übeabschnitte kommen dazu, wenn das Kästchen angekreuzt ist. Der Übeplan zeigt auf die bleibende Fassung.
+4. **Später** lässt alles doppelt. Unter **Abgleich** steht dann **Fassung wählen**.
 
 ### Tablet und Handy im selben WLAN
 
@@ -532,7 +546,7 @@ Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufna
 
 - Nur auf einem Gerät geändert: Diese Fassung gilt.
 - Auf beiden benutzt, Noten gleich: Anmerkungen, Abschnitte und Aufnahmen von beiden bleiben.
-- Noten auf beiden geändert: Beide Fassungen bleiben, die ältere mit „Stand Handy“ oder „Stand Tablet“ im Namen.
+- Noten auf beiden geändert: Du wählst, welche Fassung bleibt. Bis dahin sind beide da, die ältere mit „Stand Handy“ oder „Stand Tablet“ im Namen.
 - Auf einem Gerät gelöscht: Das andere fragt, ob das Stück auch dort weg soll.
 - Hat jemand anderes auf dem Gerät eigene Übezeiten: Unter **Was abgleichen?** nur **Stücke, Abschnitte und Übungen** ankreuzen.
 

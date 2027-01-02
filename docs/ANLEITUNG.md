@@ -614,7 +614,10 @@ Reiter **Klang** im Stimmgerät, oben das Instrument wählen.
 
 1. **Ein Ton**: **Mikrofon einschalten** und spielen. Links steht der Grundton, rechts davon die Obertöne. **Bild anhalten** friert die Anzeige ein.
 2. **Vergleich**: Klarinette und Saxophon vergleichen **Blätter**, Oboe und Fagott **Rohre**, Blech **Mundstücke**, Gitarre und andere Saiteninstrumente **Saiten**. Der Knopf daneben (zum Beispiel **Blätter ▾**) ändert das, auch mit eigener Bezeichnung.
-3. **Blatt 1 einspielen**: Jeden angezeigten Ton dreimal etwa zwei Sekunden spielen. Das Übetool erkennt die Töne und geht von selbst weiter. **Töne ändern** wählt andere Töne. Bei Gitarre, Ukulele und E-Bass jede leere Saite zweimal anschlagen und ausklingen lassen.
+3. **Blatt 1 einspielen**: Jeden angezeigten Ton dreimal etwa zwei Sekunden spielen. Das Übetool erkennt die Töne und geht von selbst weiter. Ab fünf Tönen genügt zweimal. Bei Gitarre, Ukulele und E-Bass jede leere Saite zweimal anschlagen und ausklingen lassen.
+   - **Welche Töne**: Im einfachen Modus sind es wenige, ohne gewähltes Instrument c′, a′ und f″. Im Expertenmodus decken sechs Töne den ganzen Tonumfang ab: f, c′, a′, f″, c‴ und f‴, bei der Klarinette genauso notiert. Andere Instrumente bekommen sechs Töne über ihren eigenen Umfang, Saiteninstrumente die leeren Saiten.
+   - **Töne ändern** passt die Auswahl für den jeweiligen Modus an, von einem bis acht Töne. **Ganzer Tonumfang**, **Wenige Töne** oder **Standard** stellen die Vorgabe wieder her.
+   - Ein begonnener Vergleich behält seine Töne, auch beim Wechsel des Modus. Ändern: Knopf **Blätter ▾**, dann **Vergleichstöne ändern**; für neue Töne danach beim Blatt **Ändern → Fehlende Töne einspielen**.
 4. **Dein Eindruck**: Stufe wählen (++, +, −, −−), dann Felder antippen. Ein Tipp auf „Piano“ füllt die Zeile, ein Tipp auf „hoch“ die Spalte. Dazu **Gesamt** und eine Notiz. Alles ist freiwillig.
 5. **+** daneben: das nächste Blatt einspielen, so laut wie das erste. Auf dem Handy stehen bis zu 5 nebeneinander, auf dem Tablet bis zu 10.
 6. **Wischen** oder die Pfeile zeigen den nächsten Ton. Schwarzer Strich: so stark war der Teilton beim ersten Blatt. Orange: deutlich stärker.

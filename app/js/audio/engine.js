@@ -1,5 +1,7 @@
 // Klangerzeugung: ein gemeinsamer AudioContext, getrennte Busse, Begrenzer am Ausgang.
 import { getBlob } from '../store.js'; import { steady, level as even } from './steady.js';
+/** Klangdatei laden; reißt die Verbindung kurz ab, folgen zwei weitere Versuche, sonst bliebe „Start“ ohne Wirkung */
+const hole = async (u) => { for (let n = 0; ; n++) { try { const r = await fetch(u); if (!r.ok) throw new Error(`Klang fehlt (${r.status})`); return r; } catch (e) { if (n > 1) throw e; await new Promise((r) => setTimeout(r, 250 * (n + 1))); } } };
 export const A = { ctx: null, bus: {}, a4: 443, level: 100 };
 
 /** Um so viel dB klingt der Klick beim Üben seit 0.40.1 lauter; ältere Mikrofontests rechnen damit weiter */
@@ -57,9 +59,9 @@ export async function loadSound(profile) {
   const src = activeSource(profile); const key = profile.id + ':' + src + ':' + (profile.ownRev || 0) + ':' + (profile.sound || ''); if (sets.has(key)) return sets.get(key);
   let notes = [];
   if (src === 'samples') {
-    const dir = `samples/${profile.sound}/`; const idx = await (await fetch(dir + 'index.json')).json();
-    const pack = idx.pack && (await (await fetch(dir + idx.pack)).arrayBuffer()); // Viele kurze Töne stecken zusammen in einer Datei
-    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, l: n.l, ls: n.ls, le: n.le, buf: await A.ctx.decodeAudioData(pack ? pack.slice(n.at, n.at + n.n) : await (await fetch(dir + n.f)).arrayBuffer()) })));
+    const dir = `samples/${profile.sound}/`; const idx = await (await hole(dir + 'index.json')).json();
+    const pack = idx.pack && (await (await hole(dir + idx.pack)).arrayBuffer()); // Viele kurze Töne stecken zusammen in einer Datei
+    notes = await Promise.all(idx.notes.map(async (n) => ({ m: n.m, c: n.c, on: n.on, l: n.l, ls: n.ls, le: n.le, buf: await A.ctx.decodeAudioData(pack ? pack.slice(n.at, n.at + n.n) : await (await hole(dir + n.f)).arrayBuffer()) })));
   } else if (src === 'eigen') {
     for (const s of profile.own || []) { const b = await getBlob(s.blob); if (!b) continue; const pcm = new Float32Array(await b.arrayBuffer()); const buf = A.ctx.createBuffer(1, pcm.length, s.sr); buf.copyToChannel(pcm, 0); notes.push({ m: s.m, c: s.c, on: s.on, buf }); }
   }
@@ -118,9 +120,9 @@ const QUIET = { klaves: 3.9, glocke: 9.4, triangel: 6.3, trommel: 6.9, becken: 8
 /** kind: holz | signal | weich | schlag | ein Klang aus KLICKS; strong: betonter Schlag */
 let loading = null; export const loadHits = () => (loading ||= readHits().catch((e) => { loading = null; throw e; }));
 async function readHits() {
-  const { ctx } = A; const get = async (f) => ctx.decodeAudioData(await (await fetch('samples/schlag/' + f + '.mp3')).arrayBuffer());
+  const { ctx } = A; const get = async (f) => ctx.decodeAudioData(await (await hole('samples/schlag/' + f + '.mp3')).arrayBuffer());
   const [h, r, s] = await Promise.all([get('holz'), get('holz2'), get('snare')]); hits.set('holz', h); hits.set('rhythm', r); hits.set('snare', s);
-  await Promise.all(KLICKS.flatMap((k) => ['1', '0'].map(async (s) => { try { hits.set('metro-' + k + s, await ctx.decodeAudioData(await (await fetch(`samples/schlag/${k}${s}.wav`)).arrayBuffer())); } catch { /* fehlt der Klang, schlägt der Holzblock */ } })));
+  await Promise.all(KLICKS.flatMap((k) => ['1', '0'].map(async (s) => { try { hits.set('metro-' + k + s, await ctx.decodeAudioData(await (await hole(`samples/schlag/${k}${s}.wav`)).arrayBuffer())); } catch { /* fehlt der Klang, schlägt der Holzblock */ } })));
   const mk = (len, fn) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fn(i / ctx.sampleRate) * Math.min(1, (d.length - i) / 60); return b; };
   for (const [k, f] of [['signal1', 1568], ['signal0', 1046]]) hits.set(k, mk(0.07, (t) => 0.55 * Math.sin(2 * Math.PI * f * t) * Math.min(1, t / 0.002) * Math.exp(-t * 45)));
   for (const [k, f] of [['weich1', 880], ['weich0', 620]]) hits.set(k, mk(0.09, (t) => 0.75 * Math.sin(2 * Math.PI * f * t) * Math.min(1, t / 0.006) * Math.exp(-t * 55)));

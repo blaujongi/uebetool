@@ -1,4 +1,4 @@
-# Prüfstand Version 0.64.0 (02.01.2027)
+# Prüfstand Version 0.65.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.65.0 (einfacher Modus)
+
+- Leiste mit Stimmen und Metronom. Metronom: Tempo weiter genau einstellbar, die vier Übearten sofort da, „Im Takt tippen“ und „Vollbild“ beschriftet, der Rest hinter „Mehr einstellen“.
+- Kammerton fest, „Bearbeiten“ und Löschen nur im Expertenmodus. „Für Erwachsene“ mit Rechenfrage, wahlweise auch vor dem Wechsel zu „Experte“.
+- Geprüft mit `tests/e2e/einfachmodus.mjs` in 975×1390, 384×763, 360×640 und 763×336. Mit einem Kind ist es nicht erprobt.
 
 ## Neu in 0.64.0 (Üben im Stück)
 

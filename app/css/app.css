@@ -699,3 +699,11 @@ dialog:has(>.tabrows){width:min(1000px,calc(100vw - 20px));max-height:94dvh}.tab
 @media (max-width:379px){.wahl:has(.alles) .waehlen svg{display:none}.wahl:has(.alles) button{padding:0 7px}}
 .panel:has(.einzeile.on){max-height:80%;overflow:auto}
 .prac:has(.einzeile.on) .left{overflow:hidden}.prac:has(.einzeile.on) .score{min-height:100px}
+/* 0.65.0: einfacher Modus */
+.erwknopf{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:14px 0 4px;padding:8px 16px;justify-content:flex-start;text-align:left;border-radius:16px}.erwknopf span{display:flex;flex-direction:column}.erwknopf small{font-weight:400;color:var(--mut)}.kammerfest{text-align:center;margin:8px 0}.sperre{padding:10px 14px}
+.klappen:not(:has(:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}.klappen:not(:has(:nth-child(4))) button{grid-column:span 1}
+.card.vorn.dazu{display:flex;flex-direction:column;gap:10px}.klapp .card.vorn.dazu{margin-top:8px}.card.vorn.dazu>*{width:100%;min-width:0;flex:none;max-width:none}
+body.simple .klapp.steigt:not(.weiteres):not(:has(.stufen)) .motiv{display:flex}body.simple .klapp.steigt:not(:has(.stufen)) .stage .beats{display:flex!important}
+@media (max-width:370px){body.simple .klappen .stand,body.simple .klappen .stand b{font-size:12px;letter-spacing:-.03em}}
+.startrow .spaeter:not(.on){display:none}
+@media (min-width:401px) and (max-width:459px){.view-row:has(.zwischen):has(.hoert){gap:5px}.view-row:has(.zwischen):has(.hoert)>button{font-size:13px;padding:0 6px;min-width:0}.view-row:has(.zwischen) .hoert svg{display:none}}

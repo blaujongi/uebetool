@@ -1,7 +1,7 @@
 import './install.js'; import { h, fill, icon, toast, setExpert, isExpert } from './ui/dom.js'; import { persist, setting } from './store.js'; import { A } from './audio/engine.js'; import { renamePieces } from './data.js'; import { initOffline, startFresh, sayUpdated } from './offline.js';
 const NAV = [['', 'Start', 'home', 'start'], ['stuecke', 'Stücke', 'book', 'stuecke'], ['metronom', 'Metronom', 'metro', 'metronom'], ['stimmen', 'Stimmgerät', 'fork', 'stimmen'], ['instrumente', 'Instrumente', 'horn', 'instrumente'], ['mehr', 'Mehr', 'more', 'mehr']];
 /** Im einfachen Modus nur die Wege, die man beim Üben braucht; alles andere steht unter „Mehr“ */
-const EASY = [NAV[0], ['heute', 'Heute', 'star', 'heute'], NAV[1], NAV[5]];
+const EASY = [NAV[0], ['heute', 'Heute', 'star', 'heute'], NAV[1], ['stimmen', 'Stimmen', 'fork', 'stimmen'], NAV[2], NAV[5]];
 const view = document.getElementById('view'); let leave = null; let token = 0;
 const routes = [
   [/^heute$/, () => import('./ui/heute.js')],

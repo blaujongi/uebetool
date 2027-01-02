@@ -715,3 +715,4 @@ body.simple .klapp.steigt:not(.weiteres):not(:has(.stufen)) .motiv{display:flex}
 .aufkarte .aufnehmen{display:inline-flex;align-items:center;justify-content:center;margin:0 auto}.aufkarte p{margin:8px 0 0}
 @media (min-width:700px) and (orientation:portrait){.feld{min-height:clamp(150px,20dvh,320px)!important}}
 @media (max-width:699px) and (max-height:700px) and (orientation:portrait){.feld{min-height:92px!important;gap:3px}.feld small{display:none}.feld svg{width:36px;height:36px}.felder{gap:9px}}
+.abgleichweg{margin:8px 0;padding-left:26px}.abgleichweg li{margin:8px 0;line-height:1.45}.ueberall{align-items:center;gap:8px;margin:0 0 10px}

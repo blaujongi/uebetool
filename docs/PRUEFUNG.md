@@ -674,3 +674,7 @@ Geprüft im Testbrowser auf 384×763, 360×640, 763×336, 1096×1752 und 1560×7
 - Kopfzeile vom Foto: an einem sauberen Beispielbild Überschrift, Komponist, Tempo richtig. Auf echten Fotos ungeprüft, daher immer Vorschlag zum Bestätigen.
 - Klang: 317 statt 144 Aufnahmen, je nach Instrument zwei bis vier Lautstärkestufen; Dynamikzeichen und Gabeln werden hörbar. Nicht jeder Halbton hat eine eigene Aufnahme: Der Abstand beträgt bei Saxophon und Klavier 2, bei der Tuba höchstens 5 Halbtöne, dazwischen wird die nächste Aufnahme umgestimmt.
 - Dauerton: Pegelschwankung bei der Tuba 0,4 dB statt 4,5 dB, Klarinette, Horn und Oboe höchstens 0,13 dB.
+
+## Abgleich: Erinnerung und beste Fassung (0.67.0)
+
+- `tests/unit/fassung.test.mjs`, `tests/e2e/fassungen.mjs`: drei Stücke auf beiden Geräten getrennt angelegt, Wahl am Tablet gilt über dieselbe Verbindung auch am Handy, Übeplan und Abschnitte ziehen mit, Erinnerung, Ignorieren, doppelte Änderung, „Später“. **Ungeprüft: zwei echte Geräte in einem echten WLAN.**

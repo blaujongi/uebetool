@@ -1,4 +1,4 @@
-# Prüfstand Version 0.68.0 (02.01.2027)
+# Prüfstand Version 0.69.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,13 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.69.0
+
+- Klangvergleich über den ganzen Tonumfang: im Expertenmodus sechs Töne als Vorgabe (f, c′, a′, f″, c‴, f‴; Klarinette so notiert, andere Instrumente über ihren eigenen Umfang), im einfachen Modus wie bisher wenige. Je Modus getrennt anpassbar, bis acht Töne, mit Knopf zurück zur Vorgabe (`tests/e2e/klang-toene.mjs`, `tests/unit/klang-toene.test.mjs`, Tablet hoch und quer, Handy).
+- Alle sechs Klarinettentöne über das nachgebildete Mikrofon gemessen. Vergleiche, Ranglisten und selbst gewählte Töne aus älteren Versionen bleiben erhalten.
+- Vergleichsansicht passt auf dem Tablet quer wieder ohne Scrollen.
+- **Nicht geprüft:** echte Instrumente und echtes Mikrofon. Die sechs Töne der übrigen Instrumente sind Vorschläge der App innerhalb des hinterlegten Umfangs.
 
 ## Neu in 0.68.0
 

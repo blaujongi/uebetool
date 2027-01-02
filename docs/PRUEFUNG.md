@@ -1,4 +1,4 @@
-# Prüfstand Version 0.71.0 (02.01.2027)
+# Prüfstand Version 0.72.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,17 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.72.0
+
+- **Melodie**, **Nur Rhythmus**, **Nur Metronom** stehen bei **Anhören und mitspielen** immer da. Die Zeile darunter beginnt mit „Es erklingt:“.
+- Über den Noten steht „Schwerpunkt: …“. Der Schwerpunkt verändert den Klang nicht, `tests/e2e/erklingt.mjs` prüft das.
+- **Nur Rhythmus** erklingt mit dem Instrument auf einem Ton. Vorher war es ein Holzklang, der dem Klick in den Pausen glich.
+- **Prüfung aus** ist voreingestellt, auch bei vorhandenen Stücken. Das Übetool spielt die Melodie mit. Schalter und Leicht/Mittel/Schwer stehen unter **Start** und im Ergebnis.
+- Ohne Kopfhörer wertete das Übetool seinen eigenen Klick als gespielte Töne (f‴ und as‴ bei der Klarinette in B), wenn die Verzögerung des Geräts größer war als angenommen. Es liest sie jetzt beim Vorzählen am Klick ab, sonst aus dem Spiel. Test mit nachgebildetem Lautsprecher: `tests/e2e/klickohr.mjs`.
+- Tempo und Übeart gelten an der nächsten Übestelle weiter, im Tempofenster gibt es einen Schieberegler: `tests/e2e/weiter.mjs`.
+- Worte zu einer Note stehen bei dieser Note, nicht in der nächsten Zeile.
+- Meldungen stehen im Stück unter Titel, Reitern und Taktwahl.
 
 ## Neu in 0.71.0
 
@@ -714,7 +725,7 @@ Geprüft im Testbrowser auf 384×763, 360×640, 763×336, 1096×1752 und 1560×7
 
 - Der Hinweis „gibt es doppelt“ wurde nach dem Löschen am Ende des Abgleichs nicht erneuert. Nachgestellt und behoben, `tests/e2e/fassungen.mjs`.
 
-## Takte gleichmäßig auf Zeilen verteilt (0.72.0)
+## Takte gleichmäßig auf Zeilen verteilt (0.73.0)
 
 - Anlass: Im Übeausschnitt standen Takt 57 und 60 allein in ihrer Zeile, die übrigen zu zweit. Die Marke lief dort etwa doppelt so schnell.
 - Übeansicht: je Zeile gleich viele und gleich breite Takte, auch in der letzten, kürzeren Zeile. Noten stehen im Abstand ihrer Dauer. Halb so lange Takte sind halb so breit. Regeln in `app/js/core/gleichmass.js`.

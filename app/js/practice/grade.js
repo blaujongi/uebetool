@@ -4,11 +4,14 @@ import { PPQ, midiName } from '../core/model.js';
 
 /** Startwerte. Herleitung aus Messungen: docs/TOLERANZEN.md */
 export const PRESETS = {
-  grosszuegig: { name: 'Großzügig', cents: 50, onset: 140, dur: 40, passQuote: 70 },
-  normal: { name: 'Normal', cents: 35, onset: 90, dur: 28, passQuote: 80 },
-  streng: { name: 'Streng', cents: 20, onset: 55, dur: 18, passQuote: 90 },
+  grosszuegig: { name: 'Großzügig', cents: 60, onset: 140, dur: 40, useDur: false, passQuote: 70 },
+  normal: { name: 'Normal', cents: 35, onset: 90, dur: 28, useDur: true, passQuote: 80 },
+  streng: { name: 'Streng', cents: 20, onset: 55, dur: 18, useDur: true, passQuote: 90 },
 };
-export const defaultRules = () => ({ v: 3, usePitch: true, useOnset: true, useDur: true, cents: 35, onsetUnit: 'ms', onset: 90, onsetPct: 15, dur: 28, passMode: 'quote', passQuote: 80, passCount: 8, minSure: 60, preset: 'normal' });
+/** Werte einer Stufe, wie sie in die Bewertung eines Instruments kommen */
+export const stufe = (k) => { const { cents, onset, dur, useDur, passQuote } = PRESETS[k]; return { cents, onset, dur, useDur, passQuote, onsetPct: { grosszuegig: 22, normal: 15, streng: 9 }[k], preset: k }; };
+/** Ohne eigene Wahl gilt die nachsichtige Stufe: Ton und Einsatz zählen, die Tonlänge nicht */
+export const defaultRules = (k = 'grosszuegig') => ({ v: 4, usePitch: true, useOnset: true, onsetUnit: 'ms', passMode: 'quote', passCount: 8, minSure: 60, ...stufe(k) });
 
 /** Sollnoten mit Zeiten in Sekunden. time: Ticks → Sekunden */
 export function expected(tl, time, beatTicks = PPQ) {
@@ -62,6 +65,7 @@ export function grade(exp, ev, r, now = Infinity, cfg = {}) {
       if (cover && cfg.pitched !== false && Number.isFinite(cover.midi) && Math.abs(cover.midi - e.midi) < 0.7) return { state: 'unsure', why: [], hint: ['Ton klingt, aber kein eigener Ansatz erkennbar. Deutlicher anstoßen oder Test wiederholen.'], d };
       const near = ev.some((x) => x.on < e.end && (x.off === null || x.off > e.on - e.len));
       if ((cover || near) && cfg.pitched !== false && e.len < 10 / hz(e.midi) + 0.03) return { state: 'unsure', short: true, why: [], hint: [`${midiName(e.midi)} ist hier zu kurz, um den Tonwechsel sicher zu trennen`], d };
+      if (cfg.masks?.some((t) => Math.abs(t - e.on) < 0.15)) return { state: 'unsure', why: [], hint: ['Der Klick aus dem Lautsprecher hat diesen Ton überdeckt. Mit Kopfhörern hört das Übetool genauer.'], d, miss: true };
       if (cfg.noise) return { state: 'unsure', why: [], hint: ['Umgebung zu laut für eine sichere Aussage'], d };
       return { state: 'bad', why: ['ausgelassen'], hint: [], d, miss: true };
     }

@@ -4,9 +4,9 @@ Gemessen mit `tools/bench-detect.mjs`: echte Einzeltonaufnahmen von zehn Blasins
 
 | Größe | Messfehler der App (5 bis 95 % der Töne) | Großzügig | Normal | Streng |
 |---|---|---|---|---|
-| Tonhöhe | bis 13 Cent, Tuba bis 25 Cent | ±50 | ±35 | ±20 |
+| Tonhöhe | bis 13 Cent, Tuba bis 25 Cent | ±60 | ±35 | ±20 |
 | Einsatz | etwa −74 bis +42 ms | ±140 ms | ±90 ms | ±55 ms |
-| Dauer | 0,79- bis 1,45-fach, meist 0,88 bis 1,15 | ±40 % | ±28 % | ±18 % |
+| Dauer | 0,79- bis 1,45-fach, meist 0,88 bis 1,15 | zählt nicht | ±28 % | ±18 % |
 
 Ergebnis mit „Normal“: 1290 grün, 18 grau, 6 fälschlich rot, 14 fälschlich als zusätzlich gezählt.
 
@@ -33,3 +33,4 @@ Die Werte stammen nicht von Menschen am Mikrofon. Raum, Gerät und Spielweise k�
 Nötige Trefferquote für einen geschafften Durchlauf (seit 0.3.0): Leicht 70 %, Mittel 80 %, Schwer 90 %. Mindestens 60 % der Töne müssen sicher erkannt sein, sonst zählt der Durchlauf weder als Erfolg noch als Fehlschlag.
 
 Eingangsschwelle (seit 0.3.0): 10 dB über dem gemessenen Raumgeräusch, begrenzt auf −72 bis −34 dB. Vorher galt fest −48 dB, zu hoch für leise Tablet-Mikrofone.
+- **Voreingestellt ist seit 0.72.0 „Leicht“** (Großzügig). Anlass: erster Versuch am Tablet, bei dem ordentlich Gespieltes überwiegend rot war. Hauptursache war der eigene Klick im Mikrofon, siehe `tests/e2e/klickohr.mjs`.

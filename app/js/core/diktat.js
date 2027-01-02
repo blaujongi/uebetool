@@ -29,7 +29,7 @@ export function setTempo(piece, s, t) {
   const time = mate(piece.score, s.from); const hit = t.q ? beatChoices(time).find((x) => x.q === t.q && x.mode !== 'g') : null; const p = hit || pulse(time, s.set?.click?.pulse || 'auto'); const q = t.q || p.q; const old = s.set || {}; const bpm = t.v * q; const set = { ...old, bpm, q: p.q, click: { ...old.click, pulse: hit ? hit.mode : old.click?.pulse || 'auto' } };
   const ziel = t.ziel ? Math.round((t.ziel * q) / p.q) : null; const now = Math.round(bpm / p.q);
   if (ziel || (old.program && old.view === 'trainer')) { const o = { ...old.program, q: p.q, target: ziel || Math.max(now, 5), auto: false }; delete o.eigen; o.start = ziel && now < ziel ? now : Math.max(5, Math.round(o.target * 0.7)); if (o.mode === 'festigen') o.start = Math.max(5, Math.round(o.start / 5) * 5); set.program = o; } else if (old.program?.auto === false && t.ziel === null) set.program = { ...old.program, auto: true };
-  s.set = set; if (piece.practice?.sec === s.id) piece.practice.sec = null; return s;
+  s.set = set; s.fest = true; if (piece.practice?.sec === s.id) piece.practice.sec = null; return s;
 }
 /** Viele Abschnitte in einem Zug: „443-451, Rhythmus, 475-477, Viertel = 80“ → [{ text, range, options, hinweis, tempo }]. Was keine Takte nennt, gehört zum Abschnitt davor. prep: Schreibweise je Stück (Abschnittszeichen) */
 export function spokenList(text, score, rows = null, prep = (x) => x) {

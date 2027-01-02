@@ -10,11 +10,13 @@ export function h(sel, attrs, ...kids) {
 }
 /** Inhalt ersetzen; leere Angaben (null, false) werden ausgelassen */
 export const fill = (e, ...kids) => e.replaceChildren(...kids.flat(9).filter((k) => k !== null && k !== undefined && k !== false && k !== ''));
-export function toast(msg, err = false, ms = 3800) { const t = h('div.toast' + (err ? '.err' : ''), msg); document.getElementById('toasts').append(t); setTimeout(() => t.remove(), err ? 7000 : ms); }
+/** Meldungen stehen im Stück unter Titel, Reitern und Taktwahl, damit dort nichts verdeckt ist */
+const platz = () => { const box = document.getElementById('toasts'); const unten = document.body.classList.contains('playing') || document.querySelector('dialog[open]') || !document.querySelector('.prac .wahl') ? 0 : Math.max(0, ...[...document.querySelectorAll('.piece > .top, .piece > .tabs, .piece .wahl')].filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect().bottom)); box.style.top = unten && unten < innerHeight * 0.6 ? `${Math.round(unten) + 8}px` : ''; }; const zeige = (t) => { document.getElementById('toasts').append(t); platz(); setTimeout(platz, 500); };
+export function toast(msg, err = false, ms = 3800) { const t = h('div.toast' + (err ? '.err' : ''), msg); zeige(t); setTimeout(() => t.remove(), err ? 7000 : ms); }
 /** Meldung mit „Rückgängig“; verschwindet beim Verlassen der Ansicht, damit nichts in ein inzwischen geändertes Stück zurückgeschrieben wird */
-export function undoToast(msg, undo, ms = 9000) {
-  const off = () => { clearTimeout(timer); removeEventListener('hashchange', off); t.remove(); }; const t = h('div.toast.undo', { role: 'status' }, h('span', msg), h('button', { onclick: () => { off(); undo(); } }, 'Rückgängig'));
-  const timer = setTimeout(off, ms); addEventListener('hashchange', off); document.querySelectorAll('.toast.undo').forEach((x) => x.remove()); document.getElementById('toasts').append(t);
+export function undoToast(msg, undo, ms = 9000, label = 'Rückgängig') {
+  const off = () => { clearTimeout(timer); removeEventListener('hashchange', off); t.remove(); }; const t = h('div.toast.undo', { role: 'status' }, h('span', msg), h('button', { onclick: () => { off(); undo(); } }, label));
+  const timer = setTimeout(off, ms); addEventListener('hashchange', off); document.querySelectorAll('.toast.undo').forEach((x) => x.remove()); zeige(t);
 }
 /** Langes Drücken (Finger, Stift) oder Rechtsklick. Der Klick beim Loslassen gilt nicht: er träfe das eben geöffnete Menü und schlösse es */
 export function onHold(el, f) {
@@ -68,8 +70,10 @@ export async function askBpm(now, { min = 20, max = 240, unit = 'Viertel', beats
     const go = () => { const v = Math.round(+i.value.replace(',', '.')); if (i.value.trim() && v >= u.lo && v <= u.hi) c(beats ? { v, mode } : v); else { err.textContent = `Bitte eine Zahl von ${u.lo} bis ${u.hi} eingeben.`; err.hidden = false; i.select(); } };
     const i = h('input.bpmfeld', { type: 'text', inputMode: 'numeric', enterKeyHint: 'done', autocomplete: 'off', maxLength: 5, value: String(Math.round(now)), autofocus: true, onfocus: () => i.select(), oninput: () => { typed = true; err.hidden = true; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } } });
     // Anderer Schlag: gleich schnell umrechnen; eine schon eingetippte Zahl bleibt und gilt für den neuen Schlag
-    const pick = (m) => { mode = m; u = beats.of(m); if (!typed) i.value = String(Math.max(u.lo, Math.min(u.hi, Math.round(quarters / u.q)))); label(); i.focus(); i.select(); };
-    label(); queueMicrotask(() => { i.closest('dialog')?.classList.add('oben'); i.focus(); i.select(); }); return h('div.col', h('div.row', { style: 'flex-wrap:nowrap' }, withMic(i, 'Tempo', (x) => String(spokenTempo(x).tempo?.v ?? /\d+/.exec(x)?.[0] ?? wordNumber(x.trim().toLowerCase()) ?? x)), name), beats ? h('div.schlag', h('div.small.mut', 'Ein Schlag ist'), seg(beats.list, mode, pick)) : null, err, h('div.act', h('button', { onclick: () => c(undefined) }, 'Abbrechen'), h('button.pri', { onclick: go }, 'Übernehmen')));
+    const pick = (m) => { mode = m; u = beats.of(m); if (!typed) i.value = String(Math.max(u.lo, Math.min(u.hi, Math.round(quarters / u.q)))); label(); zug(); i.focus(); i.select(); };
+    /* Schieberegler mit − und +; Eintippen bleibt möglich */ const set = (v) => { i.value = String(Math.max(u.lo, Math.min(u.hi, v))); typed = true; err.hidden = true; zug(); }; const jetzt = () => Math.round(+i.value.replace(',', '.')) || Math.round(now);
+    const regler = h('input', { type: 'range', step: 1, 'aria-label': 'Tempo schieben', oninput: () => { i.value = regler.value; typed = true; err.hidden = true; } }); function zug() { regler.min = u.lo; regler.max = Math.min(u.hi, Math.max(240, jetzt())); regler.value = jetzt(); } i.addEventListener('input', () => zug()); const fein = (d, t, l) => h('button', { 'aria-label': l, title: 'Tippen 1, Halten 5', ...holdStep((big) => set(big ? (Math.round(jetzt() / 5) + d) * 5 : jetzt() + d)) }, t);
+    label(); zug(); queueMicrotask(() => { i.closest('dialog')?.classList.add('oben'); i.focus(); i.select(); }); return h('div.col', h('div.row', { style: 'flex-wrap:nowrap' }, withMic(i, 'Tempo', (x) => String(spokenTempo(x).tempo?.v ?? /\d+/.exec(x)?.[0] ?? wordNumber(x.trim().toLowerCase()) ?? x)), name), h('div.temporegler', fein(-1, '−', 'Tempo 1 langsamer'), regler, fein(1, '+', 'Tempo 1 schneller')), beats ? h('div.schlag', h('div.small.mut', 'Ein Schlag ist'), seg(beats.list, mode, pick)) : null, err, h('div.act', h('button', { onclick: () => c(undefined) }, 'Abbrechen'), h('button.pri', { onclick: go }, 'Übernehmen')));
   });
 }
 /** o.tap: Antippen des Werts, z. B. für die Zahleneingabe */

@@ -16,7 +16,7 @@ export const pickOne = (title, list, now) => dialog(title, (c) => [h('div.col', 
 async function prepare(p, R, { kind, o }, s) {
   const x0 = tidy(kind, o, p, R); const id = sheetId(kind, x0, p, R); const old = await loadPiece(id); const x = (old && renew(old, p, R)) || newPiece(build(kind, x0, p, R), { id, ue: { gen: kind, o: x0, cat: KINDS[kind].cat } }); const { from, to, fromAt, toAt, sec, voices, base, pi, ...rest } = x.practice || {}; void from; void to; void fromAt; void toAt; void sec; void voices; void base; void pi;
   const up = s.metro === 'steigernd'; const train = up || s.mic; const { eigen, ...prog } = rest.program || {}; void eigen;
-  x.practice = { ...rest, inst: p.id, view: train ? 'trainer' : 'hoeren', mode: s.hear, loop: true, ramp: false, bpm: s.bpm, mikro: !!s.mic, ...(s.hear === 'metronom' ? {} : { mit: { mikro: false, ...rest.mit, hoeren: true, selbst: true } }), gleich: train && !up, program: { ...prog, mode: 'speed', start: s.bpm, target: up ? Math.max(s.ziel, s.bpm) : s.bpm, sec: 120 } };
+  x.practice = { ...rest, inst: p.id, view: train ? 'trainer' : 'hoeren', mode: s.hear, loop: true, ramp: false, bpm: s.bpm, mikro: !!s.mic, std: 1, ...(s.hear === 'metronom' ? {} : { mit: { mikro: false, ...rest.mit, hoeren: true, selbst: true } }), gleich: train && !up, program: { ...prog, mode: 'speed', start: s.bpm, target: up ? Math.max(s.ziel, s.bpm) : s.bpm, sec: 120 } };
   await savePiece(x); return x;
 }
 /** Eine Übung startet direkt, mehrere laufen nacheinander mit der Leiste oben */

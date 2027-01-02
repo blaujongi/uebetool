@@ -1,6 +1,6 @@
 // Bewertetes Üben: verbindet Player (Zeitbasis, Klick), Eingabe (Mikrofon/MIDI), Bewertung und Tempoprogramm.
 import { A, audio, CLICK_UP } from '../audio/engine.js'; import { Player } from '../audio/player.js'; import { Mic, detectConfig } from '../audio/mic.js'; import { MidiIn } from '../audio/midi.js';
-import { expected, grade, RunningGrade, passResult } from './grade.js'; import { gradePoly } from './poly.js'; import { Progress } from './modes.js'; import { unshift } from './befund.js'; import { condense } from './tendenz.js'; import { pulse, clicks } from '../core/timeline.js';
+import { expected, grade, RunningGrade, passResult } from './grade.js'; import { gradePoly } from './poly.js'; import { Progress } from './modes.js'; import { unshift } from './befund.js'; import { lerne, ohneKlick, versatz } from './klickohr.js'; import { condense } from './tendenz.js'; import { pulse, clicks } from '../core/timeline.js';
 
 export class Session {
   /** o: {getTimeline, getHash, profile, play: Klang, wenn das Übetool mitspielt, between, rules, program, click, input:'mic'|'midi', latency, ui:{notes, pass, info, tempo, level, stop}} */
@@ -31,11 +31,13 @@ export class Session {
   restartRamp(from, to, sec) { this.player.startRamp(from * this.q, to * this.q, sec); }
   back() { this.prog.back(); this.pendTempo = this.prog.bpm; this.o.ui.tempo(this.prog); this.o.ui.info(`Eine Stufe zurück: ${this.prog.bpm} BPM. Die Serie beginnt neu.`); }
   events() {
+    if (!this.midi && !this.klick && this.o.profile.pitched !== false) this.hoereKlick();
     const L = this.lat; if (this.midi) return this.midi.events.map((e) => ({ ...e, on: e.on - L, off: e.off === null ? null : e.off - L })).sort((a, b) => a.on - b.on);
     const cal = this.o.profile.cal || {}; const clicks = this.player.segs.flatMap((s) => s.clicks.filter((c) => this.o.click.on || c.fill).map((c) => c.t).filter(Boolean));
     const tune = 12 * Math.log2(A.a4 / 440); const perc = this.o.profile.pitched === false;
     // Der Holzblock liegt weit über tiefen Stimmen; dort darf sein Nachklang länger sein, ohne als gespielter Ton zu gelten
     const tones = (this.queue || []).flatMap((p) => p.tl.notes.flatMap((n) => n.midis)); const far = (m) => tones.length > 0 && Number.isFinite(m) && tones.every((t) => Math.abs(t - m) > 7);
+    if (this.klick) { const now = A.ctx.currentTime - L; const r = ohneKlick((this.mic.state?.ev || []).map((e) => ({ ...e, midi: e.midi - tune, on: e.on - L, off: e.off === null ? null : e.off - L })), clicks, this.klick.ton.map((m) => m - tune), this.soll(now), now); this.masks = r.masks; return r.ev; }
     return (this.mic.state?.ev || []).map((e) => ({ ...e, midi: e.midi - tune, on: e.on - L, off: e.off === null ? null : e.off - L })).filter((e) => {
       // Klick aus dem Lautsprecher: kurzer Einsatz genau auf einem Metronomschlag
       const near = clicks.some((t) => Math.abs(e.on - t) < 0.045); if (!near || (!perc && e.off !== null && e.off - e.on > (far(e.midi) ? 0.3 : 0.17))) return true;
@@ -44,13 +46,25 @@ export class Session {
       if (perc) e.masked = true; else if (e.off !== null) e.click = true; return true;
     });
   }
+  /** Töne, die in den letzten 30 Sekunden zu hören sein sollten, mit Zeiten */
+  soll(now) { const { clock } = this.player; return (this.queue || []).flatMap((p) => p.tl.notes.map((n) => ({ on: clock.time(p.s.start + (p.tl.w ? p.tl.w.at(n.on) : n.on)), midis: n.midis }))).filter((x) => x.on > now - 31 && x.on < now + 0.3); }
+  /** Beim Vorzählen spielt noch niemand: Was dann regelmäßig ankommt, ist der eigene Klick. Der Abstand ist die Verzögerung des Geräts */
+  hoereKlick() {
+    const c = this.player.segs.filter((s) => s.type === 'count').flatMap((s) => s.clicks.map((x) => x.t)).filter((t) => t && t < A.ctx.currentTime - 0.35); const k = lerne(c, this.mic.state?.ev || []); if (!k) return; this.klick = k; this.o.latency = k.lat; this.o.gelernt?.({ sec: k.lat, von: 'klick' });
+  }
+  /** Alles gleichmäßig verschoben: liegt am Gerät, wird einmal je Sitzung abgezogen */
+  ausgleich(p, exp, ev, now) {
+    if (this.versetzt || this.midi || this.o.profile.pitched === false || now - p.a0 > 28) return; const S = exp.filter((x) => x.on < now - 0.5).slice(0, 24); const d = S.length >= 8 && S.length !== p.sN ? versatz(ev, S) : 0; p.sN = S.length; if (Math.abs(d) < 0.05) return;
+    this.versetzt = d; this.o.latency = (this.o.latency || 0) + d; p.G = new RunningGrade(grade); this.o.gelernt?.({ sec: this.o.latency, von: 'spiel', d }); return true;
+  }
   tick() {
     if (!this.player.running) return; const { clock } = this.player; const now = A.ctx.currentTime - this.lat - 0.03; const ev = this.events(); const st = this.mic?.state; if (st) this.o.ui.level(st);
     for (const p of this.queue || []) {
       const a = clock.time(p.s.start); const b = clock.time(p.s.start + (p.tl.w?.len ?? p.tl.len)); if (now < a - 0.25 || p.state === 'done') continue;
       if (p.state === 'wait' && now >= a - 0.05) { p.state = 'run'; p.bpm = clock.bpm(a + 0.001) / this.q; this.o.ui.pass({ begin: true, i: p.i, bpm: p.bpm }); }
-      if (p.state !== 'run') continue; const beat = pulse(p.tl.bars[0].time, ['q', 'h'].includes(this.o.click.pulse) ? this.o.click.pulse : 'auto').ticks; const exp = expected(p.tl, (q) => clock.time(p.s.start + (p.tl.w ? p.tl.w.at(q) : q)), beat); const lo = a - 0.25; const hi = b + 0.25; const mine = ev.filter((e) => e.on > lo && e.on < hi && (!e.click || exp.some((x) => Math.abs(x.on - e.on) < 0.13 && x.midis.some((m) => Math.abs(m - e.midi) < 0.7)))); const final = now > b + 0.45;
-      const res = p.G.update(exp, mine, p.rules, final ? Infinity : now, this.midi ? undefined : { pitched: this.o.profile.pitched !== false, dur: this.o.profile.pitched !== false && !this.o.profile.decay, masked: this.o.profile.pitched === false, noise: this.noisy });
+      if (p.state !== 'run') continue; const beat = pulse(p.tl.bars[0].time, ['q', 'h'].includes(this.o.click.pulse) ? this.o.click.pulse : 'auto').ticks; const exp = expected(p.tl, (q) => clock.time(p.s.start + (p.tl.w ? p.tl.w.at(q) : q)), beat); p.a0 = a; if (this.ausgleich(p, exp, ev, now)) return; const lo = a - 0.25; const hi = b + 0.25; const mine = ev.filter((e) => e.on > lo && e.on < hi && (!e.click || exp.some((x) => Math.abs(x.on - e.on) < 0.13 && x.midis.some((m) => Math.abs(m - e.midi) < 0.7)))); const final = now > b + 0.45;
+      const res = p.G.update(exp, mine, p.rules, final ? Infinity : now, this.midi ? undefined : { pitched: this.o.profile.pitched !== false, dur: this.o.profile.pitched !== false && !this.o.profile.decay, masked: this.o.profile.pitched === false, noise: this.noisy, masks: this.masks });
+      if (final && a > now - 28) { const cfg = { pitched: this.o.profile.pitched !== false, dur: this.o.profile.pitched !== false && !this.o.profile.decay, masked: this.o.profile.pitched === false, noise: this.noisy, masks: this.masks }; const midi = !!this.midi; p.neu = (r) => (midi ? gradePoly : grade)(exp, mine, r, Infinity, midi ? undefined : cfg); }
       p.last = res; p.exp = exp; this.o.ui.notes(p, res, exp); if (final) this.finish(p, res, exp, a, b);
     }
     this.queue = (this.queue || []).filter((p) => p.state !== 'done');
@@ -58,7 +72,7 @@ export class Session {
   finish(p, res, exp, a, b) {
     p.state = 'done'; const on = res.notes.map((n) => n.d.on).filter((x) => x !== undefined).sort((x, y) => x - y); let bias = 0; if (on.length >= 5) { const med = on[on.length >> 1]; const iq = on[Math.floor(on.length * 0.75)] - on[Math.floor(on.length * 0.25)]; bias = Math.abs(med) > 0.04 && iq < 0.06 ? med : 0; }
     // Noch nie gemessene Verzögerung: gleichmäßige Verschiebung gehört zum Gerät und zählt nicht als Fehler
-    if (bias && this.o.bias) { unshift(res, exp, p.rules, bias); this.o.latency = (this.o.latency || 0) + bias; this.o.bias(bias); this.o.ui.notes(p, res, exp); }
+    if (bias && this.o.bias && !this.klick && !this.versetzt) { unshift(res, exp, p.rules, bias); this.o.latency = (this.o.latency || 0) + bias; this.o.bias(bias); this.o.ui.notes(p, res, exp); }
     let c = passResult(res, p.rules); if (this.hidden) { c = { ...c, result: 'unsicher', hidden: true }; this.hidden = false; } this.passes.push({ ...c, bpm: Math.round(p.bpm), at: Date.now() }); for (const k of ['ok', 'bad', 'unsure', 'extra']) this.stats[k] += c[k]; this.stats.notes += c.total; this.tally(p, res, exp, !c.hidden);
     c.bias = bias;
     const moved = this.prog.pass(c.result); void a; void b; if (moved) { this.passes[this.passes.length - 1].moved = true; this.pendTempo = this.prog.bpm; } this.applyTempo(); this.o.ui.pass({ end: true, ...c, moved, prog: this.prog }); if (this.midi) this.midi.events = this.midi.events.filter((e) => e.on > A.ctx.currentTime - 20);

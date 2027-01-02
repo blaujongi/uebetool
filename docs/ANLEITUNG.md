@@ -96,16 +96,19 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 
 1. Trägt ein Abschnitt oder Untertitel eine Nummer („3. Tuileries“), steht er unter **Stücke** von selbst im passenden Satz. „3 Tuileries“ und „3. Tuileries“ sind derselbe Satz.
 2. Auf den Satz tippen klappt ihn auf oder zu. Der zuletzt geübte ist offen.
-3. Passt etwas nicht: **⋯**, **In einen Satz einsortieren**, Satz wählen oder einen neuen eintragen.
-4. Unter **Hinzufügen** stehen Abschnitt, Foto dazu, Galerie und PDF, Übeschwerpunkt und Teile.
+3. Hat ein Stück Abschnitte aus mehreren Sätzen, heißt es **Ganzes Stück**, und jeder Abschnitt steht bei seinem Satz.
+4. Passt etwas nicht: **⋯**, **In einen Satz einsortieren**, Satz wählen oder einen neuen eintragen.
+5. Unter **Hinzufügen** stehen Abschnitt, Foto dazu, Galerie und PDF, Übeschwerpunkt und Teile.
 
 ## Gedruckte Taktzahlen eintragen
 
 1. Beim Stück auf **⋯**, **Taktzahlen wie gedruckt**.
-2. Schnell über Abschnittszeichen: „75 = 544, 77 = 555“, dann **Eintragen**. Oder die Seite aufklappen und die Zahl bei der Zeile eintragen. Das Kamerazeichen zeigt die Stelle im Foto.
-3. Jede Zahl gilt ab ihrer Stelle, davor bleibt alles gleich. Nach „tacet“ sind Sprünge normal.
-4. **Übernehmen**. Liegt ein Übeabschnitt in berichtigten Takten, wählst du: Noten wie bisher oder Taktzahlen wie bisher.
-5. **Rückgängig** nimmt alles zurück.
+2. Gibt es Fotos zum Stück, liest das Übetool die Zahlen am Zeilenanfang selbst. Gezeigt werden nur die Stellen, an denen Blatt und Zählung nicht zusammenpassen, mit Notenbild.
+3. Vergleichen, eine falsche Zahl im Feld berichtigen, dann **Übernehmen**.
+4. Von Hand geht es unter **Alle Zeilen, selbst eintragen**: bei der Zeile oder schnell über Abschnittszeichen („75 = 544, 77 = 555“, dann **Eintragen**).
+5. Jede Zahl gilt ab ihrer Stelle, davor bleibt alles gleich. Nach „tacet“ sind Sprünge normal.
+6. Liegt ein Übeabschnitt in berichtigten Takten, wählst du: Noten wie bisher oder Taktzahlen wie bisher.
+7. **Rückgängig** nimmt alles zurück.
 
 ## Alle Angaben eines Abschnitts ändern
 

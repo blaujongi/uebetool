@@ -12,6 +12,8 @@ const given = (t) => (t ? readSatz(t) || { nr: null, name: tidy(t) } : null);
 /** Eigener Name eines Abschnitts, sonst '' */
 export const ownName = (score, s) => { const l = sectionLabel(score, { ...s, zeichen: false }).main; return l === rangeName(score, s.from, s.to, s) ? '' : l; };
 export const satzText = (x) => (!x.nr ? x.name : /^(satz|bild|teil)$/i.test(x.name) ? `${x.nr}. ${x.name}` : /^nr\.$/i.test(x.name) || !x.name ? `Nr. ${x.nr}` : `${x.nr}. ${x.name}`);
+/** Nennen die Abschnitte eines Stücks mehrere Sätze, ist es das ganze Stück und steht in keinem einzelnen Satz, auch wenn es selbst einem zugeordnet ist */
+export const mixed = (p, L = p.sections.filter((x) => x.id && !x.archiv)) => new Set(L.map((s) => (s.satz === '' ? null : s.satz ? given(s.satz) : readSatz(ownName(p.score, s)))).filter(Boolean).map((x) => x.nr || normName(x.name))).size > 1;
 /**
  * Werk ordnen. Liefert { frei: [Stücke ohne Satz], saetze: [{ key, nr, label, teile: [Stücke], stellen: [{ p, s }] }] }; saetze ist leer, wenn es nichts zu ordnen gibt.
  * p.satz und s.satz: fehlt = nach dem Namen, '' = kein Satz, sonst der Satz von Hand.
@@ -19,7 +21,7 @@ export const satzText = (x) => (!x.nr ? x.name : /^(satz|bild|teil)$/i.test(x.na
 export function arrangeWork(items, live = (p) => p.sections.filter((x) => x.id && !x.archiv)) {
   const S = []; const names = new Map(); const at = (x) => { const n = normName(x.name); let e = S.find((y) => (x.nr && y.nr ? y.nr === x.nr : n && y.names.has(n))); if (!e) S.push(e = { nr: x.nr, names: new Set(), teile: [], stellen: [] }); e.nr ||= x.nr; if (n) e.names.add(n); const k = e; if (!names.has(k)) names.set(k, []); if (x.name) names.get(k).push(x.name); return e; };
   const of = (own, auto) => (own === '' ? null : own ? given(own) : auto); const frei = []; const late = [];
-  for (const p of items) { const x = of(p.satz, items.length > 1 && tidy(p.score.subtitle) ? readSatz(p.score.subtitle) || { nr: null, name: tidy(p.score.subtitle) } : null); if (x) at(x).teile.push(p); else frei.push(p); for (const s of live(p)) { const own = ownName(p.score, s); const y = of(s.satz, x ? null : readSatz(own)); if (y) at(y).stellen.push({ p, s }); else if (!x && s.satz !== '' && own) late.push({ p, s, n: normName(own) }); } }
+  for (const p of items) { const x = mixed(p, live(p)) ? null : of(p.satz, items.length > 1 && tidy(p.score.subtitle) ? readSatz(p.score.subtitle) || { nr: null, name: tidy(p.score.subtitle) } : null); if (x) at(x).teile.push(p); else frei.push(p); for (const s of live(p)) { const own = ownName(p.score, s); const y = of(s.satz, readSatz(own)); if (y && !(x && at(y) === at(x))) at(y).stellen.push({ p, s }); else if (!x && s.satz !== '' && own) late.push({ p, s, n: normName(own) }); } }
   for (const { p, s, n } of late) S.find((y) => y.names.has(n))?.stellen.push({ p, s });
   const best = (l) => { const c = new Map(); l.forEach((n) => c.set(n, (c.get(n) || 0) + 1)); return [...c].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]?.[0] || ''; };
   const first = (e) => Math.min(...e.teile.map((p) => p.score.measures?.[0]?.n || 1), ...e.stellen.map(({ p, s }) => p.score.measures[s.from]?.n || 1));

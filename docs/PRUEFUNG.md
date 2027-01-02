@@ -1,4 +1,4 @@
-# Prüfstand Version 0.60.0 (02.01.2027)
+# Prüfstand Version 0.61.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,14 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.61.0
+
+- Abschnitte stehen immer bei ihrem eigenen Satz, auch wenn das ganze Stück einen Untertitel hat oder einem Satz zugeordnet ist (`tests/unit/saetze.test.mjs`).
+- „Taktzahlen wie gedruckt“ liest die Zeilenzahlen selbst von den gespeicherten Fotos, ohne die Noten neu zu erkennen, und zeigt nur abweichende Stellen (`tests/e2e/zahlen.mjs`, drei Größen, selbst gezeichnete Seiten). An fünf echten Seiten geprüft: 44 von 48 Zeilenzahlen gelesen, die Zählung danach wie gedruckt.
+- Mehrere Sätze mit durchlaufender Zählung: Es zählt Zeile für Zeile, nicht mehr vom Schluss rückwärts. Zu lang gelesene Mehrtaktpausen verschieben die Zeilen danach nicht mehr (`tests/unit/zeilenzahlen.test.mjs`).
+- Gleiche Taktzahlen mit verschiedenen Noten heißen nicht mehr „doppelt“.
+- Offen: Eine falsch gelesene Länge einer Mehrtaktpause bleibt beim Abspielen falsch lang. Ihre überzähligen Takte tragen Zahlen, die danach noch einmal vorkommen.
 
 ## Neu in 0.60.0
 

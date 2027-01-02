@@ -1,4 +1,4 @@
-# Prüfstand Version 0.63.0 (02.01.2027)
+# Prüfstand Version 0.64.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,15 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.64.0 (Üben im Stück)
+
+- Übearten heißen „Schritt für Schritt“, „Anhören und mitspielen“, „Gleiches Tempo“, „Schneller werden“ und „Sprünge +20 −15“. „Gleiches Tempo“ ist neu: im Testbrowser mit und ohne Mikrofon, das Tempo bleibt.
+- Eintragungen aus „Noten“ sind beim Üben sichtbar, „Zeichnen“ geht auch dort. Mit nachgebildetem Strich geprüft, mit einem echten Stift nicht.
+- Zurück-Pfeil führt zum Ausgangspunkt (Heute, Fortschritt, Start geprüft).
+- Vor dem Start eine Zeile „Einstellungen“, beim Spielen nur Regler, die sofort wirken. Meldungen stehen oben.
+- Abschnitte nach Buchstaben oder Nummern wählen, fehlende Zeichen selbst eintragen.
+- Geprüft mit `tests/e2e/uebearten.mjs` in 975×1390 (Experte) und 384×763 (Einfach). Gespeicherte Stücke, Aufnahmen und Einstellungen blieben beim Update von 0.3.2 und 0.63.0 unverändert.
 
 ## Neu in 0.63.0
 

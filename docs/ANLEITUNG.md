@@ -88,7 +88,7 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 1. **Übeschwerpunkt beim Üben:** neben „Du übst“ auf **+ Übeschwerpunkt**. Rhythmus, Tempo, Intonation, Artikulation, Läufe, Dynamik antippen, auch mehrere, oder frei schreiben und sagen. **Fertig**, mehr ist nicht nötig. Eigene, zuletzt benutzte Schwerpunkte stehen vorn.
 2. Ist die Auswahl noch kein Übeabschnitt, speichert die App sie mit dem Schwerpunkt als Übeabschnitt.
 3. **Tempo in der Liste:** beim Abschnitt auf **+ Tempo** oder die Tempozahl. Notenwert wählen (Viertel, Halbe, punktierte Viertel), Zahl eintippen oder sagen.
-4. **⋯** beim Abschnitt: Takte, Satz, Tempo wie **Viertel = 120** mit **−** und **+**, Zieltempo und Übeschwerpunkt in einem Fenster. Alles ist gleich gespeichert. Das Zieltempo gilt für **Tempo** und **Festigen**.
+4. **⋯** beim Abschnitt: Takte, Satz, Tempo wie **Viertel = 120** mit **−** und **+**, Zieltempo und Übeschwerpunkt in einem Fenster. Alles ist gleich gespeichert. Das Zieltempo gilt für **Schneller werden** und **Sprünge**.
 5. **Diktieren:** Mikrofon neben dem Feld. Ein Satz genügt: „Takt 287 bis 288, Rhythmus, Viertel gleich 80“ oder „Takt 4, Zählzeit 2 bis Takt 6, Zählzeit 3“. Das Verstandene steht vor dem Speichern da.
 6. **Beim Üben:** Mikrofon neben **Takte wählen**. Auf kleinen Handys: **Takte wählen**, **Eintippen**, Mikrofon.
 
@@ -234,7 +234,8 @@ Beginnt der Abschnitt mitten im Takt, zählt das Übetool einen Takt vor und dan
 **Abschnitte auf dem Blatt (31, 32 oder A, B)**
 
 - Beim Lesen eines Fotos erkennt die App Ziffern und Buchstaben im Rahmen oder Kreis und fortlaufende frei stehende Buchstaben. Sie stehen dann in den Noten.
-- Sie helfen beim Finden: Unter **Takte** zeigt ein Tipp auf **37**, dass dort Takt 287 beginnt. Geübt wird nach Taktzahlen.
+- **Danach wählen:** Auf **Takte wählen**, dann **Eintippen** und dort **Buchstabe oder Nummer** tippen. Ein Tipp auf **37** wählt den Abschnitt bis zum nächsten Zeichen.
+- **Zeichen fehlt?** Darunter Zeichen (**A**, **12** oder **Trio**) und den Takt eingeben, in dem es beginnt, dann **Eintragen**. Es steht danach auch in den Noten.
 
 **Die Taktzahlen stimmen nicht**
 
@@ -329,26 +330,30 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 ## Bedienleiste beim Üben
 
-Zuerst das Ziel antippen, dann **Start**. Vom Reiter **Noten** aus führen die Knöpfe unten direkt dorthin.
+Zuerst die Übeart antippen, dann **Start**. Vom Reiter **Noten** aus führen die Knöpfe unten direkt dorthin.
 
-| Ziel | Was geschieht | Direkt darunter wählbar |
+| Übeart | Was geschieht | Unter „Einstellungen“ wählbar |
 |---|---|---|
-| **Anhören** | Zuhören oder mitspielen | **Töne**, **Rhythmus** oder **Nur Metronom**, Instrument oder Stimme, Tempo, Wiederholen (Pfeile), **Klick**, **Vorzählen** |
-| **Tempo erreichen** | Vom Start- zum Zieltempo | **In Stufen** (nach 3 geschafften Durchläufen 5 schneller) oder **Gleitend schneller** (gleichmäßig in der eingestellten Zeit) |
-| **Festigen** | Abwechselnd schneller und langsamer | Sprünge **+10 −5**, **+15 −10** oder **+20 −15**. Die Tempofolge steht vor dem Start da |
+| **Schritt für Schritt** (einfacher Modus) | Anhören, mitspielen, allein spielen | Tempo mit **−**, **+**, Zahl oder **Langsam**, **Mittel**, **Normal** |
+| **Anhören und mitspielen** | Zuhören oder mitspielen | **Töne**, **Rhythmus** oder **Nur Metronom**, Instrument oder Stimme, Wiederholen (Pfeile), **Klick**, **Vorzählen** |
+| **Gleiches Tempo** | Die Stelle läuft immer im selben Tempo, bis du stoppst | Mit oder ohne Mikrofon, Klick, Zwischentakt |
+| **Schneller werden** | Vom Start- zum Zieltempo | **In Stufen** (nach 3 geschafften Durchläufen 5 schneller) oder **Gleichmäßig** (in der eingestellten Zeit) |
+| **Sprünge +20 −15** | Abwechselnd 20 schneller und 15 langsamer | Andere Sprünge: **+10 −5**, **+15 −10**. Die Tempofolge steht vor dem Start da. Stücke mit schon gewählten Sprüngen behalten sie, der Knopf nennt sie |
 
-- **von** und **Ziel** antippen: Tempo eingeben. Bei **Festigen** ist der Start 80 % des Ziels, abgerundet auf 5.
-- Zeile mit dem Stift antippen: Schritt, Erfolge je Stufe, Dauer, Genauigkeit. Bei **Festigen** auch **Tempofolge selbst eintippen**, zum Beispiel `50 70 55 75 60 80`.
+- **Einstellungen** sind zugeklappt. Die eine Zeile nennt, was gerade gewählt ist. Antippen klappt alles auf, nochmal antippen wieder zu.
+- **Zeichnen** neben **Takte wählen**: direkt beim Üben in die Noten schreiben. Es sind dieselben Eintragungen wie unter **Noten**. Beim Spielen bleiben sie sichtbar, das Werkzeug verschwindet.
+- **von** und **Ziel** antippen: Tempo eingeben. Bei **Sprünge** ist der Start 80 % des Ziels, abgerundet auf 5.
+- Zeile mit dem Stift antippen: Schritt, Erfolge je Stufe, Dauer, Genauigkeit. Bei **Sprünge** auch **Tempofolge selbst eintippen**, zum Beispiel `50 70 55 75 60 80`.
 - **Mit Mikrofon**: Das Übetool bewertet, nur geschaffte Durchläufe zählen. Antippen schaltet auf **Ohne Mikrofon**: Jeder Durchlauf zählt.
 - Ohne Mikrofon springt der Knopf oben, zum Beispiel **→ 70**, nach dem laufenden Durchlauf zum nächsten Tempo. Das letzte Tempo läuft, bis du stoppst.
-- Beim Spielen öffnet das Reglersymbol oben rechts alle Einstellungen.
-- Im einfachen Modus steht **Geführt** davor: anhören, mitspielen, allein spielen.
+- Beim Spielen öffnet das Reglersymbol oben rechts die Regler. Dort steht nur, was sofort wirkt.
+- Der **Pfeil oben links** führt dorthin zurück, woher du gekommen bist, zum Beispiel nach **Heute**.
 
-1. Immer sichtbar: Ziel, Takte, **Start**, Tempo mit − und + (Tippen ±1, Halten in Fünferschritten) oder durch Tippen auf die Zahl.
-   **Schlag wählen**, bei jeder Taktart und auch während des Spielens: auf die Tempozahl tippen oder Reiter **Tempo**, dann **Ein Schlag ist**, zum Beispiel 3/4 **in 3** oder **in 1**, 4/4 **in 4**, **in 2** oder **in 1**, 6/8 **in 6**, **in 2** oder **in 1**. Tempozahl, Klick und Einzählen gelten dann für diesen Schlag. Das Spieltempo bleibt beim Umstellen ungefähr gleich (auf ganze Zahlen gerundet), danach auf die Tempozahl tippen und das neue Tempo eingeben. In 1 werden zwei Takte vorgezählt. Bei **Tempo erreichen** und **Festigen** steht die Auswahl unter **Zusätze**, **Stufen**.
+1. Immer sichtbar: Übeart, Takte, **Start**, Tempo mit − und + (Tippen ±1, Halten in Fünferschritten) oder durch Tippen auf die Zahl.
+   **Schlag wählen**, bei jeder Taktart und auch während des Spielens: auf die Tempozahl tippen oder Reiter **Tempo**, dann **Ein Schlag ist**, zum Beispiel 3/4 **in 3** oder **in 1**, 4/4 **in 4**, **in 2** oder **in 1**, 6/8 **in 6**, **in 2** oder **in 1**. Tempozahl, Klick und Einzählen gelten dann für diesen Schlag. Das Spieltempo bleibt beim Umstellen ungefähr gleich (auf ganze Zahlen gerundet), danach auf die Tempozahl tippen und das neue Tempo eingeben. In 1 werden zwei Takte vorgezählt. Bei **Schneller werden** und **Sprünge** steht die Auswahl unter **Zusätze**, **Stufen**.
    **Gruppen in 5/8, 7/8, 5/4, 7/4 …**: Reiter **Tempo**, Zeile **Gruppen**. Vorgeschlagen wird die Einteilung Takt für Takt aus den Balken und Notenwerten, zum Beispiel 2+3 und 3+2 im Wechsel. Antippen zum Ändern: eine Einteilung für alle Takte, im Wechsel, als eigenes Muster (`2+3 2+3 3+2`) oder einen einzelnen Takt antippen, bis es passt. Es gilt der gewählte Taktbereich. **Wie in den Noten** holt den Vorschlag zurück. Bei **Ein Schlag ist** klickt **nur Gruppen** allein die Gruppenanfänge.
 2. **Zusätze** zeigt weitere Reiter: **Stimmen**, **Takte**, **Tempo**, **Metronom**, **Mehr**. Antippen öffnet, nochmal antippen schließt. So bleibt der Platz den Noten.
-3. Bei **Tempo erreichen** und **Festigen** heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
+3. Bei **Gleiches Tempo** (mit Mikrofon), **Schneller werden** und **Sprünge** heißen sie **Stimme**, **Takte**, **Stufen**, **Prüfung**, **Metronom**, **Mehr**.
 4. Auf dem Handy zeigt die untere Leiste im Stück nur Symbole und verschwindet beim Spielen. So bleibt der Platz den Noten. Im Querformat steht die Bedienung rechts neben den Noten.
 5. Auf dem Tablet im Querformat klappt das Zeichen am Ende der Reiter die rechte Spalte ein. Die Noten nutzen dann die ganze Breite, die Bedienung liegt in einer Zeile darunter. Dasselbe Zeichen holt die Spalte zurück.
 
@@ -356,10 +361,10 @@ Zuerst das Ziel antippen, dann **Start**. Vom Reiter **Noten** aus führen die K
 
 Alle Knöpfe stehen im Reiter **Üben** direkt bei **Start**.
 
-1. **Zwischentakt:** Vor jeder Wiederholung kommt ein Takt Pause mit Klick. Mit Mikrofon wird vor jeder Runde ohnehin ein Takt gezählt, deshalb erscheint der Knopf dort nur bei **Gleitend schneller**.
+1. **Zwischentakt:** Vor jeder Wiederholung kommt ein Takt Pause mit Klick. Mit Mikrofon wird vor jeder Runde ohnehin ein Takt gezählt, deshalb erscheint der Knopf dort nur bei **Schneller werden, Gleichmäßig**.
 2. **Übetool spielt mit / Nur du spielst:** Ein Tipp schaltet um. Der Klick bleibt davon unberührt. Mit Mikrofon am besten Kopfhörer benutzen, sonst hört das Mikrofon das Übetool. Der Knopf merkt sich Anhören, Üben mit und Üben ohne Mikrofon getrennt.
 3. **Klick:** Antippen und **Viertel**, **Achtel**, **Triolen**, **Sechzehntel** oder **Klick aus** wählen. Das Tempo bleibt auf den Schlag bezogen: Viertel = 80 bleibt 80, die Achtel klicken leiser dazwischen. Im 6/8-Takt gibt es Achtel und Sechzehntel.
-4. **Dauer bei Gleitend schneller:** **−** und **+** neben der Zeit. Ein Tipp auf die Zeit zeigt 1 bis 20 Minuten zur Auswahl, darunter lässt sich eine eigene Dauer eintippen, zum Beispiel 4:30.
+4. **Dauer bei Schneller werden, Gleichmäßig:** **−** und **+** neben der Zeit. Ein Tipp auf die Zeit zeigt 1 bis 20 Minuten zur Auswahl, darunter lässt sich eine eigene Dauer eintippen, zum Beispiel 4:30.
 5. **Nur die gewählten Takte** stehen im Notenbild. Passen sie nicht auf den Bildschirm, erscheint im letzten Teil einer Runde oben schon die erste Zeile der **nächsten Runde**.
 6. **Auswahl mitten im Takt:** Der Takt bleibt ganz. Die übrigen Schläge davor und danach spielt nur das Metronom, auch bei jeder Wiederholung und auch bei **Klick aus**.
 
@@ -381,10 +386,10 @@ Ohne eigene Einstellung wählt das Übetool die Größe so, dass das ganze Stüc
 
 - Oben im Stück auf die **Stimmgabel** tippen. Einstimmen und Referenzton gelten gleich für das Instrument des Stücks. **Zurück zu den Noten** schließt es.
 
-### Heute 10 Minuten
+### Für heute einplanen
 
-- Tablet und PC: oben im Stück **Heute 10 min**. Handy: Menü ⋮, dann **Heute 10 Minuten üben**. Auch im Menü ⋯ der Stückeliste und eines Übeabschnitts.
-- Stück oder gewählter Abschnitt steht dann im heutigen Übeplan. **Rückgängig** nimmt es wieder heraus, ändern lässt es sich im Übeplan.
+- Tablet und PC: oben im Stück **Für heute einplanen**. Handy: Menü ⋮, dann **Für heute einplanen**. Auch im Menü ⋯ der Stückeliste und eines Übeabschnitts.
+- Stück oder gewählter Abschnitt steht dann mit 10 Minuten im heutigen Übeplan. **Rückgängig** nimmt es wieder heraus, ändern lässt es sich im Übeplan.
 
 ### Tempowechsel, Fermaten und Triller
 
@@ -513,13 +518,13 @@ Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufna
 - Auf einem Gerät gelöscht: Das andere fragt, ob das Stück auch dort weg soll.
 - Hat jemand anderes auf dem Gerät eigene Übezeiten: Unter **Was abgleichen?** nur **Stücke, Abschnitte und Übungen** ankreuzen.
 
-## Geführt üben (einfacher Modus)
+## Schritt für Schritt üben (einfacher Modus)
 
 1. Stück öffnen. Unter den Noten stehen drei Schritte: **1 Anhören**, **2 Mitspielen**, **3 Allein spielen**. Der große Knopf startet den Schritt, danach ist der nächste dran. Du kannst jeden Schritt direkt antippen.
-2. **Langsam**, **Mittel** und **Normal** sind 60, 80 und 100 Prozent vom Tempo des Stücks. Die Zahl darunter sind die Schläge pro Minute.
+2. **Tempo genau einstellen:** mit **−** und **+** oder auf die Zahl tippen und eingeben. Das Stück merkt sich die Zahl. **Langsam**, **Mittel** und **Normal** (60, 80 und 100 Prozent) sind nur Abkürzungen dorthin.
 3. Der Knopf mit den Takten wählt eine Stelle aus, zum Beispiel durch Einkreisen in den Noten.
 4. Nach **Allein spielen** kommt die Auswertung: bis zu drei Sterne, was geklappt hat, ein Tipp. **Takt … langsam üben** spielt den schwierigsten Takt langsam in Schleife, **Wieder alles** führt zurück. Auch nach **Stopp** mittendrin gibt es eine Auswertung.
-5. **Genau ansehen** zeigt alle Messwerte. **Anhören**, **Tempo** und **Festigen** neben **Geführt** öffnen die volle Bedienung, **Geführt** führt zurück.
+5. **Genau ansehen** zeigt alle Messwerte. Die Übearten daneben öffnen die volle Bedienung, **Schritt für Schritt** führt zurück.
 
 ## Hilfen am Blatt: Notennamen und Griffe
 
@@ -702,7 +707,7 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 7. Überschrift, Komponist und Tempo werden vom Foto vorgeschlagen: vergleichen, Instrument wählen, speichern. Im Editor führt **Nächste prüfen** durch unsichere Stellen und zeigt den Ausschnitt des Fotos. **Schärferes Foto** ersetzt einen einzelnen Takt.
 8. **Noten**: Der Stift kreist Takte ein, der Finger scrollt. Zum Hineinschreiben erst auf **Zeichnen** tippen. Tippen rechts oder Wischen nach links blättert vor.
 9. **Üben → Anhören**: Takte wählen, Stimme, Rhythmus oder Metronom, Start. Tempo lässt sich beim Spielen ändern.
-10. **Üben → Tempo erreichen** oder **Festigen**, dann **Start**. Grün ist richtig, Rot falsch mit Grund, Grau unsicher. Tippen auf eine Note zeigt Einzelheiten. **Stopp** zeigt die Auswertung. Nach jedem Durchlauf steht unten, wie viel Prozent richtig waren, wie viel nötig ist und wie viele Durchläufe bis zur nächsten Stufe fehlen.
+10. **Üben → Schneller werden** oder **Sprünge**, dann **Start**. Grün ist richtig, Rot falsch mit Grund, Grau unsicher. Tippen auf eine Note zeigt Einzelheiten. **Stopp** zeigt die Auswertung. Nach jedem Durchlauf steht unten, wie viel Prozent richtig waren, wie viel nötig ist und wie viele Durchläufe bis zur nächsten Stufe fehlen.
 
 ## Android-Handy
 
@@ -731,7 +736,7 @@ Etwa 15 Minuten auf dem Tablet, danach dasselbe kürzer auf dem Handy.
 4. Mikrofon-Testlauf mit deinem Instrument. Notieren, was unsicher blieb.
 5. Eine echte Notenseite fotografieren: Dauer und Fehler notieren.
 6. **Zeichnen** antippen, mit dem Stift etwas eintragen, mit dem Finger scrollen, durch Tippen blättern.
-7. Vier Takte mit **Tempo erreichen** üben, **Mit Mikrofon** ist gewählt: einmal richtig, einmal absichtlich mit falschem Ton, Auslassung und verspätetem Einsatz.
+7. Vier Takte mit **Schneller werden** üben, **Mit Mikrofon** ist gewählt: einmal richtig, einmal absichtlich mit falschem Ton, Auslassung und verspätetem Einsatz.
 8. Dasselbe mit Klick über den Lautsprecher und nur mit sichtbarem Puls.
 9. Metronom: Blitz, Vibration und Laufbalken ausprobieren. Manche Tablets haben keinen Vibrationsmotor, und nicht jedes Gerät gibt das Kameralicht frei.
 10. Stimmgerät: mit einem zweiten Stimmgerät vergleichen, dann **Fehler finden** mit deinem Instrument.

@@ -30,7 +30,7 @@ export function nameFields(o, onchange = () => {}) {
 }
 /** Arbeitskopie, an der sich die Zählung ausprobieren lässt, und das Übernehmen ins Stück */
 export const trial = (s) => { const t = { ...s, measures: s.measures.map((m) => ({ ...m })) }; renumber(t); return t; };
-export function takeCount(s, t) { s.firstNumber = t.firstNumber || 1; if (t.firstSection) s.firstSection = t.firstSection; else delete s.firstSection; s.measures.forEach((m, i) => { for (const k of ['no', 'pickup', 'irr']) if (t.measures[i][k] === undefined) delete m[k]; else m[k] = t.measures[i][k]; }); renumber(s); }
+export function takeCount(s, t) { s.firstNumber = t.firstNumber || 1; if (t.firstSection) s.firstSection = t.firstSection; else delete s.firstSection; s.measures.forEach((m, i) => { for (const k of ['no', 'pickup', 'irr']) if (t.measures[i][k] === undefined) delete m[k]; else m[k] = t.measures[i][k]; if (t.measures[i].mark) m.mark = t.measures[i].mark; else delete m.mark; }); renumber(s); }
 /** Taktzahlen wie gedruckt: je Notenzeile ein Feld. Eine einzige Zahl genügt, der Rest rechnet sich aus. Ändert `s` unmittelbar. */
 export function countFields(s, on = () => {}) {
   const starts = lineStarts(s); const sets = movements(s); const hint = h('div', { 'aria-live': 'polite' }); const M = s.measures;

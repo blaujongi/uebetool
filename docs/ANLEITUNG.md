@@ -340,17 +340,23 @@ Zuerst die Übeart antippen, dann **Start**. Vom Reiter **Noten** aus führen di
 | Übeart | Was geschieht | Unter „Einstellungen“ wählbar |
 |---|---|---|
 | **Schritt für Schritt** (einfacher Modus) | Anhören, mitspielen, allein spielen | Tempo mit **−**, **+**, Zahl oder **Langsam**, **Mittel**, **Normal** |
-| **Anhören und mitspielen** | Zuhören oder mitspielen | **Töne**, **Rhythmus** oder **Nur Metronom**, Instrument oder Stimme, Wiederholen (Pfeile), **Klick**, **Vorzählen** |
-| **Gleiches Tempo** | Die Stelle läuft immer im selben Tempo, bis du stoppst | Mit oder ohne Mikrofon, Klick, Zwischentakt |
+| **Anhören und mitspielen** | Zuhören oder mitspielen | **Melodie**, **Nur Rhythmus** oder **Nur Metronom** (auch ohne Aufklappen), Instrument oder Stimme, Wiederholen (Pfeile), **Klick**, **Vorzählen** |
+| **Gleiches Tempo** | Die Stelle läuft immer im selben Tempo, bis du stoppst | Mit oder ohne Prüfung, Klick, Zwischentakt |
 | **Schneller werden** | Vom Start- zum Zieltempo | Steigt gleichmäßig in der eingestellten Zeit und bleibt dann beim Ziel |
 | **Sprünge +20 −15** | Abwechselnd 20 schneller und 15 langsamer | Andere Sprünge: **+10 −5**, **+15 −10**. Die Tempofolge steht vor dem Start da. Stücke mit schon gewählten Sprüngen behalten sie, der Knopf nennt sie |
 
+- **Mitspielen ohne Rückmeldung:** **Anhören und mitspielen** antippen, **Melodie** wählen, dann **Start**. Das Übetool spielt vor, du spielst mit, nichts wird bewertet. Die Zeile darunter nennt, was erklingt, zum Beispiel „Es erklingt: Melodie (Klarinette in B)“.
+- Der **Übeschwerpunkt** über den Noten, zum Beispiel „Schwerpunkt: Rhythmus“, ist nur deine Notiz. Er ändert nicht, was erklingt. Ein gespeicherter Abschnitt merkt sich aber, ob zuletzt **Melodie** oder **Nur Rhythmus** gewählt war.
 - **Einstellungen** sind zugeklappt. Die eine Zeile nennt, was gerade gewählt ist. Antippen klappt alles auf, nochmal antippen wieder zu.
 - **Zeichnen** neben **Takte wählen**: direkt beim Üben in die Noten schreiben. Es sind dieselben Eintragungen wie unter **Noten**. Beim Spielen bleiben sie sichtbar, das Werkzeug verschwindet.
 - Die umrandeten Felder **Anfangstempo**, **Endtempo** und **Zeit** über **Start** stellst du ein: antippen und eingeben. Liegt das Endtempo unter dem Anfangstempo, steht das in Rot da, **Tauschen** dreht beide um. Bei **Sprünge** ist das Anfangstempo zuerst 80 % des Endtempos, abgerundet auf 5.
 - Zeile mit dem Stift antippen: Sprünge, Erfolge je Stufe, Genauigkeit und **Tempofolge selbst eintippen**, zum Beispiel `50 70 55 75 60 80`.
-- **Mit Mikrofon**: Das Übetool bewertet, nur geschaffte Durchläufe zählen. Antippen schaltet auf **Ohne Mikrofon**: Jeder Durchlauf zählt.
-- Ohne Mikrofon springt der Knopf oben, zum Beispiel **→ 70**, nach dem laufenden Durchlauf zum nächsten Tempo. Das letzte Tempo läuft, bis du stoppst.
+- **Prüfung aus / Prüfung an:** Der Schalter steht immer unter **Start**. Voreingestellt ist **aus**: Das Übetool spielt die Melodie mit, nichts wird bewertet, jeder Durchlauf zählt. Mit **Prüfung an** hört es über das Mikrofon zu, nur geschaffte Durchläufe zählen. Ausschalten entfernt auch alle roten Zeichen.
+- **Leicht, Mittel, Schwer** stehen daneben und im Ergebnis. Im Ergebnis wird derselbe Durchlauf sofort neu beurteilt. Voreingestellt ist **Leicht**: Ton und Einsatz zählen, die Tonlänge nicht.
+- **Nächste Übestelle:** Tempo, Zeit und Übeart der letzten Stelle gelten weiter. Ein Tempo, das du am Abschnitt selbst eingetragen hast, bleibt. War dort etwas anderes eingestellt, holt ein Tipp es zurück.
+- **Tempo mit Schieberegler:** Tempofeld antippen, dann schieben, **−** und **+** benutzen oder die Zahl eintippen.
+- **Immer schneller werden und gemeinsam spielen:** **Schneller werden** antippen, dann **Start**. Die Melodie läuft mit, das Tempo steigt von selbst.
+- Ohne Prüfung springt der Knopf oben, zum Beispiel **→ 70**, nach dem laufenden Durchlauf zum nächsten Tempo. Das letzte Tempo läuft, bis du stoppst.
 - Beim Spielen öffnet das Reglersymbol oben rechts die Regler. Dort steht nur, was sofort wirkt.
 - Der **Pfeil oben links** führt dorthin zurück, woher du gekommen bist, zum Beispiel nach **Heute**.
 
@@ -372,7 +378,7 @@ Ein Tipp, ein Durchlauf, danach siehst du an den Noten, was nicht gestimmt hat. 
 4. **Über den Noten:** wie viele Töne genau waren und was wie oft abwich. Ein Tipp darauf, etwa auf **2 zu spät**, zeigt die nächste Stelle. Ein Tipp auf eine Note erklärt sie, im Expertenmodus mit Cent und Millisekunden.
 5. Danach **Noch einmal** oder **Takt … üben** für den schwierigsten Takt. **Wieder alles** führt zurück. **✕** räumt das Ergebnis weg.
 6. **Kopfhörer:** Mit Kopfhörern diesen Knopf einschalten, dann spielt das Übetool deine Stimme beim Prüfen mit. Er ist nach dem Schließen der App wieder aus. Klingt alles auffällig genau, fragt das Übetool, ob das Mikrofon den Lautsprecher gehört hat.
-7. Wie streng geprüft wird, steht bei **Gleiches Tempo** mit Mikrofon im Reiter **Prüfung**.
+7. Wie streng geprüft wird, wählst du mit **Leicht, Mittel, Schwer** unter **Start** oder direkt im Ergebnis. Den eigenen Klick erkennt das Übetool und wertet ihn nicht. Hört es fast nur sich selbst, sagt es das.
 8. Wurde die Verzögerung des Geräts nie gemessen und kommen alle Einsätze gleichmäßig zu spät, rechnet das Übetool das heraus und sagt es dazu.
 
 ### Runden: Zwischentakt, Mitspielen, Klick, Dauer
@@ -780,7 +786,7 @@ Etwa 15 Minuten auf dem Tablet, danach dasselbe kürzer auf dem Handy.
 4. Mikrofon-Testlauf mit deinem Instrument. Notieren, was unsicher blieb.
 5. Eine echte Notenseite fotografieren: Dauer und Fehler notieren.
 6. **Zeichnen** antippen, mit dem Stift etwas eintragen, mit dem Finger scrollen, durch Tippen blättern.
-7. Vier Takte mit **Schneller werden** üben, **Mit Mikrofon** ist gewählt: einmal richtig, einmal absichtlich mit falschem Ton, Auslassung und verspätetem Einsatz.
+7. Vier Takte mit **Schneller werden** üben, **Prüfung an** ist gewählt: einmal richtig, einmal absichtlich mit falschem Ton, Auslassung und verspätetem Einsatz.
 8. Dasselbe mit Klick über den Lautsprecher und nur mit sichtbarem Puls.
 9. Metronom: Blitz, Vibration und Laufbalken ausprobieren. Manche Tablets haben keinen Vibrationsmotor, und nicht jedes Gerät gibt das Kameralicht frei.
 10. Stimmgerät: mit einem zweiten Stimmgerät vergleichen, dann **Fehler finden** mit deinem Instrument.

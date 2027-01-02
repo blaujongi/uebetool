@@ -12,7 +12,7 @@ test('Standard: 3 Erfolge → +5; Fehler setzt zurück; unsicher ändert nichts;
   p.pass('erfolg'); p.pass('fehler'); assert.equal(p.streak, 0); p.back(); assert.equal(p.bpm, 60); for (let i = 0; i < 9; i++) p.pass('erfolg'); assert.equal(p.bpm, 70); assert.ok(p.atEnd);
 });
 test('Festigen: Ablauf bis zum gehaltenen Endtempo', () => { const p = new Progress({ mode: 'festigen', target: 72, start: 55 }); const seen = [p.bpm]; for (let i = 0; i < 60; i++) if (p.pass('erfolg')) seen.push(p.bpm); assert.deepEqual(seen, [55, 70, 60, 75, 65, 80, 70, 85, 75, 90]); assert.equal(p.bpm, 90); });
-const tl = buildTimeline(parse("C4:4 D4:4 'E4:4 r:4 | F4:2 (G4:4 A4:4)")); const T = (x) => x / PPQ * 0.75; const E = expected(tl, T); const r = defaultRules();
+const tl = buildTimeline(parse("C4:4 D4:4 'E4:4 r:4 | F4:2 (G4:4 A4:4)")); const T = (x) => x / PPQ * 0.75; const E = expected(tl, T); const r = defaultRules('normal');
 const play = (mod = () => ({})) => E.map((e, i) => ({ on: e.on, off: e.on + e.len * (e.art === 'staccato' ? 0.5 : 0.93), midi: e.midi, spread: 5, c: 0.95, n: 20, ...mod(e, i) })).filter((x) => !x.drop);
 const st = (ev, now, rr = r) => grade(E, ev, rr, now);
 test('Bewertung: richtig, Gründe, Auslassung, Zusatz, unsicher', () => {
@@ -24,7 +24,7 @@ test('Bewertung: richtig, Gründe, Auslassung, Zusatz, unsicher', () => {
 test('Live: Note bleibt offen, bis alle Kriterien beurteilt sind; Fehler sofort', () => {
   const ev = play(); const n0 = { ...ev[0], off: null }; const at = (t, e) => grade(E, e, r, t).notes[0]; assert.equal(at(E[0].on + 0.3, [n0]).state, null); assert.equal(at(E[0].on + 0.3, [{ ...n0, midi: n0.midi + 2 }]).state, 'bad'); assert.equal(at(E[0].end + 0.02, ev.slice(0, 1)).state, 'ok');
 });
-test('Durchlauf: Quote, Anzahl, zu wenig sichere Daten', () => { const r = { ...defaultRules(), passQuote: 90, minSure: 70 };
+test('Durchlauf: Quote, Anzahl, zu wenig sichere Daten', () => { const r = { ...defaultRules('normal'), passQuote: 90, minSure: 70 };
   const mk = (ok, bad, unsure, extra = 0) => ({ notes: [...Array(ok).fill({ state: 'ok' }), ...Array(bad).fill({ state: 'bad' }), ...Array(unsure).fill({ state: 'unsure' })], extra: Array(extra).fill({}) });
   assert.equal(passResult(mk(9, 1, 0), r).result, 'erfolg'); assert.equal(passResult(mk(8, 2, 0), r).result, 'fehler'); assert.equal(passResult(mk(6, 0, 4), r).result, 'unsicher'); assert.equal(passResult(mk(9, 1, 0, 1), r).result, 'fehler'); assert.equal(passResult(mk(8, 2, 0), { ...r, passMode: 'count', passCount: 8 }).result, 'erfolg');
   assert.ok(PRESETS.streng.onset < PRESETS.normal.onset);

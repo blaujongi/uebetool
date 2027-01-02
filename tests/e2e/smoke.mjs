@@ -9,7 +9,7 @@ await step('01b-experte', async () => { if (!(await btn('Experte').isVisible()))
 await step('02-ueben', async () => { await btn('Beispielstück öffnen').click(); await p.locator('.sheet svg').first().waitFor(); });
 await step('03-spielt', async () => { await btn('Start').click(); await p.waitForTimeout(5200); });
 await step('04-stopp', async () => { await btn('Stopp').click(); await btn('Start').waitFor(); });
-await step('05-trainer', async () => { await btn('Schneller werden').click(); await p.getByRole('tab', { name: 'Prüfung' }).click(); await p.getByText('Bewertung', { exact: true }).waitFor(); await p.waitForTimeout(300); });
+await step('05-trainer', async () => { await btn('Schneller werden').click(); await btn('Prüfung aus').click(); await p.getByRole('tab', { name: 'Prüfung' }).click(); await p.getByText('Bewertung', { exact: true }).waitFor(); await p.waitForTimeout(300); });
 await step('06-festigen', async () => { await btn(/^Sprünge/).click(); await p.waitForTimeout(200); });
 const id = await p.evaluate(() => location.hash.split('/')[2]);
 await step('07-noten', async () => { await p.getByRole('link', { name: 'Noten', exact: true }).click(); await p.locator('.sheet svg').first().waitFor(); });

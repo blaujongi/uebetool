@@ -5,9 +5,9 @@ import { onsetTol } from './grade.js';
 export const NEAR = { cents: 0.5, minCents: 12, onset: 0.6, minOnset: 0.035 };
 /** Richtige Note, aber merklich daneben: Worte dazu, sonst leer */
 export function near(n, e, r) {
-  const L = []; if (n.state !== 'ok') return L; const { cents, on } = n.d || {};
-  if (cents !== undefined && Math.abs(cents) >= Math.max(NEAR.minCents, r.cents * NEAR.cents)) L.push(cents > 0 ? 'etwas hoch' : 'etwas tief');
-  if (r.useOnset && on !== undefined && Math.abs(on) >= Math.max(NEAR.minOnset, onsetTol(r, e.beat) * NEAR.onset)) L.push(on > 0 ? 'etwas spät' : 'etwas früh');
+  const L = []; if (n.state !== 'ok') return L; const k = r.preset === 'grosszuegig' ? 1.5 : 1; /* „Leicht“ meldet erst, was wirklich auffällt */ const { cents, on } = n.d || {};
+  if (cents !== undefined && Math.abs(cents) >= Math.max(NEAR.minCents, r.cents * NEAR.cents * k)) L.push(cents > 0 ? 'etwas hoch' : 'etwas tief');
+  if (r.useOnset && on !== undefined && Math.abs(on) >= Math.max(NEAR.minOnset, onsetTol(r, e.beat) * Math.min(0.85, NEAR.onset * k))) L.push(on > 0 ? 'etwas spät' : 'etwas früh');
   return L;
 }
 /** Gleichmäßige Verschiebung aller Einsätze (Gerät) herausrechnen; ändert die Noten an Ort und Stelle */

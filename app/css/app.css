@@ -707,3 +707,11 @@ body.simple .klapp.steigt:not(.weiteres):not(:has(.stufen)) .motiv{display:flex}
 @media (max-width:370px){body.simple .klappen .stand,body.simple .klappen .stand b{font-size:12px;letter-spacing:-.03em}}
 .startrow .spaeter:not(.on){display:none}
 @media (min-width:401px) and (max-width:459px){.view-row:has(.zwischen):has(.hoert){gap:5px}.view-row:has(.zwischen):has(.hoert)>button{font-size:13px;padding:0 6px;min-width:0}.view-row:has(.zwischen) .hoert svg{display:none}}
+/* 0.66.0: sechs Felder auf der Startseite, Aufnehmen als eigene Seite */
+.feld{min-height:clamp(96px,16dvh,300px)!important;gap:6px}.a-einspielen.feld,.a-aufnehmen.feld{--pri:#6b4a9e;--pri2:#eee8f7}
+@media (min-width:900px) and (orientation:landscape){.felder{grid-template-columns:repeat(3,1fr)}.feld{min-height:clamp(150px,27dvh,300px)!important}}
+@media (orientation:landscape) and (max-height:500px){.felder{grid-template-columns:repeat(3,1fr)}.feld{min-height:84px!important}}
+.aufkarte{text-align:center}.aufkarte .aufnehmen{width:100%;max-width:420px;min-height:72px;font-size:calc(20px*var(--z));border-radius:36px}
+.aufkarte .aufnehmen{display:inline-flex;align-items:center;justify-content:center;margin:0 auto}.aufkarte p{margin:8px 0 0}
+@media (min-width:700px) and (orientation:portrait){.feld{min-height:clamp(150px,20dvh,320px)!important}}
+@media (max-width:699px) and (max-height:700px) and (orientation:portrait){.feld{min-height:92px!important;gap:3px}.feld small{display:none}.feld svg{width:36px;height:36px}.felder{gap:9px}}

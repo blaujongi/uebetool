@@ -1,4 +1,4 @@
-# Prüfstand Version 0.65.0 (02.01.2027)
+# Prüfstand Version 0.66.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,11 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.66.0
+
+- „In Stufen schneller“ ist überall entfernt. Früher so gespeicherte Metronom-Einstellungen, Stücke und Abschnitte werden „Gleichmäßig schneller“, Anfangs- und Zieltempo bleiben (geprüft).
+- Startseite im einfachen Modus: „Einspielen“ und „Aufnehmen“ als eigene Felder. Aufnehmen mit nachgebildetem Mikrofon geprüft, auch das Verlassen während der Aufnahme.
 
 ## Neu in 0.65.0 (einfacher Modus)
 

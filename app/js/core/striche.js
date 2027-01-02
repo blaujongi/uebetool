@@ -56,7 +56,7 @@ export function joinBars(score, mi, dash = false) {
 }
 /** Striche hinter den Takten list im ganzen Stück entfernen (bleiben gestrichelt); Übeabschnitte, Übestelle und Stiftzeichen wandern mit */
 export function joinAt(piece, list) {
-  const s = piece.score; const ids = s.measures.map((m) => m.id); const moves = []; for (const mi of [...list].sort((a, b) => b - a)) { const r = joinBars(s, mi, true); if (typeof r === 'string') continue; moves.push(r); for (const k of piece.ink?.score || []) { const w = r.at / (r.at + r.b || 1); if (k.m === r.from) { k.m = r.to; k.ax = w + k.ax * (1 - w); } else if (k.m === r.to) k.ax *= w; else continue; k.re = 1; } }
+  const s = piece.score; const ids = s.measures.map((m) => m.id); const moves = []; for (const mi of [...list].sort((a, b) => b - a)) { const r = joinBars(s, mi, true); if (typeof r === 'string') continue; moves.push(r); for (const k of piece.ink?.score || []) { const w = r.at / (r.at + r.b || 1); if (k.m === r.from) { k.m = r.to; k.ax = w + k.ax * (1 - w); } else if (k.m === r.to) k.ax *= w; else continue; delete k.at1; k.re = 1; } }
   for (const r of [...piece.sections, piece.practice]) if (r && r.from >= 0 && r.to < ids.length) { const q = moveSpan(r, ids, s, moves); Object.assign(r, { from: q.from, to: q.to }); for (const k of ['fromAt', 'toAt']) if (q[k] === undefined) delete r[k]; else r[k] = q[k]; } return moves.length;
 }
 /** Aus einer Stelle mitten im Takt wieder einen Taktstrich machen. Liefert { from, to, at, back } oder einen Fehlertext */

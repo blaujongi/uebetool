@@ -11,7 +11,7 @@ const roomy = () => Math.min(innerWidth, innerHeight) >= 600; const best = new M
  */
 export function fitted(scr, key, draw) {
   if (!VIEW.auto || !roomy()) return draw(noteScale()); const k = `${key}|${scr.clientWidth}|${innerHeight}`; const known = best.get(k); if (known) { VIEW.now = known; return draw(known); }
-  const room = scr.clientHeight - 6; let s = 1.1; let at = s; const fits = (x) => { at = x; return draw(x) <= room; }; const h = draw(s); if (h <= room) s = fits(1.3) ? 1.3 : fits(1.2) ? 1.2 : 1.1; else { const guess = 1.1 * Math.sqrt(room / h); s = [1, 0.92, 0.84, 0.76].find((x) => x < guess * 1.1 && x > guess * 0.8 && fits(x)) || 0.96; }
+  const room = scr.clientHeight - 6; let s = 1.1; let at = s; const fits = (x) => { at = x; return draw(x) <= room; }; const h = draw(s); if (h <= room) s = fits(1.3) ? 1.3 : fits(1.2) ? 1.2 : 1.1; else { const guess = 1.1 * Math.sqrt(room / h); s = [1, 0.92, 0.84, 0.76].find((x) => x < guess * 1.35 && x > guess * 0.8 && fits(x)) || 0.96; }
   if (at !== s) draw(s); if (best.size > 60) best.clear(); if (scr.clientHeight > 100) best.set(k, s); VIEW.now = s;
 }
 export const noteScale = () => ((innerWidth < 600 ? 1 : 1.2) * VIEW.size) / 100;

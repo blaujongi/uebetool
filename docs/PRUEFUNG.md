@@ -713,3 +713,12 @@ Geprüft im Testbrowser auf 384×763, 360×640, 763×336, 1096×1752 und 1560×7
 ## Leeres Fenster „Welche Fassung bleibt?“ (0.70.1)
 
 - Der Hinweis „gibt es doppelt“ wurde nach dem Löschen am Ende des Abgleichs nicht erneuert. Nachgestellt und behoben, `tests/e2e/fassungen.mjs`.
+
+## Takte gleichmäßig auf Zeilen verteilt (0.72.0)
+
+- Anlass: Im Übeausschnitt standen Takt 57 und 60 allein in ihrer Zeile, die übrigen zu zweit. Die Marke lief dort etwa doppelt so schnell.
+- Übeansicht: je Zeile gleich viele und gleich breite Takte, auch in der letzten, kürzeren Zeile. Noten stehen im Abstand ihrer Dauer. Halb so lange Takte sind halb so breit. Regeln in `app/js/core/gleichmass.js`.
+- Ausnahme: Sehr dichte Takte bekommen mehr Platz, wenn die Noten sonst aneinanderstoßen. Enge Vorzeichen und der Taktstrich verschieben einzelne Noten um wenige Pixel.
+- Notenblatt, Bearbeiten und Druck behalten die Zeilen des Originals. „Zeile 3“ meint weiter die Zeile auf dem Blatt, wenn es ein Foto gibt.
+- Anmerkungen merken sich zusätzlich den Zeitpunkt im Takt. Ältere werden beim Anzeigen umgerechnet, Gespeichertes bleibt unverändert.
+- `tests/e2e/gleichmass.mjs` (800×1232, 1232×800, 384×780), `tests/unit/gleichmass.test.mjs`. **Ungeprüft: echtes Tablet.**

@@ -42,7 +42,7 @@ export async function editor(ctx) {
 
   /* ---------- Taktstriche ---------- */
   const lineItems = () => (grp && grp.items.length && !grp.ids.length && grp.items.every((x) => x.kind === 'strich' || x.kind === 'glinie') ? grp.items : null);
-  const inkTo = (r) => { for (const k of piece.ink.score) { const w = r.at / (r.at + r.b || 1); if (k.m === r.from) { k.m = r.to; k.ax = w + k.ax * (1 - w); } else if (k.m === r.to) k.ax *= w; else continue; k.re = 1; } };
+  const inkTo = (r) => { for (const k of piece.ink.score) { const w = r.at / (r.at + r.b || 1); if (k.m === r.from) { k.m = r.to; k.ax = w + k.ax * (1 - w); } else if (k.m === r.to) k.ax *= w; else continue; delete k.at1; k.re = 1; } };
   const reink = () => { for (const k of piece.ink.score) if (k.re) { delete k.re; delete k.span; const mi = s().measures.findIndex((m) => m.id === k.m); k.hash = measureHash(s(), k.pi, mi); } };
   /** Striche hinter den genannten Takten entfernen, von hinten nach vorn; dash: als gestrichelte Linie behalten */
   const joinAll = (list, dash) => { const L = [...new Set(list)].sort((a, b) => b - a); if (!L.length) return; const first = L[L.length - 1]; let bad; grp = null; edit(() => { for (const mi of L) { const r = T.joinBars(s(), mi, dash); if (typeof r === 'string') { bad = r; return r; } moves.push(r); inkTo(r); } reink(); }); if (bad) return; multi = false; const m = s().measures[first]; show(first); toast(`${L.length === 1 ? 'Taktstrich' : L.length + ' Taktstriche'} ${dash ? 'als gestrichelte Linie behalten' : 'entfernt'}. ${L.length === 1 ? `Takt ${m.n} ist jetzt ein Takt. ` : ''}„Rückgängig“ holt ${L.length === 1 ? 'ihn' : 'sie'} zurück.`); };

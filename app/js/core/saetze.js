@@ -28,3 +28,11 @@ export function arrangeWork(items, live = (p) => p.sections.filter((x) => x.id &
   const saetze = S.filter((e) => e.teile.length || e.stellen.length).map((e) => ({ key: e.nr ? `n${e.nr}` : normName(best(names.get(e))), nr: e.nr, label: satzText({ nr: e.nr, name: best(names.get(e)) }), teile: e.teile, stellen: e.stellen.sort((a, b) => a.s.from - b.s.from || a.s.to - b.s.to) }));
   return { frei, saetze: saetze.sort((a, b) => (a.nr || 99) - (b.nr || 99) || first(a) - first(b)) };
 }
+/**
+ * Satz für einen Bereich ohne Satz vorschlagen, nur wenn er eindeutig ist. known: [{ from, to, label }] im selben Stück, segs: erster Takt jedes Satzes laut Schlussstrichen.
+ * Eindeutig heißt: davor und danach steht derselbe Satz, oder zwischen denselben Schlussstrichen ist nur ein Satz bekannt.
+ */
+export function guessSatz(known, x, segs = [0], end = Infinity) {
+  const K = [...known].sort((a, b) => a.from - b.from); const a = K.filter((k) => k.from <= x.from).pop(); const b = K.find((k) => k.from >= x.from); if (a && b && a.label === b.label) return a.label;
+  if (segs.length < 2) return ''; const lo = segs.filter((s) => s <= x.from).pop() ?? 0; const hi = segs.find((s) => s > x.from) ?? end; if (x.to >= hi) return ''; const L = new Set(K.filter((k) => k.from >= lo && k.to < hi).map((k) => k.label)); return L.size === 1 ? [...L][0] : '';
+}

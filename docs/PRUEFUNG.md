@@ -1,4 +1,4 @@
-# Prüfstand Version 0.61.0 (02.01.2027)
+# Prüfstand Version 0.62.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.62.0
+
+- ⋯ am Übeabschnitt öffnet direkt alle Angaben: Takte, Satz, Tempo mit − und +, Zieltempo, Übeschwerpunkt. Änderungen sind sofort gespeichert, mit Rückgängig. Seltenes unter „Weiteres“ (`tests/e2e/satz.mjs`, vier Größen).
+- Satz zuordnen: „+ Satz“ in der Liste, Auswahlfeld im Fenster, Spalte in der Tabelle, „Neuer Satz“. Ein Vorschlag erscheint nur, wenn er eindeutig ist (`tests/unit/saetze.test.mjs`).
+- „Name des Stücks ändern“ steht nur noch beim Stück, nicht mehr beim Abschnitt.
 
 ## Neu in 0.61.0
 

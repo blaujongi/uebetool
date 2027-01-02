@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { arrangeWork, readSatz, satzText } from '../../app/js/core/saetze.js'; import { parse } from '../fixtures/pieces.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { arrangeWork, guessSatz, readSatz, satzText } from '../../app/js/core/saetze.js'; import { parse } from '../fixtures/pieces.mjs';
 test('Satznummern lesen', () => { const r = (t) => { const x = readSatz(t); return x && satzText(x); }; assert.deepEqual(['3 Tuileries', '3. Tuileries', 'III. Largo', '2. Satz', 'Satz 2', 'Nr. 4', '7. Limoge. Le marché'].map(r), ['3. Tuileries', '3. Tuileries', '3. Largo', '2. Satz', '2. Satz', 'Nr. 4', '7. Limoge. Le marché']); for (const t of ['Takt 14 - 15', '8 Takte', '16tel üben', '3/4-Takt', 'Lauf', '12', 'In der Mitte']) assert.equal(r(t), null, t); });
 test('Werk nach Sätzen ordnen, nichts ändern', () => {
   const P = (sub, secs, n = 1) => { const s = parse(Array(20).fill('C4:1').join(' | ')); s.title = 'Bilder'; s.subtitle = sub; s.firstNumber = n; return { id: sub || 'ganz', score: s, sections: secs.map(([name, from, to, x], i) => ({ id: 's' + i, name, from, to, ...x })) }; };
@@ -10,3 +10,4 @@ test('Werk nach Sätzen ordnen, nichts ändern', () => {
   const E = P('1. Gnomus', [['3. Tuileries', 2, 3], ['Lauf', 5, 6]]); assert.deepEqual(arrangeWork([E, P('2. Burg', [])]).saetze.map((x) => [x.nr, x.teile.length, x.stellen.length]), [[1, 1, 0], [2, 1, 0], [3, 0, 1]]);
   assert.deepEqual(arrangeWork([P('2. Satz', [['Lauf', 1, 2]])]).saetze, []);
 });
+test('Satz nur vorschlagen, wenn er eindeutig ist', () => { const K = [{ from: 4, to: 6, label: '6. Goldberg' }, { from: 10, to: 12, label: '7. Limoge' }, { from: 20, to: 22, label: '7. Limoge' }, { from: 40, to: 44, label: '9. Die Hütte' }]; const g = (from, to, ...r) => guessSatz(K, { from, to }, ...r); assert.deepEqual([g(15, 16), g(8, 9), g(50, 52), g(50, 52, [0, 30, 60], 90), g(50, 65, [0, 30, 60], 90), g(70, 71, [0, 30, 60], 90)], ['7. Limoge', '', '', '9. Die Hütte', '', '']); });

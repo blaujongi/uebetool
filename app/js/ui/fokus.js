@@ -17,7 +17,8 @@ const UNITS = [[1, 'Viertel'], [2, 'Halbe'], [1.5, 'punktierte Viertel'], [0.5, 
 export function tempoField(o, ziel = false) {
   const t = { v: o.tempo?.v || '', q: o.tempo?.q || 1, ziel: o.tempo?.ziel || '' }; const list = UNITS.some(([q]) => q === t.q) ? UNITS : [[t.q, 'Schläge'], ...UNITS]; const put = () => { const ok = (x) => x >= 5 && x <= 400; o.tempo = ok(+t.v) ? { v: Math.round(+t.v), q: +t.q, ziel: ok(+t.ziel) ? Math.round(+t.ziel) : null } : null; };
   const num = (k, l) => h('input', { type: 'text', inputMode: 'numeric', maxLength: 3, autocomplete: 'off', value: t[k], 'aria-label': l, placeholder: k === 'v' ? '120' : 'Ziel', onfocus: (e) => e.target.select(), oninput: (e) => { t[k] = e.target.value.replace(/\D/g, ''); put(); } }); const unit = h('select', { 'aria-label': 'Notenwert', onchange: (e) => { t.q = +e.target.value; put(); } }, list.map(([q, n]) => h('option', { value: q, selected: q === t.q }, n))); const v = num('v', 'Tempo'); const z = ziel ? num('ziel', 'Zieltempo (freiwillig)') : null;
-  return Object.assign(h('div.tempofeld', unit, h('span', '='), v, z ? [h('span.small', 'Ziel'), z] : null), { set: (x) => { t.v = x.v; if (x.q) t.q = x.q; v.value = x.v; unit.value = String(t.q); put(); } });
+  const step = (d) => { const x = Math.round(+t.v) || 0; t.v = Math.min(400, Math.max(5, x ? x + d : 60)); v.value = t.v; put(); }; const knopf = (d, z, l) => (ziel ? h('button.tempostufe', { type: 'button', 'aria-label': l, onclick: () => step(d) }, z) : null);
+  return Object.assign(h('div.tempofeld', unit, h('span', '='), ziel ? h('span.zusammen', knopf(-2, '−', 'Tempo 2 langsamer'), v, knopf(2, '+', 'Tempo 2 schneller')) : v, z ? h('span.zusammen', h('span.small', 'Ziel'), z) : null), { set: (x) => { t.v = x.v; if (x.q) t.q = x.q; v.value = x.v; unit.value = String(t.q); put(); } });
 }
 /** Tempo eines Abschnitts mit Notenwert eintippen. Liefert true, wenn gesetzt */
 export async function askTempo(piece, s) {

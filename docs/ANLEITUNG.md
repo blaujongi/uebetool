@@ -78,7 +78,7 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 
 ## Übeabschnitt ändern, erweitern, zusammenführen
 
-1. **Direkt ändern:** beim Abschnitt auf **⋯**, dann **Anfang und Ende ändern**. Die Noten öffnen sich mit zwei blauen Griffen. Griff ziehen, auch mitten in den Takt. Oder antippen und einkreisen, was dazukommen soll. Mit den Pfeilen neben **Anfang** und **Ende** geht es Note für Note. Dann **Übernehmen**.
+1. **Direkt ändern:** beim Abschnitt auf **⋯**, dann **In den Noten ändern**. Die Noten öffnen sich mit zwei blauen Griffen. Griff ziehen, auch mitten in den Takt. Oder antippen und einkreisen, was dazukommen soll. Mit den Pfeilen neben **Anfang** und **Ende** geht es Note für Note. Dann **Übernehmen**.
 2. **Beim Speichern:** Schließt deine Auswahl an einen Abschnitt an oder überlappt ihn, wirst du gefragt: **Takt 66–68 erweitern** oder **Neuer Abschnitt**.
 3. **Zwei Abschnitte verbinden:** beim Abschnitt auf **⋯**, dann **Mit Takt … zusammenführen**. Der Knopf steht dort, wenn sie aneinander anschließen.
 4. Tempo, Übeschwerpunkt und Verlauf bleiben. **Rückgängig** steht danach kurz unten.
@@ -88,7 +88,7 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 1. **Übeschwerpunkt beim Üben:** neben „Du übst“ auf **+ Übeschwerpunkt**. Rhythmus, Tempo, Intonation, Artikulation, Läufe, Dynamik antippen, auch mehrere, oder frei schreiben und sagen. **Fertig**, mehr ist nicht nötig. Eigene, zuletzt benutzte Schwerpunkte stehen vorn.
 2. Ist die Auswahl noch kein Übeabschnitt, speichert die App sie mit dem Schwerpunkt als Übeabschnitt.
 3. **Tempo in der Liste:** beim Abschnitt auf **+ Tempo** oder die Tempozahl. Notenwert wählen (Viertel, Halbe, punktierte Viertel), Zahl eintippen oder sagen.
-4. **Abschnitt bearbeiten** (beim Abschnitt auf **⋯**): Takte, Übeschwerpunkt, Tempo wie **Viertel = 120**, Zieltempo und Name in einem Fenster. Das Zieltempo gilt für **Tempo** und **Festigen**.
+4. **⋯** beim Abschnitt: Takte, Satz, Tempo wie **Viertel = 120** mit **−** und **+**, Zieltempo und Übeschwerpunkt in einem Fenster. Alles ist gleich gespeichert. Das Zieltempo gilt für **Tempo** und **Festigen**.
 5. **Diktieren:** Mikrofon neben dem Feld. Ein Satz genügt: „Takt 287 bis 288, Rhythmus, Viertel gleich 80“ oder „Takt 4, Zählzeit 2 bis Takt 6, Zählzeit 3“. Das Verstandene steht vor dem Speichern da.
 6. **Beim Üben:** Mikrofon neben **Takte wählen**. Auf kleinen Handys: **Takte wählen**, **Eintippen**, Mikrofon.
 
@@ -97,7 +97,7 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 1. Trägt ein Abschnitt oder Untertitel eine Nummer („3. Tuileries“), steht er unter **Stücke** von selbst im passenden Satz. „3 Tuileries“ und „3. Tuileries“ sind derselbe Satz.
 2. Auf den Satz tippen klappt ihn auf oder zu. Der zuletzt geübte ist offen.
 3. Hat ein Stück Abschnitte aus mehreren Sätzen, heißt es **Ganzes Stück**, und jeder Abschnitt steht bei seinem Satz.
-4. Passt etwas nicht: **⋯**, **In einen Satz einsortieren**, Satz wählen oder einen neuen eintragen.
+4. Abschnitte ohne Satz haben **+ Satz**. Später ändern: **⋯**, Feld **Satz**, auch **Neuer Satz …**. Viele auf einmal: **Tabelle**.
 5. Unter **Hinzufügen** stehen Abschnitt, Foto dazu, Galerie und PDF, Übeschwerpunkt und Teile.
 
 ## Gedruckte Taktzahlen eintragen
@@ -112,9 +112,9 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 
 ## Alle Angaben eines Abschnitts ändern
 
-1. Beim Üben auf **Takt … Ändern** tippen (am Handy auf die Taktangabe mit dem Stift). In der Stückeliste: **⋯**, **Abschnitt bearbeiten**.
+1. Beim Üben auf **Takt … Ändern** tippen (am Handy auf die Taktangabe mit dem Stift). In der Stückeliste: **⋯**. Tempo, Satz und Übeschwerpunkt lassen sich dort auch direkt antippen, am Handy Übeschwerpunkt über **⋯**.
 2. Takte, Übeschwerpunkt, Tempo und Zieltempo, Name, Projekt ändern oder den Abschnitt archivieren.
-3. **Speichern**. **Rückgängig** nimmt es zurück.
+3. Jede Änderung ist gleich gespeichert. **Fertig** schließt, **Rückgängig** nimmt alles zurück. Seltenes steht unter **Weiteres**: eigener Name, Projekt, Übeplan, Archiv, Löschen.
 4. Das Tempo beim Üben und im Abschnitt ist dasselbe. Steht bei einem älteren Abschnitt ein anderes Tempo, erscheint „Dieses Tempo merken“.
 
 ## Wiederholungsstriche am Notenhals
@@ -673,13 +673,14 @@ Zeilen und Seiten zählen wie auf dem Foto. Abschnitt A, B, C beginnt jeweils na
 
 **Namen verbessern (Tippfehler):**
 
-1. **Stücke**: am Abschnitt auf **⋯** tippen.
-2. **Name des Stücks ändern**, verbessern, **Übernehmen**. Der neue Name gilt für das Stück und alle seine Abschnitte. Am Stück selbst: **⋯ → Name und Komponist**.
+1. **Stücke**: beim Stück **⋯ → Name und Komponist**, oder im Stück oben den Titel antippen.
+2. Verbessern, **Übernehmen**. Der neue Name gilt für das Stück und alle seine Abschnitte.
+3. Name eines Abschnitts: beim Abschnitt **⋯ → Weiteres → Eigener Name**.
 
 **Löschen:**
 
 1. **Stücke**: am Abschnitt auf **⋯** tippen oder den Abschnitt lange drücken (PC: Rechtsklick).
-2. **Abschnitt löschen**. Das Stück und die Noten bleiben erhalten.
+2. **Weiteres**, **Abschnitt löschen**. Das Stück und die Noten bleiben erhalten.
 3. Vertippt? **Rückgängig** steht neun Sekunden lang unten.
 
 ## Android-Tablet

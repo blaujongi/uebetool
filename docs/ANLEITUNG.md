@@ -21,7 +21,7 @@ Oben rechts schaltest du um, in einem Stück über **⋮**. **Einfach** ist vore
 1. Neue Versionen kommen **von selbst**. Öffne das Übetool mit Internet und warte einige Sekunden. Eine kurze Meldung nennt danach die neue Version.
 2. Während du übst, das Metronom läuft oder du etwas bearbeitest, wird nicht gewechselt. Dann startet die neue Version beim nächsten Öffnen.
 3. Deine Stücke, Übeabschnitte und Einstellungen bleiben erhalten.
-4. **☰** oben links (in einem Stück **⋮** oben rechts, dort auch Stimmgerät und Metronom) öffnet das Menü mit Versionsnummer, **Nach Updates suchen** und **Sicherung speichern**. Ein gelber Punkt heißt: Eine neue Version liegt bereit.
+4. **☰** oben links (in einem Stück **⋮** oben rechts, dort auch Stimmgerät und Metronom) öffnet das Menü: ganz oben **Startseite**, darunter Versionsnummer, **Nach Updates suchen** und **Sicherung speichern**. Ein gelber Punkt heißt: Eine neue Version liegt bereit.
 
 ## Namen der Übestücke
 
@@ -347,7 +347,7 @@ Zuerst die Übeart antippen, dann **Start**. Vom Reiter **Noten** aus führen di
 
 - **Einstellungen** sind zugeklappt. Die eine Zeile nennt, was gerade gewählt ist. Antippen klappt alles auf, nochmal antippen wieder zu.
 - **Zeichnen** neben **Takte wählen**: direkt beim Üben in die Noten schreiben. Es sind dieselben Eintragungen wie unter **Noten**. Beim Spielen bleiben sie sichtbar, das Werkzeug verschwindet.
-- **von** und **Ziel** antippen: Tempo eingeben. Bei **Sprünge** ist der Start 80 % des Ziels, abgerundet auf 5.
+- Die umrandeten Felder **Anfangstempo**, **Endtempo** und **Zeit** über **Start** stellst du ein: antippen und eingeben. Liegt das Endtempo unter dem Anfangstempo, steht das in Rot da, **Tauschen** dreht beide um. Bei **Sprünge** ist das Anfangstempo zuerst 80 % des Endtempos, abgerundet auf 5.
 - Zeile mit dem Stift antippen: Sprünge, Erfolge je Stufe, Genauigkeit und **Tempofolge selbst eintippen**, zum Beispiel `50 70 55 75 60 80`.
 - **Mit Mikrofon**: Das Übetool bewertet, nur geschaffte Durchläufe zählen. Antippen schaltet auf **Ohne Mikrofon**: Jeder Durchlauf zählt.
 - Ohne Mikrofon springt der Knopf oben, zum Beispiel **→ 70**, nach dem laufenden Durchlauf zum nächsten Tempo. Das letzte Tempo läuft, bis du stoppst.

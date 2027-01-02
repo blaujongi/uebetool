@@ -1,4 +1,4 @@
-# Prüfstand Version 0.69.1 (02.01.2027)
+# Prüfstand Version 0.71.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.71.0
+
+- Anfangstempo, Endtempo, Zeit und Sprünge sind deutliche Eingabefelder, im Metronom und beim Üben eines Stücks. Beim Üben steht die Zeit jetzt immer dabei.
+- Liegt das Endtempo unter dem Anfangstempo, steht das in Rot da, **Tauschen** berichtigt es.
+- **Startseite** steht ganz oben im Menü ☰. Test: `tests/e2e/tempofelder.mjs`, fünf Größen, beide Modi.
 
 ## Neu in 0.69.1
 

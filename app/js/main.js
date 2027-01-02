@@ -1,4 +1,4 @@
-import './install.js'; import { h, fill, icon, toast, setExpert, isExpert } from './ui/dom.js'; import { persist, setting } from './store.js'; import { A } from './audio/engine.js'; import { renamePieces } from './data.js'; import { initOffline, startFresh, sayUpdated } from './offline.js';
+import './install.js'; import { h, fill, icon, toast, setExpert, isExpert, unzoom } from './ui/dom.js'; import { persist, setting } from './store.js'; import { A } from './audio/engine.js'; import { renamePieces } from './data.js'; import { initOffline, startFresh, sayUpdated } from './offline.js';
 const NAV = [['', 'Start', 'home', 'start'], ['stuecke', 'Stücke', 'book', 'stuecke'], ['metronom', 'Metronom', 'metro', 'metronom'], ['stimmen', 'Stimmgerät', 'fork', 'stimmen'], ['instrumente', 'Instrumente', 'horn', 'instrumente'], ['mehr', 'Mehr', 'more', 'mehr']];
 /** Im einfachen Modus nur die Wege, die man beim Üben braucht; alles andere steht unter „Mehr“ */
 const EASY = [NAV[0], ['heute', 'Heute', 'star', 'heute'], NAV[1], ['stimmen', 'Stimmen', 'fork', 'stimmen'], NAV[2], NAV[5]];
@@ -14,7 +14,7 @@ function drawNav(path) {
 async function route() {
   const path = location.hash.replace(/^#\/?/, '').split('?')[0]; const my = ++token; document.body.classList.remove('full'); try { await leave?.(); } catch (e) { console.error(e); } leave = null;
   // Wohin der Zurück-Pfeil im Stück führt: die Seite, von der aus es geöffnet wurde
-  if (/^stueck\//.test(path) && route.last !== undefined && !/^stueck\//.test(route.last)) sessionStorage.setItem('woher', route.last === 'geteilt' ? 'stuecke' : route.last); route.last = path; drawNav(path);
+  if (/^stueck\//.test(path) && route.last !== undefined && !/^stueck\//.test(route.last)) sessionStorage.setItem('woher', route.last === 'geteilt' ? 'stuecke' : route.last); route.last = path; drawNav(path); unzoom();
   for (const [re, load] of routes) { const m = re.exec(path); if (!m) continue; try { const mod = await load(); if (my !== token) return; const host = h('div', { style: 'display:contents' }); fill(view, host); view.scrollTop = 0; /* eigenes Feld je Seite: Wird beim Laden schon weitergetippt, erscheint nichts doppelt */ const off = await mod.mount(host, ...m.slice(1)); if (my !== token) { off?.(); return; } leave = off || null; } catch (e) { console.error(e); fill(view, h('div.page', h('h1', 'Das hat nicht geklappt'), h('p', String(e.message || e)), h('a.btn', { href: '#/' }, 'Zum Start'))); } return; }
   location.hash = '#/';
 }

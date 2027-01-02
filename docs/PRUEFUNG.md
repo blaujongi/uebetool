@@ -696,3 +696,10 @@ Geprüft im Testbrowser auf 384×763, 360×640, 763×336, 1096×1752 und 1560×7
 ## Abgleich: Erinnerung und beste Fassung (0.67.0)
 
 - `tests/unit/fassung.test.mjs`, `tests/e2e/fassungen.mjs`: drei Stücke auf beiden Geräten getrennt angelegt, Wahl am Tablet gilt über dieselbe Verbindung auch am Handy, Übeplan und Abschnitte ziehen mit, Erinnerung, Ignorieren, doppelte Änderung, „Später“. **Ungeprüft: zwei echte Geräte in einem echten WLAN.**
+
+## Abgleich: Verbindung und Führung (0.70.0)
+
+- Anlass: Am 02.01.2027 kam zwischen Michaels Tablet und Handy keine Verbindung zustande, selbes WLAN, ohne VPN. **Ursache nicht bewiesen.** Möglich: Ab Android 17 braucht Chrome eine eigene Erlaubnis für Geräte im Heimnetz.
+- Zwei getrennte Netzwerkumgebungen auf einem Rechner (192.168.178.20 und .21): Verbindung steht, auch wenn die Antwort erst nach 40 Sekunden gelesen wird, und auch ohne Kamerafreigabe.
+- `tests/e2e/abgleich.mjs`: nächster Schritt für beide Geräte, falscher und alter Code, Antwort per QR-Scanner im selben und in einem zweiten Fenster, Fehlerseite, vergrößerte Ansicht. `tests/unit/abgleich.test.mjs`: WLAN-Adresse zuerst, Mobilfunk raus.
+- **Ungeprüft: echte Geräte, Android 17, das Erlaubnisfenster von Chrome auf Android.**

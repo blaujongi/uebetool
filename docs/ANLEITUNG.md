@@ -525,10 +525,19 @@ Bringt zwei Geräte auf denselben Stand: Stücke, Abschnitte, Anmerkungen, Aufna
 
 1. Beide Geräte: Übetool öffnen und auf dieselbe Version bringen (Menü ☰ → **Nach Updates suchen**).
 2. Beide Geräte: Startseite → **Abgleich**.
+   Ab jetzt steht auf beiden Geräten der nächste Schritt für beide. **Grün** ist immer, was an diesem Gerät zu tun ist, grau das andere Gerät. Fragt Chrome nach Geräten im lokalen Netzwerk: **Zulassen**.
 3. **Tablet:** **Code zeigen** antippen, Kamera erlauben. Ein QR-Code erscheint.
 4. **Handy:** **Code scannen** antippen, Kamera erlauben, den Code des Tablets ins Bild nehmen. Danach zeigt das Handy selbst einen Code.
 5. **Tablet:** **Weiter: Antwort scannen** antippen und den Code des Handys ins Bild nehmen.
 6. Beide Geräte offen lassen, bis **Abgleich fertig** erscheint. Bei vielen Fotos und Aufnahmen dauert das erste Mal länger, danach wird nur Neues übertragen.
+
+### Die Geräte finden sich nicht
+
+1. Die Fehlerseite nennt für jedes Gerät, was zu prüfen ist, **Noch einmal** startet neu.
+2. Beide im selben WLAN, kein Gastnetz. VPN aus, auch Werbeblocker laufen oft als VPN.
+3. Ab Android 17: Einstellungen → Apps → Chrome → Berechtigungen → **Geräte in der Nähe** (oder **Lokales Netzwerk**) → **Zulassen**.
+4. Klappt es weiter nicht: **Mit Datei abgleichen**. Die Zeile ganz unten hilft bei der Fehlersuche, ein Bildschirmfoto davon genügt.
+5. Codes am besten im Übetool scannen. Mit dem QR-Scanner des Geräts geht es auch, er kann das Übetool aber in einem anderen Browser ohne deine Stücke öffnen.
 
 ### PC
 

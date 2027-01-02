@@ -53,11 +53,24 @@ export function plan(h, t, anc = []) {
 /* ---------- Kurzer Code für die direkte Verbindung ---------- */
 const hex = (s) => s.replace(/:/g, '').toLowerCase();
 /** Aus der Beschreibung der Verbindung nur das Nötige: Kennung, Schlüssel, Fingerabdruck, Adressen im eigenen Netz */
-export function packSdp(kind, sdp) { const g = (r) => r.exec(sdp)?.[1] || ''; const c = [...sdp.matchAll(/^a=candidate:\S+ 1 udp \S+ (\S+) (\d+) typ host/gim)].map((m) => `${m[1].replace(/\.local$/, '~')}*${m[2]}`).filter((x) => !/^(127\.|::1|\[?fe80)/i.test(x)); return [kind, g(/a=ice-ufrag:(\S+)/), g(/a=ice-pwd:(\S+)/), hex(g(/a=fingerprint:sha-256 (\S+)/i)), [...new Set(c)].slice(0, 4).join('!')].map(encodeURIComponent).join('_u_'); }
+/** Adressen im Heimnetz zuerst: Bei Handys stehen sonst Mobilfunk oder VPN vorn, und die WLAN-Adresse fällt aus dem Code */
+const rank = (ip) => (/^192\.168\./.test(ip) ? 0 : /^(10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip) ? 1 : /\.local$/.test(ip) ? 2 : /:/.test(ip) ? 3 : 4);
+/** zu: { an, name, os } – Kennung der Einladung, auf die geantwortet wird, Name und Android-Fassung dieses Geräts */
+export function packSdp(kind, sdp, zu) {
+  const g = (r) => r.exec(sdp)?.[1] || ''; const all = [...sdp.matchAll(/^a=candidate:\S+ 1 udp \S+ (\S+) (\d+) typ host(.*)/gim)].map((m) => ({ ip: m[1], port: m[2], cost: +(/network-cost (\d+)/.exec(m[3])?.[1] || 0) })).filter((x) => !/^(127\.|::1|\[?fe80)/i.test(x.ip));
+  // Mobilfunk (Kosten ab 240) hilft im WLAN nie
+  const near = all.filter((x) => x.cost < 240); const c = (near.length ? near : all).sort((a, b) => rank(a.ip) - rank(b.ip) || a.cost - b.cost).map((x) => `${x.ip.replace(/\.local$/, '~')}*${x.port}`);
+  return [kind, g(/a=ice-ufrag:(\S+)/), g(/a=ice-pwd:(\S+)/), hex(g(/a=fingerprint:sha-256 (\S+)/i)), [...new Set(c)].slice(0, 5).join('!'), ...(zu ? [`${zu.an || ''}!${String(zu.name || '').replace(/!/g, '').slice(0, 20)}!${zu.os || ''}`] : [])].map(encodeURIComponent).join('_u_');
+}
 export function unpackSdp(code) {
-  const l = String(code).trim().replace(/^.*#\/abgleich\//s, '').split('_u_').map((x) => { try { return decodeURIComponent(x); } catch { return ''; } }); const [kind, ufrag, pwd, fp, cand] = l; const okc = (x) => /^[\w.:~-]+\*\d+$/.test(x); if (l.length !== 5 || !/^[ab]$/.test(kind) || !/^[\w+/]{4,64}$/.test(ufrag) || !/^[\w+/]{20,128}$/.test(pwd) || !/^[0-9a-f]{64}$/.test(fp) || !cand || !cand.split('!').every(okc)) return null;
+  const l = String(code).trim().replace(/^.*#\/abgleich\//s, '').split('_u_').map((x) => { try { return decodeURIComponent(x); } catch { return ''; } }); const [kind, ufrag, pwd, fp, cand, zu = ''] = l; const okc = (x) => /^[\w.:~-]+\*\d+$/.test(x); if (l.length < 5 || l.length > 6 || !/^[ab]$/.test(kind) || !/^[\w+/]{4,64}$/.test(ufrag) || !/^[\w+/]{20,128}$/.test(pwd) || !/^[0-9a-f]{64}$/.test(fp) || !cand || !cand.split('!').every(okc)) return null;
   const lines = ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0', 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0', ...cand.split('!').map((x, i) => { const [ip, port] = x.split('*'); return `a=candidate:${i + 1} 1 udp ${2122260223 - i} ${ip.replace(/~$/, '.local')} ${port} typ host`; }), `a=ice-ufrag:${ufrag}`, `a=ice-pwd:${pwd}`, `a=fingerprint:sha-256 ${fp.match(/../g).join(':').toUpperCase()}`, `a=setup:${kind === 'a' ? 'actpass' : 'active'}`, 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144'];
-  return { type: kind === 'a' ? 'offer' : 'answer', sdp: lines.join('\r\n') + '\r\n' };
+  return { type: kind === 'a' ? 'offer' : 'answer', sdp: lines.join('\r\n') + '\r\n', id: ufrag, ips: cand.split('!').map((x) => x.split('*')[0]), an: zu.split('!')[0], name: (zu.split('!')[1] || '').slice(0, 20), os: +zu.split('!')[2] || 0, lang: l.length === 6 };
+}
+/** Liegen zwei Geräte im selben Netz? null: nicht zu erkennen. Nur ein Hinweis für die Fehlermeldung, versucht wird es immer. */
+export function sameNet(a, b) {
+  const net = (ip) => (/~$/.test(ip) ? null : /^\d+(\.\d+){3}$/.test(ip) ? ip.split('.').slice(0, 3).join('.') : ip.includes('::') && ip.split('::')[0].split(':').length < 4 ? null : ip.toLowerCase().split(':').slice(0, 4).join(':')); const A = a.map(net); const B = b.map(net);
+  if (A.some((x) => x && B.includes(x))) return true; return A.includes(null) || B.includes(null) || !A.length || !B.length ? null : false;
 }
 
 /* ---------- Was ist seit dem letzten Abgleich nur hier? ---------- */

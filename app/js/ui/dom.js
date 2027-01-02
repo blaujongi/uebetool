@@ -94,3 +94,5 @@ export function modeSwitch() { const e = h('div.seg.mode', { role: 'group', 'ari
 /** Große Auswahlkachel mit Bild und Beschriftung */
 export const tile = (label, pic, on, act, o = {}) => h('button.tile' + (on ? '.on' : ''), { 'aria-pressed': String(!!on), onclick: act, title: o.title || label }, pic, h('span', label));
 export const group = (ic, title, ...kids) => h('section.card.group', h('h2', h('span.gi', icon(ic)), title), ...kids);
+/** Mit zwei Fingern vergrößerte Seite wieder einpassen, sonst bleiben Kopfzeile und Leiste beim nächsten Bild angeschnitten */
+export function unzoom() { if (!(globalThis.visualViewport?.scale > 1.01)) return; const m = document.querySelector('meta[name=viewport]'); const c = m.content; if (/maximum-scale/.test(c)) return; m.content = c + ', maximum-scale=1'; setTimeout(() => { m.content = c; }, 400); }

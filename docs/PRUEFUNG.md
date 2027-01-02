@@ -1,4 +1,4 @@
-# Prüfstand Version 0.62.0 (02.01.2027)
+# Prüfstand Version 0.63.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.63.0
+
+- „Aufräumen“ in der Stückeliste findet doppelte Fassungen und einzelne Fotos, die schon im ganzen Stück stecken. Verglichen werden die Noten, nicht nur die Taktzahlen. Übeabschnitte und Projekte ziehen mit um, das Überzählige kommt ins Archiv, alles mit Rückgängig (`tests/unit/aufraeumen.test.mjs`, `tests/e2e/aufraeumen.mjs`, vier Größen). Stiftnotizen und Aufnahmen bleiben beim archivierten Foto.
+- Projektseite zeigt jedes Werk einmal, Teile zum Aufklappen. „Stücke hinzufügen“ mit mehreren auf einmal, ohne Archiviertes und schon Enthaltenes.
+- „Projekte und Auftritte“ ist eingeklappt, Hinweise in der Liste sind ruhiger, „Zählung prüfen“ steht am Stück mit mehreren Fotos.
 
 ## Neu in 0.62.0
 

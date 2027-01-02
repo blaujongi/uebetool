@@ -31,7 +31,7 @@ function put(piece, chunk, ids, frei = null, teil = true) {
 }
 /** fresh: gelesene Seiten mit eingetragenen Taktzahlen, ids: ihre Bilder. teil: Jede Seite bleibt ein eigener Teil, sonst geht es nahtlos weiter. Liefert die Kennungen der neuen Takte. */
 export function insertPages(piece, fresh, ids, { teil = true } = {}) {
-  renumber(piece.score); delete fresh.measures[0].pickup; renumber(fresh); const S = starts(fresh.measures); const each = S.length === ids.length; const out = []; const chunks = [];
+  renumber(piece.score); delete piece.score.gezaehlt; delete fresh.measures[0].pickup; renumber(fresh); const S = starts(fresh.measures); const each = S.length === ids.length; const out = []; const chunks = [];
   (each ? S : [0]).forEach((a, k) => chunks.push([a, (each && S[k + 1]) || fresh.measures.length, k]));
   const parts = chunks.map(([a, b, k]) => { const c = clone(cut(fresh, a, b)); c.parts.forEach((p) => p.m.forEach((m) => m.v.forEach((v) => v.ev.forEach((e) => { if (e.img && each) e.img[0] -= k; })))); return [c, each ? [ids[k]] : ids, a && !fresh.measures[a].no ? fresh.measures[a - 1].id : null]; }); for (const [c, l, f] of parts) out.push(...put(piece, c, l, f, teil));
   if (fresh.lost?.length) piece.score.lost = [...(piece.score.lost || []), ...fresh.lost.filter((x) => out.includes(x.m))]; return out;

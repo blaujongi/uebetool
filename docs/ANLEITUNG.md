@@ -155,13 +155,21 @@ Ein Foto, das du im Übetool aufnimmst, liegt nur im Übetool und nicht in der G
 3. Ignorieren blendet aus, es bestätigt nicht. **Ignorierte wieder zeigen** holt alles zurück.
 4. Legst du später einen Übeabschnitt über ignorierte Stellen außerhalb, erscheinen sie dort wieder.
 
+## Aufräumen
+
+1. Unter **Stücke** steht unter der Liste **Aufräumen**, wenn es Vorschläge gibt. Jederzeit auch beim Stück unter **⋯**, **Doppeltes finden**.
+2. **Gibt es doppelt:** Fassung wählen, die bleiben soll, bei Bedarf **Noten vergleichen**, dann **Zusammenlegen**.
+3. **Steckt schon im ganzen Stück:** **Ins ganze Stück übernehmen**. Die Übeabschnitte stehen danach dort an denselben Noten.
+4. **Zählung prüfen** vergleicht die Zählung mit den gedruckten Taktzahlen.
+5. **So lassen** blendet einen Vorschlag dauerhaft aus. Gelöscht wird nichts: Das Überzählige liegt unter **Archivierte Stücke**, **Rückgängig** steht oben im Fenster.
+
 ## Projekte und Auftritte
 
 1. **Stück zuordnen:** unter **Stücke** beim Stück auf **⋯**, dann **Projekt oder Auftritt**. Vorhandene antippen, mehrere sind möglich, oder **Neues Projekt oder neuer Auftritt** mit Name und freiwilligem Datum.
 2. **Beim Einlesen:** im Fenster „Erkanntes prüfen“ das Feld **Projekt oder Auftritt** ausfüllen (freiwillig).
-3. **Filtern:** Oben über der Liste steht je Projekt ein Knopf. **Alle** zeigt wieder alles.
-4. **Reihenfolge, Name, Datum:** Projekt unter **Projekte und Auftritte** antippen. Frühere Konzertprogramme stehen hier unverändert.
-5. **Nach dem Auftritt:** Kästchen neben dem Projekt antippen und wählen, ob nur das Projekt oder auch seine Stücke ins Archiv gehen. **Zurückholen** unter „Archivierte Projekte“.
+3. **Filtern:** Oben über der Liste steht je Projekt ein Knopf. **Projekt öffnen** darunter führt zur Projektseite, **Alle** zeigt wieder alles.
+4. **Stücke hinzufügen, Reihenfolge, Name, Datum:** auf der Projektseite. **Stücke hinzufügen** nimmt mehrere auf einmal, das Kreuz nimmt ein Werk nur aus dem Projekt. Alle Projekte stehen unten unter **Projekte und Auftritte** (aufklappen). Frühere Konzertprogramme stehen hier unverändert.
+5. **Nach dem Auftritt:** unten **Projekte und Auftritte** aufklappen, Kästchen neben dem Projekt antippen und wählen, ob nur das Projekt oder auch seine Stücke ins Archiv gehen. **Zurückholen** unter „Archivierte Projekte“.
 
 ## Mehrere Fotos in einem Stück: Teile
 

@@ -1,0 +1,14 @@
+// Ausschnitt eines Fotos vergrößern und das Papier überall gleich weiß machen: Graues Papier, Schatten und schwaches Licht stören sonst das Lesen kleiner Zahlen
+/** Helligkeit 0 bis 255 je Bildpunkt, Papier = 255. k: Vergrößerung, u: Abstand zweier Notenlinien. Liefert { L, W, H } */
+export function paperWhite(bmp, x, y, w, h, k, u) {
+  const c = document.createElement('canvas'); const W = (c.width = Math.max(1, Math.round(w * k))); const H = (c.height = Math.max(1, Math.round(h * k))); const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, x, y, w, h, 0, 0, W, H); const a = g.getImageData(0, 0, W, H).data; const L = new Uint8Array(W * H); for (let i = 0; i < L.length; i++) L[i] = (a[i * 4] * 77 + a[i * 4 + 1] * 151 + a[i * 4 + 2] * 28) >> 8; return { L: even(L, W, H, 2.5 * u * k), W, H };
+}
+/** Hintergrund in Kacheln der Größe s schätzen (helles Viertel) und herausrechnen */
+export function even(L, W, H, s) {
+  const nx = Math.max(1, Math.round(W / s)); const ny = Math.max(1, Math.round(H / s)); const B = new Float32Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = new Uint32Array(256); let n = 0; for (let y = Math.floor((j * H) / ny); y < ((j + 1) * H) / ny; y++) for (let x = Math.floor((i * W) / nx); x < ((i + 1) * W) / nx; x++) { q[L[y * W + x]]++; n++; } let m = 0; let v = 255; for (; v > 0; v--) { m += q[v]; if (m > n * 0.25) break; } B[j * nx + i] = Math.max(40, v); }
+  const O = new Uint8Array(W * H); for (let y = 0; y < H; y++) { const fy = Math.min(ny - 1, Math.max(0, ((y + 0.5) * ny) / H - 0.5)); const j = Math.min(ny - 1, Math.floor(fy)); const j2 = Math.min(ny - 1, j + 1); const ty = fy - j; for (let x = 0; x < W; x++) { const fx = Math.min(nx - 1, Math.max(0, ((x + 0.5) * nx) / W - 0.5)); const i = Math.floor(fx); const i2 = Math.min(nx - 1, i + 1); const tx = fx - i; const b = (B[j * nx + i] * (1 - tx) + B[j * nx + i2] * tx) * (1 - ty) + (B[j2 * nx + i] * (1 - tx) + B[j2 * nx + i2] * tx) * ty; O[y * W + x] = Math.min(255, (L[y * W + x] * 255) / b); } } return O;
+}
+/** Als Bild mit weißem Rand, kräftiger im Kontrast */
+export function toCanvas(L, W, H, pad = 24) {
+  const c = document.createElement('canvas'); c.width = W + 2 * pad; c.height = H + 2 * pad; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); const d = g.createImageData(W, H); let min = 255; for (const v of L) if (v < min) min = v; const top = 222; for (let i = 0; i < L.length; i++) { const v = L[i] >= top ? 255 : Math.max(0, ((L[i] - min) / Math.max(1, top - min)) * 255); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } g.putImageData(d, pad, pad); return c;
+}

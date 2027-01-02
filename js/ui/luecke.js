@@ -1,0 +1,16 @@
+// Lücke in der Taktzählung erklären und rückwärts ab der gedruckten Zahl berichtigen, mit dem Bild der Zeile zum Vergleich
+import { h, fill } from './dom.js'; import { getBlob } from '../store.js'; import { backRows, countBack } from '../core/luecke.js';
+/** Ausschnitt des Originalfotos am Anfang einer Zeile oder null */
+export function rowPhoto(s, fotos, mi) {
+  let e = null; for (let k = mi; !e && k < Math.min(mi + 3, s.measures.length); k++) for (const p of s.parts) for (const v of p.m[k]?.v || []) e ||= v.ev.find((x) => x.img); const id = e && fotos?.[e.img[0]]; if (!id) return null; const im = h('img', { alt: 'Anfang dieser Zeile im Original' }); const box = h('div.zeilenbild', im);
+  getBlob(id).then(async (b) => { if (!b) return box.remove(); const u = URL.createObjectURL(b); im.src = u; await im.decode().catch(() => {}); const k = Math.min(1, 1500 / Math.max(1, im.naturalWidth)) * 0.8; im.style.transform = `translate(${Math.min(0, box.clientWidth * 0.5 - e.img[1] * k)}px,${box.clientHeight * 0.55 - e.img[2] * k}px) scale(${k})`; setTimeout(() => URL.revokeObjectURL(u), 1000); }); return box;
+}
+/** Zeilenanfang groß, mit der Zahl darüber. ort: [Seite, x, y, Linienabstand] der obersten Notenlinie */
+export function zahlPhoto(fotos, [page, x, y, u]) {
+  const im = h('img', { alt: 'Anfang dieser Zeile im Original' }); const box = h('div.zeilenbild', im); getBlob(fotos[page]).then(async (b) => { if (!b) return box.remove(); const a = URL.createObjectURL(b); im.src = a; await im.decode().catch(() => {}); const k = box.clientHeight / (10.5 * u); im.style.transform = `translate(${-Math.max(0, x - 2.5 * u) * k}px,${-(y - 5 * u) * k}px) scale(${k})`; setTimeout(() => URL.revokeObjectURL(a), 1000); }); return box;
+}
+/** on(): nach dem Berichtigen. Liefert null, wenn es davor keine Zeile gibt, für die das passt */
+export function gapBox(s, g, fotos, on) {
+  const R = backRows(s, g); if (!R.length) return null; const M = s.measures; let k = g.d < 0 ? R.length - 1 : Math.max(0, R.findIndex((x) => M[x.i].page)); const body = h('div'); const draw = () => { const x = R[k]; fill(body, h('p.small', { style: 'margin:6px 0' }, 'Vergleiche mit dem Blatt: Steht am Anfang dieser Zeile ', h('b', String(x.neu)), ` statt ${x.alt}?`), rowPhoto(s, fotos, x.i), h('div.row', { style: 'gap:6px;margin-top:6px' }, h('button.pri', { type: 'button', onclick: () => { countBack(s, g, x.i); on(x); } }, `Ja, ab hier ${x.neu} zählen`), k < R.length - 1 ? h('button', { type: 'button', onclick: () => { k++; draw(); } }, 'Zeile davor') : null, k ? h('button', { type: 'button', onclick: () => { k--; draw(); } }, 'Zeile danach') : null, h('button', { type: 'button', onclick: async () => { if (await (await import('./zeilen.js')).printedDialog(s, fotos, x.i)) on(x); } }, 'Andere Zahl gedruckt'))); }; draw();
+  return h('div.note.luecke', h('b', `Nach Takt ${g.vor} geht es mit ${g.nach} weiter.`), ' ', g.folge ? 'Die Abschnittszeichen laufen ohne Lücke weiter. Wahrscheinlich ist davor eine Taktzahl falsch gelesen, und es fehlt keine Musik.' : g.d > 0 ? 'Steht dazwischen „tacet“ oder eine lange Pause, ist alles richtig. Sonst fehlt eine Seite, oder davor ist eine Taktzahl falsch gelesen.' : 'Beginnt hier ein neuer Satz, ist alles richtig. Sonst ist davor eine Taktzahl falsch gelesen.', body);
+}

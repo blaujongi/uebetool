@@ -335,9 +335,9 @@ Der Lautsprecher oben rechts auf jeder Seite öffnet den Regler für das ganze �
 
 ## Bedienleiste beim Üben
 
-Zuerst die Übeart antippen, dann **Start**. Vom Reiter **Noten** aus führen die Knöpfe unten direkt dorthin.
+Drei Schritte: Übeart antippen, Tempo prüfen, **Start**. Alles andere liegt hinter **Mehr einstellen**. Vom Reiter **Noten** aus führen die Knöpfe unten direkt dorthin.
 
-| Übeart | Was geschieht | Unter „Einstellungen“ wählbar |
+| Übeart | Was geschieht | Wählbar |
 |---|---|---|
 | **Schritt für Schritt** (einfacher Modus) | Anhören, mitspielen, allein spielen | Tempo mit **−**, **+**, Zahl oder **Langsam**, **Mittel**, **Normal** |
 | **Anhören und mitspielen** | Zuhören oder mitspielen | **Melodie**, **Nur Rhythmus** oder **Nur Metronom** (auch ohne Aufklappen), Instrument oder Stimme, Wiederholen (Pfeile), **Klick**, **Vorzählen** |
@@ -347,17 +347,21 @@ Zuerst die Übeart antippen, dann **Start**. Vom Reiter **Noten** aus führen di
 
 - **Mitspielen ohne Rückmeldung:** **Anhören und mitspielen** antippen, **Melodie** wählen, dann **Start**. Das Übetool spielt vor, du spielst mit, nichts wird bewertet. Die Zeile darunter nennt, was erklingt, zum Beispiel „Es erklingt: Melodie (Klarinette in B)“.
 - Der **Übeschwerpunkt** über den Noten, zum Beispiel „Schwerpunkt: Rhythmus“, ist nur deine Notiz. Er ändert nicht, was erklingt. Ein gespeicherter Abschnitt merkt sich aber, ob zuletzt **Melodie** oder **Nur Rhythmus** gewählt war.
-- **Einstellungen** sind zugeklappt. Die eine Zeile nennt, was gerade gewählt ist. Antippen klappt alles auf, nochmal antippen wieder zu.
+- **Mehr einstellen** (einfacher Modus): Der Satz unter **Start** sagt, was geschieht. Antippen zeigt vier Gruppen: **Es erklingt**, **Klick**, **Prüfung**, **Weiteres** (Aufnehmen, Wiederholen, Zusätze). **Zuklappen** schließt sie.
+- **Expertenmodus:** Statt des Satzes stehen dort die vier Felder, jedes öffnet nur seine Einstellungen.
+- **Beim Spielen** siehst du nur Noten, Tempo, Verlauf, **Pause** und **Stopp**, im Expertenmodus dazu **−**, **+** und die Regler.
+- **Pause** hält an, ohne die Übung zu beenden. **Weiter** zählt einen Takt vor und beginnt am Anfang des angehaltenen Takts, mit demselben Tempo und derselben Restzeit. Mit eingeschalteter Prüfung gibt es nur **Stopp**.
+- **Zeitbalken** bei **Schneller werden:** nach links ziehen, dann gilt sofort das Tempo von dort und die Übung dauert entsprechend länger. Nach rechts geht es schneller voran. Das geht auch in der Pause.
 - **Zeichnen** neben **Takte wählen**: direkt beim Üben in die Noten schreiben. Es sind dieselben Eintragungen wie unter **Noten**. Beim Spielen bleiben sie sichtbar, das Werkzeug verschwindet.
 - Die umrandeten Felder **Anfangstempo**, **Endtempo** und **Zeit** über **Start** stellst du ein: antippen und eingeben. Liegt das Endtempo unter dem Anfangstempo, steht das in Rot da, **Tauschen** dreht beide um. Bei **Sprünge** ist das Anfangstempo zuerst 80 % des Endtempos, abgerundet auf 5.
 - Zeile mit dem Stift antippen: Sprünge, Erfolge je Stufe, Genauigkeit und **Tempofolge selbst eintippen**, zum Beispiel `50 70 55 75 60 80`.
-- **Prüfung aus / Prüfung an:** Der Schalter steht immer unter **Start**. Voreingestellt ist **aus**: Das Übetool spielt die Melodie mit, nichts wird bewertet, jeder Durchlauf zählt. Mit **Prüfung an** hört es über das Mikrofon zu, nur geschaffte Durchläufe zählen. Ausschalten entfernt auch alle roten Zeichen.
+- **Prüfung aus / Prüfung an:** Der Schalter steht unter **Mehr einstellen**, **Prüfung** (Experte: Feld **Prüfung**). Voreingestellt ist **aus**: Das Übetool spielt die Melodie mit, nichts wird bewertet, jeder Durchlauf zählt. Mit **Prüfung an** hört es über das Mikrofon zu, nur geschaffte Durchläufe zählen. Ausschalten entfernt auch alle roten Zeichen.
 - **Leicht, Mittel, Schwer** stehen daneben und im Ergebnis. Im Ergebnis wird derselbe Durchlauf sofort neu beurteilt. Voreingestellt ist **Leicht**: Ton und Einsatz zählen, die Tonlänge nicht.
 - **Nächste Übestelle:** Tempo, Zeit und Übeart der letzten Stelle gelten weiter. Ein Tempo, das du am Abschnitt selbst eingetragen hast, bleibt. War dort etwas anderes eingestellt, holt ein Tipp es zurück.
 - **Tempo mit Schieberegler:** Tempofeld antippen, dann schieben, **−** und **+** benutzen oder die Zahl eintippen.
 - **Immer schneller werden und gemeinsam spielen:** **Schneller werden** antippen, dann **Start**. Die Melodie läuft mit, das Tempo steigt von selbst.
-- Ohne Prüfung springt der Knopf oben, zum Beispiel **→ 70**, nach dem laufenden Durchlauf zum nächsten Tempo. Das letzte Tempo läuft, bis du stoppst.
-- Beim Spielen öffnet das Reglersymbol oben rechts die Regler. Dort steht nur, was sofort wirkt.
+- Ohne Prüfung springt der Knopf neben **Pause**, zum Beispiel **→ 70**, nach dem laufenden Durchlauf zum nächsten Tempo. Das letzte Tempo läuft, bis du stoppst.
+- Im Expertenmodus öffnet das Reglersymbol beim Spielen die Regler. Dort steht nur, was sofort wirkt. Im einfachen Modus erscheint es bei mehrstimmigen Sätzen und mit eingeschalteten **Zusätzen**.
 - Der **Pfeil oben links** führt dorthin zurück, woher du gekommen bist, zum Beispiel nach **Heute**.
 
 1. Immer sichtbar: Übeart, Takte, **Start**, Tempo mit − und + (Tippen ±1, Halten in Fünferschritten) oder durch Tippen auf die Zahl.
@@ -370,7 +374,7 @@ Zuerst die Übeart antippen, dann **Start**. Vom Reiter **Noten** aus führen di
 
 ### Mitspielen und prüfen
 
-Ein Tipp, ein Durchlauf, danach siehst du an den Noten, was nicht gestimmt hat. Der Knopf steht im Reiter **Üben** bei **Start**, in beiden Modi und bei jeder Übeart.
+Ein Tipp, ein Durchlauf, danach siehst du an den Noten, was nicht gestimmt hat. Der Knopf steht im Reiter **Üben** unter **Mehr einstellen**, **Prüfung** (Experte: Feld **Prüfung**), bei **Schritt für Schritt** direkt unter dem Tempo.
 
 1. **Takte wählen**, Tempo einstellen, **Mitspielen und prüfen** antippen. Beim ersten Mal das Mikrofon erlauben.
 2. Ein Takt wird vorgezählt, dann spielst du. Du hörst nur den Klick, damit das Mikrofon dich hört und nicht das Übetool. Am Ende der Takte hört es von selbst auf.
@@ -378,7 +382,7 @@ Ein Tipp, ein Durchlauf, danach siehst du an den Noten, was nicht gestimmt hat. 
 4. **Über den Noten:** wie viele Töne genau waren und was wie oft abwich. Ein Tipp darauf, etwa auf **2 zu spät**, zeigt die nächste Stelle. Ein Tipp auf eine Note erklärt sie, im Expertenmodus mit Cent und Millisekunden.
 5. Danach **Noch einmal** oder **Takt … üben** für den schwierigsten Takt. **Wieder alles** führt zurück. **✕** räumt das Ergebnis weg.
 6. **Kopfhörer:** Mit Kopfhörern diesen Knopf einschalten, dann spielt das Übetool deine Stimme beim Prüfen mit. Er ist nach dem Schließen der App wieder aus. Klingt alles auffällig genau, fragt das Übetool, ob das Mikrofon den Lautsprecher gehört hat.
-7. Wie streng geprüft wird, wählst du mit **Leicht, Mittel, Schwer** unter **Start** oder direkt im Ergebnis. Den eigenen Klick erkennt das Übetool und wertet ihn nicht. Hört es fast nur sich selbst, sagt es das.
+7. Wie streng geprüft wird, wählst du mit **Leicht, Mittel, Schwer** bei **Prüfung** oder direkt im Ergebnis. Den eigenen Klick erkennt das Übetool und wertet ihn nicht. Hört es fast nur sich selbst, sagt es das.
 8. Wurde die Verzögerung des Geräts nie gemessen und kommen alle Einsätze gleichmäßig zu spät, rechnet das Übetool das heraus und sagt es dazu.
 
 ### Runden: Zwischentakt, Mitspielen, Klick, Dauer
@@ -430,7 +434,7 @@ Ohne eigene Einstellung wählt das Übetool die Größe so, dass das ganze Stüc
 ### Beim Üben aufnehmen und sofort anhören
 
 1. **Aufnehmen** antippen (auf dem Handy der **rote Kreis**), bei Stücken, Tonleitern und eigenen Übungen gleich. Er bleibt an, bis du ihn wieder ausschaltest.
-2. **Start**. Oben neben **Stopp** zeigt der rote Knopf die laufende Aufnahme. Er startet und beendet sie auch mitten im Spiel, zum Beispiel wenn eine Tonleiter schon läuft.
+2. **Start**. Unten neben **Pause** und **Stopp** zeigt der rote Knopf die laufende Aufnahme. Er startet und beendet sie auch mitten im Spiel, zum Beispiel wenn eine Tonleiter schon läuft.
 3. Nach **Stopp** erscheint **Anhören**. Beim Abspielen läuft die Marke in den Noten mit.
 4. **Behalten** legt die Aufnahme mit allen Takten unter **Aufnahmen** ab, **Verwerfen** löscht sie. Verlässt du die Übung oder wechselst zur nächsten, wird sie von selbst behalten. Ein neuer **Start** ersetzt eine nicht behaltene.
 

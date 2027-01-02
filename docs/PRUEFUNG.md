@@ -1,4 +1,4 @@
-# Prüfstand Version 0.72.0 (02.01.2027)
+# Prüfstand Version 0.74.0 (02.01.2027)
 
 Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Geräten und mit einem echten Mikrofon ist noch nichts geprüft.**
 
@@ -40,6 +40,12 @@ Die drei Spalten trennen, was wirklich geprüft ist. **Auf echten Android-Gerät
 ## Auf deinen Geräten zu prüfen
 
 Siehe Kurztest in [ANLEITUNG.md](ANLEITUNG.md#kurztest).
+
+## Neu in 0.74.0
+
+- Einfache Übeseite nach bestätigtem Entwurf: Übeart, Tempo, großer Start, Rest hinter **Mehr einstellen** (Experte: vier Felder). Beim Spielen nur Noten, Tempo, Verlauf, **Pause**, **Stopp**.
+- **Pause** und **Weiter** nach einem Takt Vorzählen, **Zeitbalken** bei **Schneller werden**. Test in vier Bildschirmgrößen und beiden Modi: `tests/e2e/pause.mjs` (gleicher Takt, gleiches Tempo, gleiche Zeit, Durchläufe zählen richtig).
+- Mit eingeschalteter Prüfung gibt es noch keine Pause.
 
 ## Neu in 0.72.0
 
